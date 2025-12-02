@@ -277,7 +277,6 @@ class Generator:
         Returns
             the SQL string.
         """
-        self.unsupported_messages = []
         sql = self.sql(expression).strip()
 
         if self.unsupported_level == ErrorLevel.IGNORE:
