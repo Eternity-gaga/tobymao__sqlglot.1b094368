@@ -189,7 +189,7 @@ class MappingSchema(AbstractMappingSchema[t.Dict[str, str]], Schema):
         Returns:
             The normalized schema mapping.
         """
-        flattened_schema = flatten_schema(schema, depth=dict_depth(schema) - 1)
+        flattened_schema = flatten_schema(schema, depth=dict_depth(schema) - 2)
 
         normalized_mapping: t.Dict = {}
         for keys in flattened_schema:
