@@ -563,26 +563,6 @@ class Generator:
         indexes = expression.args.get("indexes")
         if indexes:
             indexes_sql: t.List[str] = []
-            for index in indexes:
-                ind_unique = " UNIQUE" if index.args.get("unique") else ""
-                ind_primary = " PRIMARY" if index.args.get("primary") else ""
-                ind_amp = " AMP" if index.args.get("amp") else ""
-                ind_name = f" {index.name}" if index.name else ""
-                ind_columns = (
-                    f' ({self.expressions(index, key="columns", flat=True)})'
-                    if index.args.get("columns")
-                    else ""
-                )
-                ind_sql = f"{ind_unique}{ind_primary}{ind_amp} INDEX{ind_name}{ind_columns}"
-
-                if indexes_sql:
-                    indexes_sql.append(ind_sql)
-                else:
-                    indexes_sql.append(
-                        f"{ind_sql}{postindex_props_sql}"
-                        if index.args.get("primary")
-                        else f"{postindex_props_sql}{ind_sql}"
-                    )
 
             index_sql = "".join(indexes_sql)
         else:
