@@ -202,6 +202,7 @@ def log(arg1: t.Union[ColumnOrName, float], arg2: t.Optional[ColumnOrName] = Non
 
 
 def rint(col: ColumnOrName) -> Column:
+    """Rounds the values in the column to the nearest integer"""
     return Column.invoke_anonymous_function(col, "RINT")
 
 
