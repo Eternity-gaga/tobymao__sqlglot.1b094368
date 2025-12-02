@@ -1936,10 +1936,8 @@ class Generator:
         return f"{self.seg(op)}{self.sep() if expressions_sql else ''}{expressions_sql}"
 
     def naked_property(self, expression: exp.Property) -> str:
-        property_name = exp.Properties.PROPERTY_TO_NAME.get(expression.__class__)
-        if not property_name:
-            self.unsupported(f"Unsupported property {expression.__class__.__name__}")
-        return f"{property_name} {self.sql(expression, 'this')}"
+        """Returns the SQL representation of a property without additional formatting."""
+        return self.sql(expression, "this") or expression.name
 
     def set_operation(self, expression: exp.Expression, op: str) -> str:
         this = self.sql(expression, "this")
