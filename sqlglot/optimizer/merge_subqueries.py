@@ -268,9 +268,9 @@ def _merge_joins(outer_scope, inner_scope, from_or_join):
 
         # Maintain the join order
         if isinstance(from_or_join, exp.From):
-            position = 0
-        else:
             position = outer_joins.index(from_or_join) + 1
+        else:
+            position = 0
         outer_joins[position:position] = new_joins
 
         outer_scope.expression.set("joins", outer_joins)
