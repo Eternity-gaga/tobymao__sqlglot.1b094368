@@ -163,7 +163,8 @@ def cosh(col: ColumnOrName) -> Column:
     return Column.invoke_anonymous_function(col, "COSH")
 
 
-def cot(col: ColumnOrName) -> Column:
+def cot(col: ColumnOrName) ->Column:
+    """Returns the cotangent of the given column"""
     return Column.invoke_anonymous_function(col, "COT")
 
 
