@@ -233,7 +233,9 @@ def if_sql(self: Generator, expression: exp.If) -> str:
     )
 
 
-def arrow_json_extract_sql(self: Generator, expression: exp.JSONExtract | exp.JSONBExtract) -> str:
+def arrow_json_extract_sql(self: Generator, expression: (exp.JSONExtract |
+    exp.JSONBExtract)) ->str:
+    """Converts JSON/JSONB extraction (->) to SQL"""
     return self.binary(expression, "->")
 
 
