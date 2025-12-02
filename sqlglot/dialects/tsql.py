@@ -272,7 +272,7 @@ class TSQL(Dialect):
         SINGLE_TOKENS.pop("@")
         SINGLE_TOKENS.pop("#")
 
-    class Parser(parser.Parser):
+    class Parser():
         FUNCTIONS = {
             **parser.Parser.FUNCTIONS,  # type: ignore
             "CHARINDEX": lambda args: exp.StrPosition(
