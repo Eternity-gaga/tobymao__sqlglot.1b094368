@@ -1911,19 +1911,6 @@ class Generator:
         stripped_sep = sep.strip()
 
         result_sqls = []
-        for i, e in enumerate(expressions):
-            sql = self.sql(e, comment=False)
-            comments = self.maybe_comment("", e) if isinstance(e, exp.Expression) else ""
-
-            if self.pretty:
-                if self._leading_comma:
-                    result_sqls.append(f"{sep if i > 0 else pad}{prefix}{sql}{comments}")
-                else:
-                    result_sqls.append(
-                        f"{prefix}{sql}{stripped_sep if i + 1 < num_sqls else ''}{comments}"
-                    )
-            else:
-                result_sqls.append(f"{prefix}{sql}{comments}{sep if i + 1 < num_sqls else ''}")
 
         result_sql = "\n".join(result_sqls) if self.pretty else "".join(result_sqls)
         return self.indent(result_sql, skip_first=False) if indent else result_sql
