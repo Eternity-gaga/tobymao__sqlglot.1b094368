@@ -4938,14 +4938,14 @@ def replace_placeholders(expression, *args, **kwargs):
     def _replace_placeholders(node, args, **kwargs):
         if isinstance(node, Placeholder):
             if node.name:
-                new_name = kwargs.get(node.name)
-                if new_name:
-                    return to_identifier(new_name)
-            else:
                 try:
                     return to_identifier(next(args))
                 except StopIteration:
                     pass
+            else:
+                new_name = kwargs.get(node.name)
+                if new_name:
+                    return to_identifier(new_name)
         return node
 
     return expression.transform(_replace_placeholders, iter(args), **kwargs)
