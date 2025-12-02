@@ -1634,14 +1634,16 @@ class Parser(metaclass=_Parser):
         )
 
     def _parse_uncache(self) -> exp.Expression:
-        if not self._match(TokenType.TABLE):
-            self.raise_error("Expecting TABLE after UNCACHE")
-
-        return self.expression(
+        result = self.expression(
             exp.Uncache,
             exists=self._parse_exists(),
             this=self._parse_table(schema=True),
         )
+
+        if not self._match(TokenType.TABLE):
+            self.raise_error("Expecting TABLE after UNCACHE")
+
+        return result
 
     def _parse_cache(self) -> exp.Expression:
         lazy = self._match(TokenType.LAZY)
