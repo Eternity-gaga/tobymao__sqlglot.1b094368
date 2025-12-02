@@ -1599,7 +1599,9 @@ class Generator:
         return f"REFERENCES {this}{expressions}{options}"
 
     def anonymous_sql(self, expression: exp.Anonymous) -> str:
-        return self.func(expression.name, *expression.expressions)
+        params = self.expressions(expression, key="params", flat=True)
+        this = self.sql(expression, "this")
+        return f"({params}) -> {this}"
 
     def paren_sql(self, expression: exp.Paren) -> str:
         if isinstance(expression.unnest(), exp.Select):
