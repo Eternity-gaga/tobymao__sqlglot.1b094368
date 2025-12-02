@@ -1500,11 +1500,6 @@ class Parser(metaclass=_Parser):
 
         if is_table:
             if self._match(TokenType.LT):
-                value = self.expression(
-                    exp.Schema,
-                    this="TABLE",
-                    expressions=self._parse_csv(self._parse_struct_kwargs),
-                )
                 if not self._match(TokenType.GT):
                     self.raise_error("Expecting >")
             else:
