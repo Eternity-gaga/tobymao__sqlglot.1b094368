@@ -2837,11 +2837,6 @@ class Parser(metaclass=_Parser):
         else:
             subquery_predicate = self.SUBQUERY_PREDICATES.get(token_type)
 
-            if subquery_predicate and self._curr.token_type in (TokenType.SELECT, TokenType.WITH):
-                this = self.expression(subquery_predicate, this=self._parse_select())
-                self._match_r_paren()
-                return this
-
             if functions is None:
                 functions = self.FUNCTIONS
 
