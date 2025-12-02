@@ -143,8 +143,6 @@ def _mergeable(outer_scope, inner_scope, leave_tables_isolated, from_or_join):
             SELECT * FROM x JOIN (SELECT z.a AS a FROM y JOIN z) AS q ON x.a = q.a
                                          ^^^                  ^
         """
-        if not isinstance(from_or_join, exp.Join):
-            return False
 
         alias = from_or_join.this.alias_or_name
 
