@@ -314,43 +314,10 @@ class Snowflake(Dialect):
             exp.SetProperty: exp.Properties.Location.UNSUPPORTED,
         }
 
-        def ilikeany_sql(self, expression: exp.ILikeAny) -> str:
-            return self.binary(expression, "ILIKE ANY")
-
-        def likeany_sql(self, expression: exp.LikeAny) -> str:
-            return self.binary(expression, "LIKE ANY")
-
         def except_op(self, expression):
             if not expression.args.get("distinct", False):
                 self.unsupported("EXCEPT with All is not supported in Snowflake")
             return super().except_op(expression)
-
-        def intersect_op(self, expression):
-            if not expression.args.get("distinct", False):
-                self.unsupported("INTERSECT with All is not supported in Snowflake")
-            return super().intersect_op(expression)
-
-        def values_sql(self, expression: exp.Values) -> str:
-            """Due to a bug in Snowflake we want to make sure that all columns in a VALUES table alias are unquoted.
-
-            We also want to make sure that after we find matches where we need to unquote a column that we prevent users
-            from adding quotes to the column by using the `identify` argument when generating the SQL.
-            """
-            alias = expression.args.get("alias")
-            if alias and alias.args.get("columns"):
-                expression = expression.transform(
-                    lambda node: exp.Identifier(**{**node.args, "quoted": False})
-                    if isinstance(node, exp.Identifier)
-                    and isinstance(node.parent, exp.TableAlias)
-                    and node.arg_key == "columns"
-                    else node,
-                )
-                return self.no_identify(lambda: super(self.__class__, self).values_sql(expression))
-            return super().values_sql(expression)
-
-        def settag_sql(self, expression: exp.SetTag) -> str:
-            action = "UNSET" if expression.args.get("unset") else "SET"
-            return f"{action} TAG {self.expressions(expression)}"
 
         def select_sql(self, expression: exp.Select) -> str:
             """Due to a bug in Snowflake we want to make sure that all columns in a VALUES table alias are unquoted and also
@@ -377,13 +344,6 @@ class Snowflake(Dialect):
                 return self.no_identify(lambda: super(self.__class__, self).select_sql(expression))
             return super().select_sql(expression)
 
-        def describe_sql(self, expression: exp.Describe) -> str:
-            # Default to table if kind is unknown
-            kind_value = expression.args.get("kind") or "TABLE"
-            kind = f" {kind_value}" if kind_value else ""
-            this = f" {self.sql(expression, 'this')}"
-            return f"DESCRIBE{kind}{this}"
-
         def generatedasidentitycolumnconstraint_sql(
             self, expression: exp.GeneratedAsIdentityColumnConstraint
         ) -> str:
@@ -392,3 +352,43 @@ class Snowflake(Dialect):
             increment = expression.args.get("increment")
             increment = f" INCREMENT {increment}" if increment else ""
             return f"AUTOINCREMENT{start}{increment}"
+
+        def describe_sql(self, expression: exp.Describe) -> str:
+            # Default to table if kind is unknown
+            kind_value = expression.args.get("kind") or "TABLE"
+            kind = f" {kind_value}" if kind_value else ""
+            this = f" {self.sql(expression, 'this')}"
+            return f"DESCRIBE{kind}{this}"
+
+        def values_sql(self, expression: exp.Values) -> str:
+            """Due to a bug in Snowflake we want to make sure that all columns in a VALUES table alias are unquoted.
+
+            We also want to make sure that after we find matches where we need to unquote a column that we prevent users
+            from adding quotes to the column by using the `identify` argument when generating the SQL.
+            """
+            alias = expression.args.get("alias")
+            if alias and alias.args.get("columns"):
+                expression = expression.transform(
+                    lambda node: exp.Identifier(**{**node.args, "quoted": False})
+                    if isinstance(node, exp.Identifier)
+                    and isinstance(node.parent, exp.TableAlias)
+                    and node.arg_key == "columns"
+                    else node,
+                )
+                return self.no_identify(lambda: super(self.__class__, self).values_sql(expression))
+            return super().values_sql(expression)
+
+        def intersect_op(self, expression):
+            if not expression.args.get("distinct", False):
+                self.unsupported("INTERSECT with All is not supported in Snowflake")
+            return super().intersect_op(expression)
+
+        def ilikeany_sql(self, expression: exp.ILikeAny) -> str:
+            return self.binary(expression, "ILIKE ANY")
+
+        def settag_sql(self, expression: exp.SetTag) -> str:
+            action = "UNSET" if expression.args.get("unset") else "SET"
+            return f"{action} TAG {self.expressions(expression)}"
+
+        def likeany_sql(self, expression: exp.LikeAny) -> str:
+            return self.binary(expression, "LIKE ANY")
