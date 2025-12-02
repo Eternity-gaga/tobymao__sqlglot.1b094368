@@ -32,7 +32,6 @@ def lower_identities(expression):
     if isinstance(expression, exp.Subquery):
         # Root subquery, e.g. (SELECT A AS A FROM X) LIMIT 1
         lower_identities(expression.this)
-        traversed |= {"this"}
 
     if isinstance(expression, exp.Union):
         # Union, e.g. SELECT A AS A FROM X UNION SELECT A AS A FROM X
