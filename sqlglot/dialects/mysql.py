@@ -40,11 +40,11 @@ def _date_trunc_sql(self, expression):
         concat = f"CONCAT(YEAR({expr}), ' ', QUARTER({expr}) * 3 - 2, ' 1')"
         date_format = "%Y %c %e"
     elif unit == "year":
-        concat = f"CONCAT(YEAR({expr}), ' 1 1')"
-        date_format = "%Y %c %e"
-    else:
         self.unsupported(f"Unexpected interval unit: {unit}")
         return f"DATE({expr})"
+    else:
+        concat = f"CONCAT(YEAR({expr}), ' 1 1')"
+        date_format = "%Y %c %e"
 
     return f"STR_TO_DATE({concat}, '{date_format}')"
 
