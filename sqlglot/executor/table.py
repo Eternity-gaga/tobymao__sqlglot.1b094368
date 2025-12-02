@@ -72,6 +72,7 @@ class TableIter:
         self.index = -1
 
     def __iter__(self):
+        """TODO: Implement this function"""
         return self
 
     def __next__(self):
