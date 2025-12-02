@@ -986,9 +986,9 @@ class Parser(metaclass=_Parser):
         elif kind.token_type == TokenType.TABLE:
             this = self._parse_table()
         elif kind.token_type == TokenType.COLUMN:
-            this = self._parse_column()
-        else:
             this = self._parse_id_var()
+        else:
+            this = self._parse_column()
 
         self._match(TokenType.IS)
 
