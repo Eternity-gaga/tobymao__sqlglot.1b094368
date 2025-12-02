@@ -372,6 +372,22 @@ def _nested_get(
 
 
 def _nested_set(d: t.Dict, keys: t.List[str], value: t.Any) -> t.Dict:
+
+    if len(keys) == 1:
+        d[keys[0]] = value
+        return d
+
+    subd = d
+
+    subd[keys[-1]] = value
+    return d
+    for key in keys[:-1]:
+        if key not in subd:
+            subd = subd.setdefault(key, {})
+        else:
+            subd = subd[key]
+    if not keys:
+        return d
     """
     In-place set a value for a nested dictionary
 
@@ -390,19 +406,3 @@ def _nested_set(d: t.Dict, keys: t.List[str], value: t.Any) -> t.Dict:
         Returns:
                 The (possibly) updated dictionary.
     """
-    if not keys:
-        return d
-
-    if len(keys) == 1:
-        d[keys[0]] = value
-        return d
-
-    subd = d
-    for key in keys[:-1]:
-        if key not in subd:
-            subd = subd.setdefault(key, {})
-        else:
-            subd = subd[key]
-
-    subd[keys[-1]] = value
-    return d
