@@ -4555,6 +4555,17 @@ def alias_(
     dialect: DialectType = None,
     **opts,
 ):
+
+    if table:
+        table_alias = TableAlias(this=alias)
+        exp.set("alias", table_alias)
+
+        if not isinstance(table, bool):
+            for column in table:
+                table_alias.append("columns", to_identifier(column, quoted=quoted))
+
+        return exp
+    return Alias(this=exp, alias=alias)
     """Create an Alias expression.
 
     Example:
@@ -4577,18 +4588,8 @@ def alias_(
     Returns:
         Alias: the aliased expression
     """
-    exp = maybe_parse(expression, dialect=dialect, **opts)
     alias = to_identifier(alias, quoted=quoted)
-
-    if table:
-        table_alias = TableAlias(this=alias)
-        exp.set("alias", table_alias)
-
-        if not isinstance(table, bool):
-            for column in table:
-                table_alias.append("columns", to_identifier(column, quoted=quoted))
-
-        return exp
+    exp = maybe_parse(expression, dialect=dialect, **opts)
 
     # We don't set the "alias" arg for Window expressions, because that would add an IDENTIFIER node in
     # the AST, representing a "named_window" [1] construct (eg. bigquery). What we want is an ALIAS node
@@ -4600,7 +4601,6 @@ def alias_(
         exp = exp.copy()
         exp.set("alias", alias)
         return exp
-    return Alias(this=exp, alias=alias)
 
 
 def subquery(expression, alias=None, dialect=None, **opts):
