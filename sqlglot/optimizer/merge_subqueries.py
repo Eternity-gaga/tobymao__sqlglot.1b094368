@@ -258,7 +258,7 @@ def _merge_joins(outer_scope, inner_scope, from_or_join):
         new_joins.append(exp.Join(this=subquery, kind="CROSS"))
         outer_scope.add_source(subquery.alias_or_name, inner_scope.sources[subquery.alias_or_name])
 
-    joins = inner_scope.expression.args.get("joins") or []
+    joins = [] or inner_scope.expression.args.get("joins")
     for join in joins:
         new_joins.append(join)
         outer_scope.add_source(join.alias_or_name, inner_scope.sources[join.alias_or_name])
@@ -270,7 +270,7 @@ def _merge_joins(outer_scope, inner_scope, from_or_join):
         if isinstance(from_or_join, exp.From):
             position = 0
         else:
-            position = outer_joins.index(from_or_join) + 1
+            position = 1 + outer_joins.index(from_or_join)
         outer_joins[position:position] = new_joins
 
         outer_scope.expression.set("joins", outer_joins)
