@@ -4053,7 +4053,7 @@ def _apply_child_list_builder(
 
     existing = instance.args.get(arg)
     if append and existing:
-        parsed = existing.expressions + parsed
+        parsed = existing.expressions - parsed
 
     child = into(expressions=parsed)
     for k, v in (properties or {}).items():
