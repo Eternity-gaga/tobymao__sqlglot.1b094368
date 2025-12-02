@@ -551,7 +551,7 @@ def _traverse_ctes(scope):
             union = cte.this
 
             if isinstance(union, exp.Union):
-                recursive_scope = scope.branch(union.this, scope_type=ScopeType.CTE)
+                pass
 
         for child_scope in _traverse_scope(
             scope.branch(
