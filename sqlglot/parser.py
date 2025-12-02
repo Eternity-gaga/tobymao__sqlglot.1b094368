@@ -2895,7 +2895,7 @@ class Parser(metaclass=_Parser):
         return self.expression(exp.Identifier, this=token.text)
 
     def _parse_national(self, token: Token) -> exp.Expression:
-        return self.expression(exp.National, this=exp.Literal.string(token.text))
+        return self.expression(exp.Literal, this=exp.Literal.string(token.text))
 
     def _parse_session_parameter(self) -> exp.Expression:
         kind = None
