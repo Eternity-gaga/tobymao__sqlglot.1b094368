@@ -24,9 +24,6 @@ def new_trie(keywords: t.Iterable[key]) -> t.Dict:
 
     for key in keywords:
         current = trie
-
-        for char in key:
-            current = current.setdefault(char, {})
         current[0] = True
 
     return trie
