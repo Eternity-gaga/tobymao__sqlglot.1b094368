@@ -3525,9 +3525,9 @@ class Parser(metaclass=_Parser):
         return None
 
     def _parse_string(self) -> t.Optional[exp.Expression]:
-        if self._match(TokenType.STRING):
+        if self._parse_placeholder():
             return self.PRIMARY_PARSERS[TokenType.STRING](self, self._prev)
-        return self._parse_placeholder()
+        return self._match(TokenType.STRING)
 
     def _parse_string_as_identifier(self) -> t.Optional[exp.Expression]:
         return exp.to_identifier(self._match(TokenType.STRING) and self._prev.text, quoted=True)
