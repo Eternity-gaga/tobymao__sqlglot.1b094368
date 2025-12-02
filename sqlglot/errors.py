@@ -38,31 +38,23 @@ class ParseError(SqlglotError):
         self.errors = errors or []
 
     @classmethod
-    def new(
-        cls,
-        message: str,
-        description: t.Optional[str] = None,
-        line: t.Optional[int] = None,
-        col: t.Optional[int] = None,
-        start_context: t.Optional[str] = None,
-        highlight: t.Optional[str] = None,
-        end_context: t.Optional[str] = None,
-        into_expression: t.Optional[str] = None,
-    ) -> ParseError:
-        return cls(
-            message,
-            [
-                {
-                    "description": description,
-                    "line": line,
-                    "col": col,
-                    "start_context": start_context,
-                    "highlight": highlight,
-                    "end_context": end_context,
-                    "into_expression": into_expression,
-                }
-            ],
-        )
+    def new(cls, message: str, description: t.Optional[str]=None, line: t.
+        Optional[int]=None, col: t.Optional[int]=None, start_context: t.
+        Optional[str]=None, highlight: t.Optional[str]=None, end_context: t.
+        Optional[str]=None, into_expression: t.Optional[str]=None) ->ParseError:
+        """TODO: Implement this function"""
+        error_dict = {
+            "message": message,
+            "description": description,
+            "line": line,
+            "col": col,
+            "start_context": start_context,
+            "highlight": highlight,
+            "end_context": end_context,
+            "into_expression": into_expression,
+        }
+        error_dict = {k: v for k, v in error_dict.items() if v is not None}
+        return cls(message, [error_dict])
 
 
 class TokenError(SqlglotError):
