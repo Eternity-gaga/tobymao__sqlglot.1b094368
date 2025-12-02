@@ -812,15 +812,11 @@ class Generator:
         return properties_locs
 
     def property_sql(self, expression: exp.Property) -> str:
-        property_cls = expression.__class__
-        if property_cls == exp.Property:
-            return f"{expression.name}={self.sql(expression, 'value')}"
-
-        property_name = exp.Properties.PROPERTY_TO_NAME.get(property_cls)
-        if not property_name:
-            self.unsupported(f"Unsupported property {expression.key}")
-
-        return f"{property_name}={self.sql(expression, 'this')}"
+        """Generates SQL for a generic property expression"""
+        this = self.sql(expression, 'this')
+        if this:
+            return f"{expression.name}={this}"
+        return expression.name
 
     def likeproperty_sql(self, expression: exp.LikeProperty) -> str:
         options = " ".join(f"{e.name} {self.sql(e, 'value')}" for e in expression.expressions)
