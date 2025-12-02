@@ -296,19 +296,13 @@ class TypeAnnotator:
         return self._maybe_annotate(expression)  # This takes care of non-traversable expressions
 
     def _maybe_annotate(self, expression):
-        if not isinstance(expression, exp.Expression):
-            return None
-
-        if expression.type:
-            return expression  # We've already inferred the expression's type
-
-        annotator = self.annotators.get(expression.__class__)
-
-        return (
-            annotator(self, expression)
-            if annotator
-            else self._annotate_with_type(expression, exp.DataType.Type.UNKNOWN)
-        )
+        """TODO: Implement this function"""
+        if not hasattr(expression, "type"):
+            annotator = self.annotators.get(expression.__class__)
+            if annotator:
+                return annotator(self, expression)
+            return self._annotate_args(expression)
+        return expression
 
     def _annotate_args(self, expression):
         for value in expression.args.values():
