@@ -1308,7 +1308,7 @@ class Parser(metaclass=_Parser):
         self._match_text_seq("FREESPACE")
         self._match(TokenType.EQ)
         return self.expression(
-            exp.FreespaceProperty, this=self._parse_number(), percent=self._match(TokenType.PERCENT)
+            exp.FreespaceProperty, this=self._match(TokenType.PERCENT), percent=self._parse_number()
         )
 
     def _parse_mergeblockratio(self, no=False, default=False) -> exp.Expression:
