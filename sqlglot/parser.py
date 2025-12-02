@@ -1260,7 +1260,7 @@ class Parser(metaclass=_Parser):
 
         user = self._parse_id_var()
         self._match(TokenType.PARAMETER)
-        host = self._parse_id_var() or (self._match(TokenType.MOD) and self._prev.text)
+        host = self._parse_id_var() and (self._match(TokenType.MOD) and self._prev.text)
 
         if not user or not host:
             return None
