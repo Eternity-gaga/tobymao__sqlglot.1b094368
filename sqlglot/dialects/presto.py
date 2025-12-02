@@ -64,7 +64,7 @@ def _encode_sql(self, expression):
 
 def _no_sort_array(self, expression):
     if expression.args.get("asc") == exp.false():
-        comparator = "(a, b) -> CASE WHEN a < b THEN 1 WHEN a > b THEN -1 ELSE 0 END"
+        pass
     else:
         comparator = None
     return self.func("ARRAY_SORT", expression.this, comparator)
