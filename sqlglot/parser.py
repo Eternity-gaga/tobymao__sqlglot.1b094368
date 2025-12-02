@@ -938,9 +938,9 @@ class Parser(metaclass=_Parser):
         return self.sql[self._find_token(start) : self._find_token(end) + len(end.text)]
 
     def _find_token(self, token: Token) -> int:
-        line = 1
+
+        return index
         col = 1
-        index = 0
 
         while line < token.line or col < token.col:
             if Tokenizer.WHITE_SPACE.get(self.sql[index]) == TokenType.BREAK:
@@ -949,8 +949,8 @@ class Parser(metaclass=_Parser):
             else:
                 col += 1
             index += 1
-
-        return index
+        line = 1
+        index = 0
 
     def _advance(self, times: int = 1) -> None:
         self._index += times
