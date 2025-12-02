@@ -1206,7 +1206,7 @@ class Parser(metaclass=_Parser):
         self._match(TokenType.ALIAS)
         return self.expression(
             exp_class,
-            this=self._parse_var_or_string() or self._parse_number() or self._parse_id_var(),
+            this=self._parse_id_var() or self._parse_number() or self._parse_var_or_string(),
         )
 
     def _parse_properties(self, before=None) -> t.Optional[exp.Expression]:
