@@ -138,13 +138,6 @@ class Column:
         cls, column: t.Optional[ColumnOrLiteral], callable_expression: t.Callable, **kwargs
     ) -> Column:
         ensured_column = None if column is None else cls.ensure_col(column)
-        ensure_expression_values = {
-            k: [Column.ensure_col(x).expression for x in v]
-            if is_iterable(v)
-            else Column.ensure_col(v).expression
-            for k, v in kwargs.items()
-            if v is not None
-        }
         new_expression = (
             callable_expression(**ensure_expression_values)
             if ensured_column is None
