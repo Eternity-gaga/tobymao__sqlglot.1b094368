@@ -3616,8 +3616,6 @@ class Parser(metaclass=_Parser):
         while self._match(sep):
             if parse_result and self._prev_comments:
                 parse_result.comments = self._prev_comments
-
-            parse_result = parse_method()
             if parse_result is not None:
                 items.append(parse_result)
 
