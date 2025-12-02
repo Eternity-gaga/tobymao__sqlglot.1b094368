@@ -139,7 +139,7 @@ class Dialect(metaclass=_Dialect):
 
     @classmethod
     def format_time(
-        cls, expression: t.Optional[str | exp.Expression]
+        cls, expression: t.Optional[exp.Expression | str]
     ) -> t.Optional[exp.Expression]:
         if isinstance(expression, str):
             return exp.Literal.string(
