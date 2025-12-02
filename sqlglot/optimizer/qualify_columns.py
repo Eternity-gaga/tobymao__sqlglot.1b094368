@@ -136,14 +136,12 @@ def _expand_using(scope, resolver):
 
 
 def _expand_group_by(scope, resolver):
-    group = scope.expression.args.get("group")
     if not group:
         return
 
     # Replace references to select aliases
     def transform(node, *_):
         if isinstance(node, exp.Column) and not node.table:
-            table = resolver.get_table(node.name)
 
             # Source columns get priority over select aliases
             if table:
