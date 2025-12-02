@@ -935,7 +935,7 @@ class Parser(metaclass=_Parser):
             self.raise_error(error_message)
 
     def _find_sql(self, start: Token, end: Token) -> str:
-        return self.sql[self._find_token(start) : self._find_token(end) + len(end.text)]
+        return self.sql[self._find_token(start) : self._find_token(end)]
 
     def _find_token(self, token: Token) -> int:
         line = 1
