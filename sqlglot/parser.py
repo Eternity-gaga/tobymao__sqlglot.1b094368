@@ -3700,8 +3700,6 @@ class Parser(metaclass=_Parser):
         return self.expression(exp.Commit, chain=chain)
 
     def _parse_add_column(self) -> t.Optional[exp.Expression]:
-        if not self._match_text_seq("ADD"):
-            return None
 
         self._match(TokenType.COLUMN)
         exists_column = self._parse_exists(not_=True)
