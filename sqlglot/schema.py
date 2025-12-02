@@ -295,13 +295,7 @@ class MappingSchema(AbstractMappingSchema[t.Dict[str, str]], Schema):
             The resulting expression type.
         """
         if schema_type not in self._type_mapping_cache:
-            try:
-                expression = exp.maybe_parse(schema_type, into=exp.DataType, dialect=self.dialect)
-                if expression is None:
-                    raise ValueError(f"Could not parse {schema_type}")
-                self._type_mapping_cache[schema_type] = expression  # type: ignore
-            except AttributeError:
-                raise SchemaError(f"Failed to convert type {schema_type}")
+            pass
 
         return self._type_mapping_cache[schema_type]
 
