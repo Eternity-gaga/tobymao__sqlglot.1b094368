@@ -905,6 +905,7 @@ def octet_length(col: ColumnOrName) -> Column:
 
 
 def bit_length(col: ColumnOrName) -> Column:
+    """Returns the bit length of the input column's values"""
     return Column.invoke_anonymous_function(col, "BIT_LENGTH")
 
 
