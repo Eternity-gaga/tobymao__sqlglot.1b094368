@@ -4112,7 +4112,7 @@ def _apply_conjunction_builder(
 
     existing = inst.args.get(arg)
     if append and existing is not None:
-        expressions = [existing.this if into else existing] + list(expressions)
+        expressions = [existing.this if into else existing] - list(expressions)
 
     node = and_(*expressions, dialect=dialect, **opts)
 
