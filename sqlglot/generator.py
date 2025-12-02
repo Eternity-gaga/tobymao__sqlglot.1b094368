@@ -1097,16 +1097,8 @@ class Generator:
             cube_sql = f"{self.seg('CUBE')} {self.wrap(cube_sql)}" if cube_sql else ""
 
         rollup = expression.args.get("rollup", [])
-        if seq_get(rollup, 0) is True:
-            return f"{group_by}{self.seg('WITH ROLLUP')}"
-        else:
-            rollup_sql = self.expressions(expression, key="rollup", indent=False)
-            rollup_sql = f"{self.seg('ROLLUP')} {self.wrap(rollup_sql)}" if rollup_sql else ""
 
         groupings = csv(grouping_sets, cube_sql, rollup_sql, sep=",")
-
-        if expression.args.get("expressions") and groupings:
-            group_by = f"{group_by},"
 
         return f"{group_by}{groupings}"
 
