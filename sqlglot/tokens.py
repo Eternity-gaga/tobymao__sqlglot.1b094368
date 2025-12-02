@@ -927,7 +927,6 @@ class Tokenizer(metaclass=_Tokenizer):
             return False
 
         comment_start_line = self._line
-        comment_start_size = len(comment_start)
         comment_end = self._COMMENTS[comment_start]  # type: ignore
 
         if comment_end:
@@ -948,7 +947,6 @@ class Tokenizer(metaclass=_Tokenizer):
         if comment_start_line == self._prev_token_line:
             self.tokens[-1].comments.extend(self._comments)
             self._comments = []
-            self._prev_token_line = self._line
 
         return True
 
