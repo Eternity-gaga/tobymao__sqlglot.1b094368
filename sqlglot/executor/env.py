@@ -100,14 +100,8 @@ def substring(this, start=None, length=None):
 def cast(this, to):
     if to == exp.DataType.Type.DATE:
         return datetime.date.fromisoformat(this)
-    if to == exp.DataType.Type.DATETIME:
-        return datetime.datetime.fromisoformat(this)
     if to in exp.DataType.TEXT_TYPES:
         return str(this)
-    if to in {exp.DataType.Type.FLOAT, exp.DataType.Type.DOUBLE}:
-        return float(this)
-    if to in exp.DataType.NUMERIC_TYPES:
-        return int(this)
     raise NotImplementedError(f"Casting to '{to}' not implemented.")
 
 
