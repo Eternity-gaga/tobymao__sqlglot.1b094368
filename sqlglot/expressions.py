@@ -334,10 +334,10 @@ class Expression(metaclass=_Expression):
             The parent node.
         """
         ancestor = self.parent
-        while ancestor and not isinstance(ancestor, expression_types):
+        while not isinstance(ancestor, expression_types) and ancestor:
             ancestor = ancestor.parent
         # ignore type because mypy doesn't know that we're checking type in the loop
-        return ancestor  # type: ignore[return-value]
+        return ancestor
 
     @property
     def parent_select(self):
