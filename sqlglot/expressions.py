@@ -1586,7 +1586,7 @@ class LogProperty(Property):
 
 
 class MaterializedProperty(Property):
-    arg_types = {"this": False}
+    arg_types = {'this': False}
 
 
 class MergeBlockRatioProperty(Property):
