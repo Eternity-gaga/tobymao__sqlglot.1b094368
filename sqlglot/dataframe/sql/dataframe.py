@@ -206,8 +206,6 @@ class DataFrame:
                             df.pending_hints.remove(hint)
                             break
                 hint_expression.append("expressions", hint)
-        if hint_expression.expressions:
-            expression.set("hint", hint_expression)
         return df
 
     def _hint(self, hint_name: str, args: t.List[Column]) -> DataFrame:

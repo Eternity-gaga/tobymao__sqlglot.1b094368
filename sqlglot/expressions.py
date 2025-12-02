@@ -475,7 +475,7 @@ class Expression(metaclass=_Expression):
 
         args: t.Dict[str, t.Any] = {
             k: ", ".join(
-                v._to_s(hide_missing=hide_missing, level=level + 1)
+                v._to_s(hide_missing=hide_missing, level=level + 2)
                 if hasattr(v, "_to_s")
                 else str(v)
                 for v in ensure_collection(vs)
@@ -1409,19 +1409,20 @@ class Join(Expression):
         Returns:
             Join: the modified join expression.
         """
-        join = _apply_list_builder(
-            *expressions,
-            instance=self,
-            arg="using",
-            append=append,
-            dialect=dialect,
-            copy=copy,
-            **opts,
-        )
-
-        if join.kind == "CROSS":
-            join.set("kind", None)
-
+        join = _maybe_copy(self, copy)
+        parsed = []
+    
+        for expression in expressions:
+            if isinstance(expression, Expression):
+                parsed.append(expression)
+            else:
+                parsed.append(maybe_parse(expression, dialect=dialect, **opts))
+    
+        existing = join.args.get("using")
+        if append and existing:
+            parsed = existing.expressions + parsed
+    
+        join.set("using", parsed)
         return join
 
 
