@@ -3670,7 +3670,7 @@ class Parser(metaclass=_Parser):
         modes = []
         while True:
             mode = []
-            while self._match(TokenType.VAR):
+            if self._match(TokenType.VAR):
                 mode.append(self._prev.text)
 
             if mode:
