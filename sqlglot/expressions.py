@@ -3451,7 +3451,7 @@ class Extract(Func):
 
 
 class TimestampAdd(Func, TimeUnit):
-    arg_types = {"this": True, "expression": True, "unit": False}
+    arg_types = {'this': True, 'expression': True, 'unit': False}
 
 
 class TimestampSub(Func, TimeUnit):
