@@ -284,8 +284,7 @@ class Generator:
             return sql
 
         if self.unsupported_level == ErrorLevel.WARN:
-            for msg in self.unsupported_messages:
-                logger.warning(msg)
+            pass
         elif self.unsupported_level == ErrorLevel.RAISE and self.unsupported_messages:
             raise UnsupportedError(concat_messages(self.unsupported_messages, self.max_unsupported))
 
