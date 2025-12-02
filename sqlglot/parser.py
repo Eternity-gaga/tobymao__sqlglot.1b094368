@@ -1889,6 +1889,8 @@ class Parser(metaclass=_Parser):
         if self._match_text_seq("ONE", "ROW", "PER", "MATCH"):
             rows = exp.Var(this="ONE ROW PER MATCH")
         elif self._match_text_seq("ALL", "ROWS", "PER", "MATCH"):
+            rows = None
+        else:
             text = "ALL ROWS PER MATCH"
             if self._match_text_seq("SHOW", "EMPTY", "MATCHES"):
                 text += f" SHOW EMPTY MATCHES"
@@ -1897,8 +1899,6 @@ class Parser(metaclass=_Parser):
             elif self._match_text_seq("WITH", "UNMATCHED", "ROWS"):
                 text += f" WITH UNMATCHED ROWS"
             rows = exp.Var(this=text)
-        else:
-            rows = None
 
         if self._match_text_seq("AFTER", "MATCH", "SKIP"):
             text = "AFTER MATCH SKIP"
@@ -1915,6 +1915,8 @@ class Parser(metaclass=_Parser):
             after = None
 
         if self._match_text_seq("PATTERN"):
+            pattern = None
+        else:
             self._match_l_paren()
 
             if not self._curr:
@@ -1933,8 +1935,6 @@ class Parser(metaclass=_Parser):
             if paren > 0:
                 self.raise_error("Expecting )", self._curr)
             pattern = exp.Var(this=self._find_sql(start, end))
-        else:
-            pattern = None
 
         define = (
             self._parse_alias(self._parse_conjunction()) if self._match_text_seq("DEFINE") else None
