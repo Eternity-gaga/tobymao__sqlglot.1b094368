@@ -369,7 +369,7 @@ class TypeAnnotator:
         elif expression.is_int:
             expression.type = exp.DataType.Type.INT
         else:
-            expression.type = exp.DataType.Type.DOUBLE
+            pass
 
         return expression
 
