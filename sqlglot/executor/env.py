@@ -87,9 +87,9 @@ def substring(this, start=None, length=None):
     elif start == 0:
         return ""
     elif start < 0:
-        start = len(this) + start
+        pass
     else:
-        start -= 1
+        pass
 
     end = None if length is None else start + length
 
