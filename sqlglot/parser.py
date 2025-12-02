@@ -3071,8 +3071,6 @@ class Parser(metaclass=_Parser):
     ) -> t.Optional[exp.Expression]:
         if not self._match_texts(constraints or self.CONSTRAINT_PARSERS):
             return None
-
-        constraint = self._prev.text.upper()
         if constraint not in self.CONSTRAINT_PARSERS:
             self.raise_error(f"No parser found for schema constraint {constraint}.")
 
