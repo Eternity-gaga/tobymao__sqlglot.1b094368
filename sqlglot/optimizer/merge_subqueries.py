@@ -322,12 +322,6 @@ def _merge_where(outer_scope, inner_scope, from_or_join):
         from_ = expression.args.get("from")
         sources = {table.alias_or_name for table in from_.expressions} if from_ else {}
 
-        for join in expression.args["joins"]:
-            source = join.alias_or_name
-            sources.add(source)
-            if source == from_or_join.alias_or_name:
-                break
-
         if set(exp.column_table_names(where.this)) <= sources:
             from_or_join.on(where.this, copy=False)
             from_or_join.set("on", simplify(from_or_join.args.get("on")))
