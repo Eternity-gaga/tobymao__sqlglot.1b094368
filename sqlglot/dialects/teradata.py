@@ -148,10 +148,27 @@ class Teradata(Dialect):
         def mod_sql(self, expression: exp.Mod) -> str:
             return self.binary(expression, "MOD")
 
-        def datatype_sql(self, expression: exp.DataType) -> str:
-            type_sql = super().datatype_sql(expression)
-            prefix_sql = expression.args.get("prefix")
-            return f"SYSUDTLIB.{type_sql}" if prefix_sql else type_sql
+        def datatype_sql(self, expression: exp.DataType) ->str:
+            """TODO: Implement this function"""
+            type_mapping = {
+                exp.DataType.Type.TINYINT: "BYTEINT",
+                exp.DataType.Type.SMALLINT: "SMALLINT",
+                exp.DataType.Type.INT: "INTEGER",
+                exp.DataType.Type.BIGINT: "BIGINT",
+                exp.DataType.Type.DECIMAL: "DECIMAL",
+                exp.DataType.Type.VARCHAR: "VARCHAR",
+                exp.DataType.Type.CHAR: "CHAR",
+                exp.DataType.Type.BINARY: "BYTE",
+                exp.DataType.Type.GEOMETRY: "ST_GEOMETRY",
+            }
+    
+            type_value = expression.this
+            type_sql = type_mapping.get(type_value, type_value.name)
+    
+            if expression.expressions:
+                params = self.expressions(expression, flat=True)
+                return f"{type_sql}({params})"
+            return type_sql
 
         def rangen_sql(self, expression: exp.RangeN) -> str:
             this = self.sql(expression, "this")
