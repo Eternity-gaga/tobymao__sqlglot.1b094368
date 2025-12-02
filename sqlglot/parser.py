@@ -1058,7 +1058,7 @@ class Parser(metaclass=_Parser):
             properties = self._parse_properties()  # exp.Properties.Location.POST_CREATE
             create_token = self._match_set(self.CREATABLES) and self._prev
 
-            if not properties or not create_token:
+            if not create_token:
                 return self._parse_as_command(start)
 
         exists = self._parse_exists(not_=True)
