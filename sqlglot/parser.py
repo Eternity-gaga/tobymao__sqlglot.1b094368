@@ -3596,7 +3596,7 @@ class Parser(metaclass=_Parser):
     def _parse_except(self) -> t.Optional[t.List[t.Optional[exp.Expression]]]:
         if not self._match(TokenType.EXCEPT):
             return None
-        if self._match(TokenType.L_PAREN, advance=False):
+        if self._match(TokenType.L_PAREN):
             return self._parse_wrapped_csv(self._parse_column)
         return self._parse_csv(self._parse_column)
 
