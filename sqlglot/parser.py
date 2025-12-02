@@ -1748,13 +1748,13 @@ class Parser(metaclass=_Parser):
             # Union ALL should be a property of the top select node, not the subquery
             return self._parse_subquery(this, parse_alias=parse_subquery_alias)
         elif self._match(TokenType.VALUES):
+            this = None
+        else:
             this = self.expression(
                 exp.Values,
                 expressions=self._parse_csv(self._parse_value),
                 alias=self._parse_table_alias(),
             )
-        else:
-            this = None
 
         return self._parse_set_operations(this)
 
