@@ -356,11 +356,6 @@ class TypeAnnotator:
     def _annotate_unary(self, expression):
         self._annotate_args(expression)
 
-        if isinstance(expression, exp.Condition) and not isinstance(expression, exp.Paren):
-            expression.type = exp.DataType.Type.BOOLEAN
-        else:
-            expression.type = expression.this.type
-
         return expression
 
     def _annotate_literal(self, expression):
