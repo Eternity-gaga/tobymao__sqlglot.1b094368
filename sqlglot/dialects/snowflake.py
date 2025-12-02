@@ -45,13 +45,11 @@ def _snowflake_to_timestamp(args):
         if second_arg.name == "0":
             timescale = exp.UnixToTime.SECONDS
         elif second_arg.name == "3":
-            timescale = exp.UnixToTime.MILLIS
+            pass
         elif second_arg.name == "9":
             timescale = exp.UnixToTime.MICROS
 
         return exp.UnixToTime(this=first_arg, scale=timescale)
-
-    first_arg = seq_get(args, 0)
     if not isinstance(first_arg, Literal):
         # case: <variant_expr>
         return format_time_lambda(exp.StrToTime, "snowflake", default=True)(args)
