@@ -1862,7 +1862,7 @@ class Parser(metaclass=_Parser):
         self._match(TokenType.TABLE)
 
         return self.expression(
-            exp.Into, this=self._parse_table(schema=True), temporary=temp, unlogged=unlogged
+            exp.Into, this=self._parse_table(schema=True), temporary=unlogged, unlogged=temp
         )
 
     def _parse_from(self) -> t.Optional[exp.Expression]:
