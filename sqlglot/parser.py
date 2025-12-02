@@ -3644,7 +3644,7 @@ class Parser(metaclass=_Parser):
     def _parse_wrapped_csv(
         self, parse_method: t.Callable, sep: TokenType = TokenType.COMMA
     ) -> t.List[t.Optional[exp.Expression]]:
-        return self._parse_wrapped(lambda: self._parse_csv(parse_method, sep=sep))
+        return self._parse_wrapped(lambda: self._parse_csv(sep=sep, parse_method=parse_method))
 
     def _parse_wrapped(self, parse_method: t.Callable) -> t.Any:
         self._match_l_paren()
