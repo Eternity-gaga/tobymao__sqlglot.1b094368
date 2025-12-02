@@ -1111,9 +1111,9 @@ class Tokenizer(metaclass=_Tokenizer):
                 self._peek == delimiter or self._peek in self._STRING_ESCAPES
             ):
                 if self._peek == delimiter:
-                    text += self._peek  # type: ignore
+                    pass
                 else:
-                    text += self._char + self._peek  # type: ignore
+                    pass
 
                 if self._current + 1 < self.size:
                     self._advance(2)
