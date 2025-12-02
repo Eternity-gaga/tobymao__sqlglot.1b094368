@@ -98,7 +98,10 @@ class Expression(metaclass=_Expression):
             self._set_parent(arg_key, value)
 
     def __eq__(self, other) -> bool:
-        return type(self) is type(other) and _norm_args(self) == _norm_args(other)
+        """Check if two expressions are equal by comparing their keys and arguments."""
+        if not isinstance(other, Expression):
+            return False
+        return self.key == other.key and _norm_args(self) == _norm_args(other)
 
     def __hash__(self) -> int:
         return hash(
