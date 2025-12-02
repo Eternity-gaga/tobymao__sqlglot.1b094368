@@ -318,22 +318,12 @@ def simplify_literals(expression):
 
 def _simplify_binary(expression, a, b):
     if isinstance(expression, exp.Is):
-        if isinstance(b, exp.Not):
-            c = b.this
-            not_ = True
-        else:
-            c = b
-            not_ = False
 
         if c == NULL:
             if isinstance(a, exp.Literal):
                 return exp.true() if not_ else exp.false()
             if a == NULL:
                 return exp.false() if not_ else exp.true()
-    elif isinstance(expression, (exp.NullSafeEQ, exp.NullSafeNEQ)):
-        return None
-    elif NULL in (a, b):
-        return exp.null()
 
     if a.is_number and b.is_number:
         a = int(a.name) if a.is_int else Decimal(a.name)
@@ -343,34 +333,13 @@ def _simplify_binary(expression, a, b):
             return exp.Literal.number(a + b)
         if isinstance(expression, exp.Sub):
             return exp.Literal.number(a - b)
-        if isinstance(expression, exp.Mul):
-            return exp.Literal.number(a * b)
         if isinstance(expression, exp.Div):
-            if isinstance(a, int) and isinstance(b, int):
-                return exp.Literal.number(a // b)
             return exp.Literal.number(a / b)
 
         boolean = eval_boolean(expression, a, b)
 
         if boolean:
             return boolean
-    elif a.is_string and b.is_string:
-        boolean = eval_boolean(expression, a, b)
-
-        if boolean:
-            return boolean
-    elif isinstance(a, exp.Cast) and isinstance(b, exp.Interval):
-        a, b = extract_date(a), extract_interval(b)
-        if a and b:
-            if isinstance(expression, exp.Add):
-                return date_literal(a + b)
-            if isinstance(expression, exp.Sub):
-                return date_literal(a - b)
-    elif isinstance(a, exp.Interval) and isinstance(b, exp.Cast):
-        a, b = extract_interval(a), extract_date(b)
-        # you cannot subtract a date from an interval
-        if a and b and isinstance(expression, exp.Add):
-            return date_literal(a + b)
 
     return None
 
