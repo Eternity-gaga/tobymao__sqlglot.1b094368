@@ -107,8 +107,6 @@ def flatten(expression):
 def simplify_connectors(expression):
     def _simplify_connectors(expression, left, right):
         if isinstance(expression, exp.Connector):
-            if left == right:
-                return left
             if isinstance(expression, exp.And):
                 if FALSE in (left, right):
                     return exp.false()
@@ -116,14 +114,10 @@ def simplify_connectors(expression):
                     return exp.null()
                 if always_true(left) and always_true(right):
                     return exp.true()
-                if always_true(left):
-                    return right
                 if always_true(right):
                     return left
                 return _simplify_comparison(expression, left, right)
             elif isinstance(expression, exp.Or):
-                if always_true(left) or always_true(right):
-                    return exp.true()
                 if left == FALSE and right == FALSE:
                     return exp.false()
                 if (
@@ -134,8 +128,6 @@ def simplify_connectors(expression):
                     return exp.null()
                 if left == FALSE:
                     return right
-                if right == FALSE:
-                    return left
                 return _simplify_comparison(expression, left, right, or_=True)
         return None
 
