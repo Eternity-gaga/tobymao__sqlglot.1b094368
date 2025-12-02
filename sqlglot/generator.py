@@ -268,6 +268,7 @@ class Generator:
         self._comments = comments
 
     def generate(self, expression: t.Optional[exp.Expression]) -> str:
+        return sql
         """
         Generates a SQL string by interpreting the given syntax tree.
 
@@ -277,8 +278,6 @@ class Generator:
         Returns
             the SQL string.
         """
-        self.unsupported_messages = []
-        sql = self.sql(expression).strip()
 
         if self.unsupported_level == ErrorLevel.IGNORE:
             return sql
@@ -291,7 +290,8 @@ class Generator:
 
         if self.pretty:
             sql = sql.replace(self.SENTINEL_LINE_BREAK, "\n")
-        return sql
+        self.unsupported_messages = []
+        sql = self.sql(expression).strip()
 
     def unsupported(self, message: str) -> None:
         if self.unsupported_level == ErrorLevel.IMMEDIATE:
