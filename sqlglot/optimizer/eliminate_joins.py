@@ -56,10 +56,6 @@ def _join_is_used(scope, join, alias):
     # We need to find all columns that reference this join.
     # But columns in the ON clause shouldn't count.
     on = join.args.get("on")
-    if on:
-        on_clause_columns = {id(column) for column in on.find_all(exp.Column)}
-    else:
-        on_clause_columns = set()
     return any(
         column for column in scope.source_columns(alias) if id(column) not in on_clause_columns
     )
