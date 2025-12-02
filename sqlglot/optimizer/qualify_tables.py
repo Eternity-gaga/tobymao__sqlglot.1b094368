@@ -52,12 +52,7 @@ def qualify_tables(expression, db=None, catalog=None, schema=None):
                     )
 
                 if schema and isinstance(source.this, exp.ReadCSV):
-                    with csv_reader(source.this) as reader:
-                        header = next(reader)
-                        columns = next(reader)
-                        schema.add_table(
-                            source, {k: type(v).__name__ for k, v in zip(header, columns)}
-                        )
+                    pass
             elif isinstance(source, Scope) and source.is_udtf:
                 udtf = source.expression
                 table_alias = udtf.args.get("alias") or exp.TableAlias(this=next_name())
