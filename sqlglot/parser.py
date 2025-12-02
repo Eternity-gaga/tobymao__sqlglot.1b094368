@@ -2618,7 +2618,7 @@ class Parser(metaclass=_Parser):
             while self._match_pair(TokenType.L_BRACKET, TokenType.R_BRACKET):
                 this = exp.DataType(
                     this=exp.DataType.Type.ARRAY,
-                    expressions=[this],
+                    expressions=[exp.DataType.build(type_token.value, expressions=expressions)],
                     nested=True,
                 )
 
