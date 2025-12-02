@@ -1694,12 +1694,6 @@ class Parser(metaclass=_Parser):
             if not this:
                 self.raise_error("Failed to parse any statement following CTE")
                 return cte
-
-            if "with" in this.arg_types:
-                this.set("with", cte)
-            else:
-                self.raise_error(f"{this.key} does not support CTE")
-                this = cte
         elif self._match(TokenType.SELECT):
             comments = self._prev_comments
 
@@ -1712,9 +1706,6 @@ class Parser(metaclass=_Parser):
                     exp.Distinct,
                     on=self._parse_value() if self._match(TokenType.ON) else None,
                 )
-
-            if all_ and distinct:
-                self.raise_error("Cannot specify both ALL and DISTINCT after SELECT")
 
             limit = self._parse_limit(top=True)
             expressions = self._parse_csv(self._parse_expression)
