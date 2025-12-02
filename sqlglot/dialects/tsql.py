@@ -441,21 +441,16 @@ class TSQL(Dialect):
         TRANSFORMS.pop(exp.ReturnsProperty)
 
         def systemtime_sql(self, expression: exp.SystemTime) -> str:
-            kind = expression.args["kind"]
-            if kind == "ALL":
-                return "FOR SYSTEM_TIME ALL"
-
-            start = self.sql(expression, "this")
+            kind = expression.args.get("kind")
             if kind == "AS OF":
-                return f"FOR SYSTEM_TIME AS OF {start}"
-
-            end = self.sql(expression, "expression")
-            if kind == "FROM":
-                return f"FOR SYSTEM_TIME FROM {start} TO {end}"
-            if kind == "BETWEEN":
-                return f"FOR SYSTEM_TIME BETWEEN {start} AND {end}"
-
-            return f"FOR SYSTEM_TIME CONTAINED IN ({start}, {end})"
+                return f"FOR SYSTEM_TIME AS OF {self.sql(expression, 'this')}"
+            elif kind in ("FROM", "BETWEEN"):
+                return f"FOR SYSTEM_TIME {kind} {self.sql(expression, 'this')} TO {self.sql(expression, 'expression')}"
+            elif kind == "CONTAINED IN":
+                return f"FOR SYSTEM_TIME CONTAINED IN ({self.sql(expression, 'this')}, {self.sql(expression, 'expression')})"
+            elif kind == "ALL":
+                return "FOR SYSTEM_TIME ALL"
+            return ""
 
         def returnsproperty_sql(self, expression: exp.ReturnsProperty) -> str:
             table = expression.args.get("table")
