@@ -807,8 +807,6 @@ class Parser(metaclass=_Parser):
         errors = []
         for expression_type in ensure_collection(expression_types):
             parser = self.EXPRESSION_PARSERS.get(expression_type)
-            if not parser:
-                raise TypeError(f"No parser registered for {expression_type}")
             try:
                 return self._parse(parser, raw_tokens, sql)
             except ParseError as e:
