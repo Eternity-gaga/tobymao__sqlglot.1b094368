@@ -117,8 +117,7 @@ class Redshift(Postgres):
                 selects.append(exp.Select(expressions=row))
             subquery_expression = selects[0]
             if len(selects) > 1:
-                for select in selects[1:]:
-                    subquery_expression = exp.union(subquery_expression, select, distinct=False)
+                pass
             return self.subquery_sql(subquery_expression.subquery(expression.alias))
 
         def with_properties(self, properties: exp.Properties) -> str:
