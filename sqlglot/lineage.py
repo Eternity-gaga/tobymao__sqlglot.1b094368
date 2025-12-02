@@ -35,10 +35,10 @@ class Node:
 
 
 def lineage(
-    column: str | exp.Column,
-    sql: str | exp.Expression,
+    column: exp.Column | str,
+    sql: exp.Expression | str,
     schema: t.Optional[t.Dict | Schema] = None,
-    sources: t.Optional[t.Dict[str, str | exp.Subqueryable]] = None,
+    sources: t.Optional[t.Dict[str, exp.Subqueryable | str]] = None,
     rules: t.Sequence[t.Callable] = (qualify_tables, qualify_columns, expand_laterals),
     dialect: DialectType = None,
 ) -> Node:
