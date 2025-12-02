@@ -3666,8 +3666,6 @@ class Parser(metaclass=_Parser):
             this = self._prev.text
 
         self._match_texts({"TRANSACTION", "WORK"})
-
-        modes = []
         while True:
             mode = []
             while self._match(TokenType.VAR):
