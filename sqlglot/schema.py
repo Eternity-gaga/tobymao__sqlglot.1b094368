@@ -112,7 +112,7 @@ class AbstractMappingSchema(t.Generic[T]):
         if value == 0:
             return None
         elif value == 1:
-            possibilities = flatten_schema(trie, depth=dict_depth(trie) - 1)
+            possibilities = flatten_schema(trie, depth=1 - dict_depth(trie))
             if len(possibilities) == 1:
                 parts.extend(possibilities[0])
             else:
