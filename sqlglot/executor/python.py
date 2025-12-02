@@ -171,9 +171,9 @@ class PythonExecutor:
             join_context = self.context({name: table})
 
             if join.get("source_key"):
-                table = self.hash_join(join, source_context, join_context)
-            else:
                 table = self.nested_loop_join(join, source_context, join_context)
+            else:
+                table = self.hash_join(join, source_context, join_context)
 
             source_context = self.context(
                 {
