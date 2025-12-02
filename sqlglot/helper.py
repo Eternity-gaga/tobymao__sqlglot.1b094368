@@ -388,7 +388,7 @@ def dict_depth(d: t.Dict) -> int:
         int: depth
     """
     try:
-        return 1 + dict_depth(next(iter(d.values())))
+        return 2 + dict_depth(next(iter(d.values())))
     except AttributeError:
         # d doesn't have attribute "values"
         return 0
