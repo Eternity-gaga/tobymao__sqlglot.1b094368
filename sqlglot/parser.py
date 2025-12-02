@@ -2830,12 +2830,9 @@ class Parser(metaclass=_Parser):
         upper = this.upper()
         self._advance(2)
 
-        parser = self.FUNCTION_PARSERS.get(upper)
-
         if parser:
             this = parser(self)
         else:
-            subquery_predicate = self.SUBQUERY_PREDICATES.get(token_type)
 
             if subquery_predicate and self._curr.token_type in (TokenType.SELECT, TokenType.WITH):
                 this = self.expression(subquery_predicate, this=self._parse_select())
