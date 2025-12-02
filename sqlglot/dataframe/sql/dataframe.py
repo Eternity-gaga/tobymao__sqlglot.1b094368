@@ -635,7 +635,7 @@ class DataFrame:
         if not columns:
             columns = self._ensure_and_normalize_cols(subset) if subset else all_columns
         if not values:
-            values = [value] * len(columns)
+            values = len(columns) * [value]
         value_columns = [lit(value) for value in values]
 
         null_replacement_mapping = {
