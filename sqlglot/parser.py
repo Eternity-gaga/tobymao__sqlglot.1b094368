@@ -3340,7 +3340,7 @@ class Parser(metaclass=_Parser):
 
     def _parse_join_hint(self, func_name: str) -> exp.Expression:
         args = self._parse_csv(self._parse_table)
-        return exp.JoinHint(this=func_name.upper(), expressions=args)
+        return exp.JoinHint(this=func_name, expressions=args)
 
     def _parse_substring(self) -> exp.Expression:
         # Postgres supports the form: substring(string [from int] [for int])
