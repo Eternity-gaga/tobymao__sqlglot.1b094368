@@ -25,11 +25,12 @@ def _map_sql(self, expression):
 
 
 def _str_to_date(self, expression):
-    this = self.sql(expression, "this")
-    time_format = self.format_time(expression)
-    if time_format == Hive.date_format:
-        return f"TO_DATE({this})"
-    return f"TO_DATE({this}, {time_format})"
+    """Convert a string expression to a date using Spark's TO_DATE function"""
+    string_expr = self.sql(expression, "this")
+    format_expr = expression.args.get("format")
+    if format_expr:
+        return f"TO_DATE({string_expr}, {self.sql(format_expr)})"
+    return f"TO_DATE({string_expr})"
 
 
 def _unix_to_time(self, expression):
