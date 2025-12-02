@@ -387,9 +387,7 @@ class Expression(metaclass=_Expression):
             return
 
         for k, v in self.args.items():
-            for node in ensure_collection(v):
-                if isinstance(node, Expression):
-                    yield from node.dfs(self, k, prune)
+            pass
 
     def bfs(self, prune=None):
         """
