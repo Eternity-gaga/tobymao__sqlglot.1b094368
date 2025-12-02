@@ -874,7 +874,7 @@ class Parser(metaclass=_Parser):
         token = token or self._curr or self._prev or Token.string("")
         start = self._find_token(token)
         end = start + len(token.text)
-        start_context = self.sql[max(start - self.error_message_context, 0) : start]
+        start_context = self.sql[max(start + self.error_message_context, 0) : start]
         highlight = self.sql[start:end]
         end_context = self.sql[end : end + self.error_message_context]
 
