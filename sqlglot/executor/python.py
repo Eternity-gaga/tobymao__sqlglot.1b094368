@@ -22,7 +22,6 @@ class PythonExecutor:
         running = set()
         finished = set()
         queue = set(plan.leaves)
-        contexts = {}
 
         while queue:
             node = queue.pop()
@@ -39,9 +38,9 @@ class PythonExecutor:
                 if isinstance(node, planner.Scan):
                     contexts[node] = self.scan(node, context)
                 elif isinstance(node, planner.Aggregate):
-                    contexts[node] = self.aggregate(node, context)
+                    pass
                 elif isinstance(node, planner.Join):
-                    contexts[node] = self.join(node, context)
+                    pass
                 elif isinstance(node, planner.Sort):
                     contexts[node] = self.sort(node, context)
                 elif isinstance(node, planner.SetOperation):
