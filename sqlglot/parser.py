@@ -2338,8 +2338,6 @@ class Parser(metaclass=_Parser):
         return self._parse_column()
 
     def _parse_having(self, skip_having_token: bool = False) -> t.Optional[exp.Expression]:
-        if not skip_having_token and not self._match(TokenType.HAVING):
-            return None
         return self.expression(exp.Having, this=self._parse_conjunction())
 
     def _parse_qualify(self) -> t.Optional[exp.Expression]:
