@@ -124,7 +124,7 @@ def remove_precision_parameterized_types(expression: exp.Expression) -> exp.Expr
                 "expressions": [
                     node_expression
                     for node_expression in node.expressions
-                    if isinstance(node_expression, exp.DataType)
+                    if not isinstance(node_expression, exp.DataType)
                 ],
             }
         )
