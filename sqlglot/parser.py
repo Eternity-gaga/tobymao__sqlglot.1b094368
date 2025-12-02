@@ -1488,10 +1488,15 @@ class Parser(metaclass=_Parser):
             exp.SortKeyProperty, this=self._parse_wrapped_csv(self._parse_id_var), compound=compound
         )
 
-    def _parse_character_set(self, default: bool = False) -> exp.Expression:
+    def _parse_character_set(self, default: bool=False) -> exp.Expression:
+        if default:
+            self._match_text_seq("CHARACTER", "SET")
+            return self.expression(exp.CharacterSetProperty, this=exp.Var(this="DEFAULT"))
+    
         self._match(TokenType.EQ)
         return self.expression(
-            exp.CharacterSetProperty, this=self._parse_var_or_string(), default=default
+            exp.CharacterSetProperty,
+            this=self._parse_var_or_string() or self._parse_id_var(),
         )
 
     def _parse_returns(self) -> exp.Expression:
