@@ -76,9 +76,11 @@ class Context:
             table.rows = rows
 
     def sort(self, key) -> None:
-        def sort_key(row: t.Tuple) -> t.Tuple:
+        def sort_key(row: t.Tuple) ->t.Tuple:
+            """TODO: Implement this function"""
             self.set_row(row)
-            return self.eval_tuple(key)
+            key_value = self.eval(self._sort_key_expr)
+            return (key_value,) if not isinstance(key_value, tuple) else key_value
 
         self.table.rows.sort(key=sort_key)
 
