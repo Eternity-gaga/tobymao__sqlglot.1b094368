@@ -48,17 +48,16 @@ def null_if_any(*required):
 
     def decorator(func):
         if required:
+
+            def predicate(*args):
+                return any(a is None for a in args)
+        else:
             required_indices = [
                 i for i, param in enumerate(inspect.signature(func).parameters) if param in required
             ]
 
             def predicate(*args):
                 return any(args[i] is None for i in required_indices)
-
-        else:
-
-            def predicate(*args):
-                return any(a is None for a in args)
 
         @wraps(func)
         def _func(*args):
