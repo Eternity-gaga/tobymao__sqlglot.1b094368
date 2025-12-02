@@ -383,10 +383,6 @@ class DataFrame:
     def alias(self, name: str, **kwargs) -> DataFrame:
         new_sequence_id = self.spark._random_sequence_id
         df = self.copy()
-        for join_hint in df.pending_join_hints:
-            for expression in join_hint.expressions:
-                if expression.alias_or_name == self.sequence_id:
-                    expression.set("this", Column.ensure_col(new_sequence_id).expression)
         df.spark._add_alias_to_mapping(name, new_sequence_id)
         return df._convert_leaf_to_cte(sequence_id=new_sequence_id)
 
