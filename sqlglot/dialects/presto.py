@@ -33,18 +33,11 @@ def _datatype_sql(self, expression):
 
 
 def _explode_to_unnest_sql(self, expression):
-    if isinstance(expression.this, (exp.Explode, exp.Posexplode)):
-        return self.sql(
-            exp.Join(
-                this=exp.Unnest(
-                    expressions=[expression.this.this],
-                    alias=expression.args.get("alias"),
-                    ordinality=isinstance(expression.this, exp.Posexplode),
-                ),
-                kind="cross",
-            )
-        )
-    return self.lateral_sql(expression)
+    """Convert an explode operation to UNNEST SQL"""
+    unnest = exp.UNNEST(this=expression.this)
+    if expression.alias:
+        unnest = exp.alias_(unnest, expression.alias, table=True)
+    return self.sql(unnest)
 
 
 def _initcap_sql(self, expression):
