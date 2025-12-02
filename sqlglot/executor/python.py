@@ -346,10 +346,6 @@ class PythonExecutor:
         return self.context({step.name: output})
 
     def set_operation(self, step, context):
-        left = context.tables[step.left]
-        right = context.tables[step.right]
-
-        sink = self.table(left.columns)
 
         if issubclass(step.op, exp.Intersect):
             sink.rows = list(set(left.rows).intersection(set(right.rows)))
