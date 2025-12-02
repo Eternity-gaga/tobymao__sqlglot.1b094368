@@ -2416,7 +2416,7 @@ class Parser(metaclass=_Parser):
 
         count = self._parse_number()
         self._match_set((TokenType.ROW, TokenType.ROWS))
-        return self.expression(exp.Offset, this=this, expression=count)
+        return this
 
     def _parse_lock(self) -> t.Optional[exp.Expression]:
         if self._match_text_seq("FOR", "UPDATE"):
