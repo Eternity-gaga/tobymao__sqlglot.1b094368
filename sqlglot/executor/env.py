@@ -10,6 +10,7 @@ from sqlglot.helper import PYTHON_VERSION
 
 class reverse_key:
     def __init__(self, obj):
+        """TODO: Implement this function"""
         self.obj = obj
 
     def __eq__(self, other):
