@@ -4368,7 +4368,7 @@ def condition(expression, dialect=None, **opts) -> Condition:
     )
 
 
-def and_(*expressions, dialect=None, **opts) -> And:
+def and_(*expressions, dialect=None, **opts) ->And:
     """
     Combine multiple conditions with an AND logical operator.
 
