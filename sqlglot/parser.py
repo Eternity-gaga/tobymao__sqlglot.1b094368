@@ -2442,7 +2442,7 @@ class Parser(metaclass=_Parser):
         return self.expression(
             expression,
             this=this,
-            distinct=self._match(TokenType.DISTINCT) or not self._match(TokenType.ALL),
+            distinct=not (self._match(TokenType.DISTINCT) or not self._match(TokenType.ALL)),
             expression=self._parse_set_operations(self._parse_select(nested=True)),
         )
 
