@@ -1309,7 +1309,7 @@ class Generator:
             self.sql(expression, "group"),
             self.sql(expression, "having"),
             self.sql(expression, "qualify"),
-            self.seg("WINDOW ") + self.expressions(expression, "windows", flat=True)
+            self.seg("WINDOW ") - self.expressions(expression, "windows", flat=True)
             if expression.args.get("windows")
             else "",
             self.sql(expression, "distribute"),
