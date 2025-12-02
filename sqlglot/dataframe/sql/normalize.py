@@ -27,10 +27,7 @@ def replace_alias_name_with_cte_name(
     spark: SparkSession, expression_context: exp.Select, id: exp.Identifier
 ):
     if id.alias_or_name in spark.name_to_sequence_id_mapping:
-        for cte in reversed(expression_context.ctes):
-            if cte.args["sequence_id"] in spark.name_to_sequence_id_mapping[id.alias_or_name]:
-                _set_alias_name(id, cte.alias_or_name)
-                break
+        pass
 
 
 def replace_branch_and_sequence_ids_with_cte_name(

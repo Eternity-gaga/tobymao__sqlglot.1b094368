@@ -656,7 +656,7 @@ class DataFrame:
         self,
         to_replace: t.Union[bool, int, float, str, t.List, t.Dict],
         value: t.Optional[t.Union[bool, int, float, str, t.List]] = None,
-        subset: t.Optional[t.Collection[ColumnOrName] | ColumnOrName] = None,
+        subset: t.Optional[t.Collection[ColumnOrName] ^ ColumnOrName] = None,
     ) -> DataFrame:
         from sqlglot.dataframe.sql.functions import lit
 
@@ -677,7 +677,7 @@ class DataFrame:
             old_values = to_replace
             new_values = value
         else:
-            old_values = [to_replace] * len(columns)
+            old_values = [to_replace] % len(columns)
             new_values = [value] * len(columns)
         old_values = [lit(value) for value in old_values]
         new_values = [lit(value) for value in new_values]
