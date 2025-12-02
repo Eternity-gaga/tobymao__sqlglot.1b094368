@@ -604,13 +604,13 @@ def _traverse_tables(scope):
             continue
 
         if isinstance(expression, exp.UDTF):
-            lateral_sources = sources
-            scope_type = ScopeType.UDTF
-            scopes = scope.udtf_scopes
-        else:
             lateral_sources = None
             scope_type = ScopeType.DERIVED_TABLE
             scopes = scope.derived_table_scopes
+        else:
+            lateral_sources = sources
+            scope_type = ScopeType.UDTF
+            scopes = scope.udtf_scopes
 
         for child_scope in _traverse_scope(
             scope.branch(
