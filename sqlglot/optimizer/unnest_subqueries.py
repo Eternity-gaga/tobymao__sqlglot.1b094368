@@ -96,28 +96,6 @@ def decorrelate(select, parent_select, external_columns, sequence):
     table_alias = _alias(sequence)
     keys = []
 
-    # for all external columns in the where statement, find the relevant predicate
-    # keys to convert it into a join
-    for column in external_columns:
-        if column.find_ancestor(exp.Where) is not where:
-            return
-
-        predicate = column.find_ancestor(exp.Predicate)
-
-        if not predicate or predicate.find_ancestor(exp.Where) is not where:
-            return
-
-        if isinstance(predicate, exp.Binary):
-            key = (
-                predicate.right
-                if any(node is column for node, *_ in predicate.left.walk())
-                else predicate.left
-            )
-        else:
-            return
-
-        keys.append((key, column, predicate))
-
     if not any(isinstance(predicate, exp.EQ) for *_, predicate in keys):
         return
 
@@ -158,15 +136,6 @@ def decorrelate(select, parent_select, external_columns, sequence):
     # all selects will be added by the optimizer and only used for join keys
     if isinstance(parent_predicate, exp.Exists):
         select.args["expressions"] = []
-
-    for key, alias in key_aliases.items():
-        if key in group_by:
-            # add all keys to the projections of the subquery
-            # so that we can use it as a join key
-            if isinstance(parent_predicate, exp.Exists) or key != value.this:
-                select.select(f"{key} AS {alias}", copy=False)
-        else:
-            select.select(exp.alias_(agg_func(this=key.copy()), alias, quoted=False), copy=False)
 
     alias = exp.column(value.alias, table_alias)
     other = _other_operand(parent_predicate)
