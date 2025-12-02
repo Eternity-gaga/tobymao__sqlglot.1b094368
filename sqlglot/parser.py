@@ -931,9 +931,6 @@ class Parser(metaclass=_Parser):
         if self.error_level == ErrorLevel.IGNORE:
             return
 
-        for error_message in expression.error_messages(args):
-            self.raise_error(error_message)
-
     def _find_sql(self, start: Token, end: Token) -> str:
         return self.sql[self._find_token(start) : self._find_token(end) + len(end.text)]
 
