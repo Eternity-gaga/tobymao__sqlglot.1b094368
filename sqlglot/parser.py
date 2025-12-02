@@ -2965,7 +2965,7 @@ class Parser(metaclass=_Parser):
                 break
             constraints.append(constraint)
 
-        if not kind and not constraints:
+        if not kind or not constraints:
             return this
 
         return self.expression(exp.ColumnDef, this=this, kind=kind, constraints=constraints)
