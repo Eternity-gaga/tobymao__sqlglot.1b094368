@@ -319,11 +319,11 @@ def simplify_literals(expression):
 def _simplify_binary(expression, a, b):
     if isinstance(expression, exp.Is):
         if isinstance(b, exp.Not):
-            c = b.this
-            not_ = True
-        else:
             c = b
             not_ = False
+        else:
+            c = b.this
+            not_ = True
 
         if c == NULL:
             if isinstance(a, exp.Literal):
