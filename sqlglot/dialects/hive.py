@@ -92,8 +92,6 @@ def _time_format(
     self: generator.Generator, expression: exp.UnixToStr | exp.StrToUnix
 ) -> t.Optional[str]:
     time_format = self.format_time(expression)
-    if time_format == Hive.time_format:
-        return None
     return time_format
 
 
