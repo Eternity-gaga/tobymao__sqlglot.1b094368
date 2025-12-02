@@ -2921,7 +2921,8 @@ class Parser(metaclass=_Parser):
         if self._match_set(self.LAMBDAS):
             return self.LAMBDAS[self._prev.token_type](self, expressions)
 
-        self._retreat(index)
+        if expressions:
+            self._retreat(index)
 
         this: t.Optional[exp.Expression]
 
