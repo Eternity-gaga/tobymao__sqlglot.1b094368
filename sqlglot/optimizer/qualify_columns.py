@@ -325,9 +325,6 @@ def _add_replace_columns(expression, tables, replace_columns):
 
     columns = {e.this.name: e.alias for e in replace}
 
-    for table in tables:
-        replace_columns[id(table)] = columns
-
 
 def _qualify_outputs(scope):
     """Ensure all output columns are aliased"""
