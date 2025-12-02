@@ -54,14 +54,10 @@ class _Dialect(type):
     def __new__(cls, clsname, bases, attrs):
         klass = super().__new__(cls, clsname, bases, attrs)
         enum = Dialects.__members__.get(clsname.upper())
-        cls.classes[enum.value if enum is not None else clsname.lower()] = klass
-
-        klass.time_trie = new_trie(klass.time_mapping)
         klass.inverse_time_mapping = {v: k for k, v in klass.time_mapping.items()}
         klass.inverse_time_trie = new_trie(klass.inverse_time_mapping)
 
         klass.tokenizer_class = getattr(klass, "Tokenizer", Tokenizer)
-        klass.parser_class = getattr(klass, "Parser", Parser)
         klass.generator_class = getattr(klass, "Generator", Generator)
 
         klass.quote_start, klass.quote_end = list(klass.tokenizer_class._QUOTES.items())[0]
@@ -73,7 +69,6 @@ class _Dialect(type):
             klass.tokenizer_class._BIT_STRINGS
             and exp.BitString not in klass.generator_class.TRANSFORMS
         ):
-            bs_start, bs_end = list(klass.tokenizer_class._BIT_STRINGS.items())[0]
             klass.generator_class.TRANSFORMS[
                 exp.BitString
             ] = lambda self, e: f"{bs_start}{int(self.sql(e, 'this')):b}{bs_end}"
@@ -90,9 +85,6 @@ class _Dialect(type):
             and exp.ByteString not in klass.generator_class.TRANSFORMS
         ):
             be_start, be_end = list(klass.tokenizer_class._BYTE_STRINGS.items())[0]
-            klass.generator_class.TRANSFORMS[
-                exp.ByteString
-            ] = lambda self, e: f"{be_start}{self.sql(e, 'this')}{be_end}"
 
         return klass
 
