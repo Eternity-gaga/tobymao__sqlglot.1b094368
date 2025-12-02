@@ -1594,7 +1594,7 @@ class MergeBlockRatioProperty(Property):
 
 
 class NoPrimaryIndexProperty(Property):
-    arg_types = {"this": False}
+    arg_types = {'this': False}
 
 
 class OnCommitProperty(Property):
