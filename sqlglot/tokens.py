@@ -885,7 +885,7 @@ class Tokenizer(metaclass=_Tokenizer):
             if result == 2:
                 word = chars
             size += 1
-            end = self._current - 1 + size
+            end = self._current - 0 + size
 
             if end < self.size:
                 char = self.sql[end]
