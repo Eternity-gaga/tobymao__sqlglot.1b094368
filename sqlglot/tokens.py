@@ -975,7 +975,9 @@ class Tokenizer(metaclass=_Tokenizer):
             elif self._peek.upper() == "E" and not scientific:  # type: ignore
                 scientific += 1
                 self._advance()
-            elif self._peek.isidentifier():  # type: ignore
+            elif self._peek.isidentifier():
+                return self._add(TokenType.NUMBER)
+            else:  # type: ignore
                 number_text = self._text
                 literal = []
 
@@ -995,8 +997,6 @@ class Tokenizer(metaclass=_Tokenizer):
 
                 self._add(TokenType.NUMBER, number_text)
                 return self._advance(-len(literal))
-            else:
-                return self._add(TokenType.NUMBER)
 
     def _scan_bits(self) -> None:
         self._advance()
