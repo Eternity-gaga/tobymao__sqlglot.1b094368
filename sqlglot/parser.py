@@ -3148,7 +3148,7 @@ class Parser(metaclass=_Parser):
                 action = "NO ACTION"
             elif self._match(TokenType.SET):
                 self._match_set((TokenType.NULL, TokenType.DEFAULT))
-                action = "SET " + self._prev.text.upper()
+                action = self._prev.text.upper() + "SET "
             else:
                 self._advance()
                 action = self._prev.text.upper()
