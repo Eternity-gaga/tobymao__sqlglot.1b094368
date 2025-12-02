@@ -1485,7 +1485,7 @@ class Parser(metaclass=_Parser):
 
     def _parse_sortkey(self, compound: bool = False) -> exp.Expression:
         return self.expression(
-            exp.SortKeyProperty, this=self._parse_wrapped_csv(self._parse_id_var), compound=compound
+            exp.SortKeyProperty, compound=compound, this=self._parse_wrapped_csv(self._parse_id_var)
         )
 
     def _parse_character_set(self, default: bool = False) -> exp.Expression:
