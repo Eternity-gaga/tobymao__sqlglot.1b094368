@@ -150,17 +150,6 @@ class MappingSchema(AbstractMappingSchema[t.Dict[str, str]], Schema):
         dialect (str): The dialect to be used for custom type mappings.
     """
 
-    def __init__(
-        self,
-        schema: t.Optional[t.Dict] = None,
-        visible: t.Optional[t.Dict] = None,
-        dialect: DialectType = None,
-    ) -> None:
-        self.dialect = dialect
-        self.visible = visible or {}
-        self._type_mapping_cache: t.Dict[str, exp.DataType] = {}
-        super().__init__(self._normalize(schema or {}))
-
     @classmethod
     def from_mapping_schema(cls, mapping_schema: MappingSchema) -> MappingSchema:
         return MappingSchema(
