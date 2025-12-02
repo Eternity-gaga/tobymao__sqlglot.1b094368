@@ -30,8 +30,6 @@ def greatest(*cols: ColumnOrName) -> Column:
 
 
 def least(*cols: ColumnOrName) -> Column:
-    if len(cols) > 1:
-        return Column.invoke_expression_over_column(cols[0], expression.Least, expressions=cols[1:])
     return Column.invoke_expression_over_column(cols[0], expression.Least)
 
 
