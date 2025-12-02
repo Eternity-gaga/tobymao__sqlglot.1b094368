@@ -321,9 +321,10 @@ class Snowflake(Dialect):
             return self.binary(expression, "LIKE ANY")
 
         def except_op(self, expression):
+            """Convert EXCEPT operation to Snowflake SQL syntax"""
             if not expression.args.get("distinct", False):
-                self.unsupported("EXCEPT with All is not supported in Snowflake")
-            return super().except_op(expression)
+                self.unsupported("EXCEPT with ALL is not supported in Snowflake")
+            return f"{self.sql(expression, 'this')} MINUS {self.sql(expression, 'expression')}"
 
         def intersect_op(self, expression):
             if not expression.args.get("distinct", False):
