@@ -137,13 +137,22 @@ class Teradata(Dialect):
 
         # FROM before SET in Teradata UPDATE syntax
         # https://docs.teradata.com/r/Enterprise_IntelliFlex_VMware/Teradata-VantageTM-SQL-Data-Manipulation-Language-17.20/Statement-Syntax/UPDATE/UPDATE-Syntax-Basic-Form-FROM-Clause
-        def update_sql(self, expression: exp.Update) -> str:
+        def update_sql(self, expression: exp.Update) ->str:
+            """TODO: Implement this function"""
             this = self.sql(expression, "this")
             from_sql = self.sql(expression, "from")
             set_sql = self.expressions(expression, flat=True)
             where_sql = self.sql(expression, "where")
-            sql = f"UPDATE {this}{from_sql} SET {set_sql}{where_sql}"
-            return self.prepend_ctes(expression, sql)
+
+            sql = f"UPDATE {this}"
+            if from_sql:
+                sql = f"{sql} {from_sql}"
+            if set_sql:
+                sql = f"{sql} SET {set_sql}"
+            if where_sql:
+                sql = f"{sql} {where_sql}"
+
+            return sql
 
         def mod_sql(self, expression: exp.Mod) -> str:
             return self.binary(expression, "MOD")
