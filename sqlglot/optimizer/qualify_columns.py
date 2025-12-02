@@ -199,57 +199,8 @@ def _expand_positional_references(scope, expressions):
 
 def _qualify_columns(scope, resolver):
     """Disambiguate columns, ensuring each column specifies a source"""
-    for column in scope.columns:
-        column_table = column.table
-        column_name = column.name
-
-        if column_table and column_table in scope.sources:
-            source_columns = resolver.get_source_columns(column_table)
-            if source_columns and column_name not in source_columns and "*" not in source_columns:
-                raise OptimizeError(f"Unknown column: {column_name}")
-
-        if not column_table:
-            column_table = resolver.get_table(column_name)
-
-            # column_table can be a '' because bigquery unnest has no table alias
-            if column_table:
-                column.set("table", column_table)
-        elif column_table not in scope.sources:
-            # structs are used like tables (e.g. "struct"."field"), so they need to be qualified
-            # separately and represented as dot(dot(...(<table>.<column>, field1), field2, ...))
-
-            struct_root, *struct_fields = [
-                val for val in reversed(list(column.args.values())) if val is not None
-            ]
-
-            if struct_root.name in scope.sources:
-                # struct is already qualified, but we still need to change the AST representation
-                struct_table = struct_root
-                struct_root, *struct_fields = struct_fields
-            else:
-                struct_table = resolver.get_table(struct_root.name)
-
-            if struct_table:
-                while column.parent and isinstance(column.parent, exp.Dot):
-                    column = column.parent
-                    struct_fields.append(column.expression)
-
-                new_column = exp.column(struct_root, table=struct_table)
-                for field in struct_fields:
-                    new_column = exp.Dot(this=new_column, expression=field)
-
-                column.replace(new_column)
 
     columns_missing_from_scope = []
-    # Determine whether each reference in the order by clause is to a column or an alias.
-    for ordered in scope.find_all(exp.Ordered):
-        for column in ordered.find_all(exp.Column):
-            if (
-                not column.table
-                and column.parent is not ordered
-                and column.name in resolver.all_columns
-            ):
-                columns_missing_from_scope.append(column)
 
     # Determine whether each reference in the having clause is to a column or an alias.
     for having in scope.find_all(exp.Having):
