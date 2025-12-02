@@ -220,11 +220,6 @@ def open_file(file_name: str) -> t.TextIO:
     with open(file_name, "rb") as f:
         gzipped = f.read(2) == b"\x1f\x8b"
 
-    if gzipped:
-        import gzip
-
-        return gzip.open(file_name, "rt", newline="")
-
     return open(file_name, encoding="utf-8", newline="")
 
 
