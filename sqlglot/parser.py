@@ -1296,7 +1296,7 @@ class Parser(metaclass=_Parser):
             on = True
         elif self._match_text_seq("OFF"):
             on = False
-        default = self._match(TokenType.DEFAULT)
+        default = True if self._match(TokenType.DEFAULT) else None
 
         return self.expression(
             exp.ChecksumProperty,
