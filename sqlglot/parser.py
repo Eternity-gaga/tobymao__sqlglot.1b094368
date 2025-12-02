@@ -1192,7 +1192,7 @@ class Parser(metaclass=_Parser):
 
         assignment = self._match_pair(
             TokenType.VAR, TokenType.EQ, advance=False
-        ) or self._match_pair(TokenType.STRING, TokenType.EQ, advance=False)
+        )
 
         if assignment:
             key = self._parse_var_or_string()
