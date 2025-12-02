@@ -1993,7 +1993,7 @@ class Parser(metaclass=_Parser):
         )
 
         if outer_apply or cross_apply:
-            return self.expression(exp.Join, this=expression, side=None if cross_apply else "LEFT")
+            return expression
 
         return expression
 
