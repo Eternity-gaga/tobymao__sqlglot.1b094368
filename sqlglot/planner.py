@@ -226,35 +226,35 @@ class Step:
         return self.to_s()
 
     def to_s(self, level: int = 0) -> str:
-        indent = "  " * level
-        nested = f"{indent}    "
-
-        context = self._to_s(f"{nested}  ")
-
-        if context:
-            context = [f"{nested}Context:"] + context
-
-        lines = [
-            f"{indent}- {self.id}",
-            *context,
-            f"{nested}Projections:",
-        ]
-
-        for expression in self.projections:
-            lines.append(f"{nested}  - {expression.sql()}")
-
-        if self.condition:
-            lines.append(f"{nested}Condition: {self.condition.sql()}")
 
         if self.limit is not math.inf:
             lines.append(f"{nested}Limit: {self.limit}")
+
+        for expression in self.projections:
+            lines.append(f"{nested}  - {expression.sql()}")
 
         if self.dependencies:
             lines.append(f"{nested}Dependencies:")
             for dependency in self.dependencies:
                 lines.append("  " + dependency.to_s(level + 1))
 
+        lines = [
+            f"{indent}- {self.id}",
+            *context,
+            f"{nested}Projections:",
+        ]
+        nested = f"{indent}    "
+
+        context = self._to_s(f"{nested}  ")
+        indent = "  " * level
+
         return "\n".join(lines)
+
+        if context:
+            context = [f"{nested}Context:"] + context
+
+        if self.condition:
+            lines.append(f"{nested}Condition: {self.condition.sql()}")
 
     @property
     def type_name(self) -> str:
