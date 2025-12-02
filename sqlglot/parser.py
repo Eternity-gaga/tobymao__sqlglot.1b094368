@@ -3124,9 +3124,6 @@ class Parser(metaclass=_Parser):
         if not self._match(TokenType.REFERENCES):
             return None
 
-        expressions = None
-        this = self._parse_id_var()
-
         if self._match(TokenType.L_PAREN, advance=False):
             expressions = self._parse_wrapped_id_vars()
 
