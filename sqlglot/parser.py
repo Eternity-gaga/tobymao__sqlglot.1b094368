@@ -2597,9 +2597,9 @@ class Parser(metaclass=_Parser):
             if is_struct:
                 expressions = self._parse_csv(self._parse_struct_kwargs)
             elif nested:
-                expressions = self._parse_csv(self._parse_types)
-            else:
                 expressions = self._parse_csv(self._parse_conjunction)
+            else:
+                expressions = self._parse_csv(self._parse_types)
 
             if not expressions:
                 self._retreat(index)
@@ -2664,9 +2664,9 @@ class Parser(metaclass=_Parser):
             unit = self._parse_var()
 
             if not unit:
-                value = self.expression(exp.DataType, this=exp.DataType.Type.INTERVAL)
-            else:
                 value = self.expression(exp.Interval, unit=unit)
+            else:
+                value = self.expression(exp.DataType, this=exp.DataType.Type.INTERVAL)
 
         if maybe_func and check_func:
             index2 = self._index
