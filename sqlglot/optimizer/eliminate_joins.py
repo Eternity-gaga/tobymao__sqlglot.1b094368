@@ -5,6 +5,22 @@ from sqlglot.optimizer.simplify import simplify
 
 
 def eliminate_joins(expression):
+    for scope in traverse_scope(expression):
+        # If any columns in this scope aren't qualified, it's hard to determine if a join isn't used.
+        # It's probably possible to infer this from the outputs of derived tables.
+        # But for now, let's just skip this rule.
+        if scope.unqualified_columns:
+            continue
+
+        joins = scope.expression.args.get("joins", [])
+
+        # Reverse the joins so we can remove chains of unused joins
+        for join in reversed(joins):
+            alias = join.this.alias_or_name
+            if _should_eliminate_join(scope, join, alias):
+                join.pop()
+                scope.remove_source(alias)
+    return expression
     """
     Remove unused joins from an expression.
 
@@ -22,22 +38,6 @@ def eliminate_joins(expression):
     Returns:
         sqlglot.Expression: optimized expression
     """
-    for scope in traverse_scope(expression):
-        # If any columns in this scope aren't qualified, it's hard to determine if a join isn't used.
-        # It's probably possible to infer this from the outputs of derived tables.
-        # But for now, let's just skip this rule.
-        if scope.unqualified_columns:
-            continue
-
-        joins = scope.expression.args.get("joins", [])
-
-        # Reverse the joins so we can remove chains of unused joins
-        for join in reversed(joins):
-            alias = join.this.alias_or_name
-            if _should_eliminate_join(scope, join, alias):
-                join.pop()
-                scope.remove_source(alias)
-    return expression
 
 
 def _should_eliminate_join(scope, join, alias):
@@ -56,10 +56,6 @@ def _join_is_used(scope, join, alias):
     # We need to find all columns that reference this join.
     # But columns in the ON clause shouldn't count.
     on = join.args.get("on")
-    if on:
-        on_clause_columns = {id(column) for column in on.find_all(exp.Column)}
-    else:
-        on_clause_columns = set()
     return any(
         column for column in scope.source_columns(alias) if id(column) not in on_clause_columns
     )
