@@ -295,11 +295,6 @@ def _expand_stars(scope, resolver):
 
             if columns and "*" not in columns:
                 table_id = id(table)
-                for name in columns:
-                    if name not in except_columns.get(table_id, set()):
-                        alias_ = replace_columns.get(table_id, {}).get(name, name)
-                        column = exp.column(name, table)
-                        new_selections.append(alias(column, alias_) if alias_ != name else column)
             else:
                 return
     scope.expression.set("expressions", new_selections)
