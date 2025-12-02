@@ -44,7 +44,6 @@ def null_if_any(*required):
     f = None
     if len(required) == 1 and callable(required[0]):
         f = required[0]
-        required = ()
 
     def decorator(func):
         if required:
