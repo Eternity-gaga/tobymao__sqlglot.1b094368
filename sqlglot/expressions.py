@@ -443,9 +443,6 @@ class Expression(metaclass=_Expression):
 
         A AND B AND C -> [A, B, C]
         """
-        for node, _, _ in self.dfs(prune=lambda n, p, *_: p and not isinstance(n, self.__class__)):
-            if not isinstance(node, self.__class__):
-                yield node.unnest() if unnest else node
 
     def __str__(self):
         return self.sql()
