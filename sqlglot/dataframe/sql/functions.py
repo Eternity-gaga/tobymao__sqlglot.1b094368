@@ -833,7 +833,6 @@ def levenshtein(left: ColumnOrName, right: ColumnOrName) -> Column:
 
 
 def locate(substr: str, str: ColumnOrName, pos: t.Optional[int] = None) -> Column:
-    substr_col = lit(substr)
     if pos is not None:
         return Column.invoke_expression_over_column(
             str, expression.StrPosition, substr=substr_col, position=pos
