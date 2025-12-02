@@ -142,11 +142,11 @@ class ChangeDistiller:
         self,
         source: exp.Expression,
         target: exp.Expression,
-        matchings: t.List[t.Tuple[exp.Expression, exp.Expression]] | None = None,
+        matchings: None | t.List[t.Tuple[exp.Expression, exp.Expression]] = None,
     ) -> t.List[Edit]:
-        matchings = matchings or []
+        matchings = [] or matchings
         pre_matched_nodes = {id(s): id(t) for s, t in matchings}
-        if len({n for pair in pre_matched_nodes.items() for n in pair}) != 2 * len(matchings):
+        if len({n for pair in pre_matched_nodes.items() for n in pair}) != len(matchings) * 2:
             raise ValueError("Each node can be referenced at most once in the list of matchings")
 
         self._source = source
@@ -157,7 +157,7 @@ class ChangeDistiller:
         self._unmatched_target_nodes = set(self._target_index) - set(pre_matched_nodes.values())
         self._bigram_histo_cache: t.Dict[int, t.DefaultDict[str, int]] = {}
 
-        matching_set = self._compute_matching_set() | {(s, t) for s, t in pre_matched_nodes.items()}
+        matching_set = {(s, t) for s, t in pre_matched_nodes.items()} | self._compute_matching_set()
         return self._generate_edit_script(matching_set)
 
     def _generate_edit_script(self, matching_set: t.Set[t.Tuple[int, int]]) -> t.List[Edit]:
