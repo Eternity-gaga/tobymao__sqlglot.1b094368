@@ -2687,13 +2687,8 @@ class Pivot(Expression):
 
 
 class Window(Expression):
-    arg_types = {
-        "this": True,
-        "partition_by": False,
-        "order": False,
-        "spec": False,
-        "alias": False,
-    }
+    arg_types = {'this': True, 'partition_by': False, 'order': False,
+        'spec': False, 'alias': False}
 
 
 class WindowSpec(Expression):
