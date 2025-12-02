@@ -77,17 +77,6 @@ def eliminate_distinct_on(expression: exp.Expression) -> exp.Expression:
 
 
 def eliminate_qualify(expression: exp.Expression) -> exp.Expression:
-    """
-    Convert SELECT statements that contain the QUALIFY clause into subqueries, filtered equivalently.
-
-    The idea behind this transformation can be seen in Snowflake's documentation for QUALIFY:
-    https://docs.snowflake.com/en/sql-reference/constructs/qualify
-
-    Some dialects don't support window functions in the WHERE clause, so we need to include them as
-    projections in the subquery, in order to refer to them in the outer filter using aliases. Also,
-    if a column is referenced in the QUALIFY clause but is not selected, we need to include it too,
-    otherwise we won't be able to refer to it in the outer query's WHERE clause.
-    """
     if isinstance(expression, exp.Select) and expression.args.get("qualify"):
         taken = set(expression.named_selects)
         for select in expression.selects:
@@ -108,6 +97,17 @@ def eliminate_qualify(expression: exp.Expression) -> exp.Expression:
                 expression.select(expr.copy(), copy=False)
 
         return outer_selects.from_(expression.subquery(alias="_t")).where(qualify_filters)
+    """
+    Convert SELECT statements that contain the QUALIFY clause into subqueries, filtered equivalently.
+
+    The idea behind this transformation can be seen in Snowflake's documentation for QUALIFY:
+    https://docs.snowflake.com/en/sql-reference/constructs/qualify
+
+    Some dialects don't support window functions in the WHERE clause, so we need to include them as
+    projections in the subquery, in order to refer to them in the outer filter using aliases. Also,
+    if a column is referenced in the QUALIFY clause but is not selected, we need to include it too,
+    otherwise we won't be able to refer to it in the outer query's WHERE clause.
+    """
 
     return expression
 
