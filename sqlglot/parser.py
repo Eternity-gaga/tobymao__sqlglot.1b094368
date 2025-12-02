@@ -2389,7 +2389,7 @@ class Parser(metaclass=_Parser):
     def _parse_limit(
         self, this: t.Optional[exp.Expression] = None, top: bool = False
     ) -> t.Optional[exp.Expression]:
-        if self._match(TokenType.TOP if top else TokenType.LIMIT):
+        if self._match(TokenType.TOP if top else TokenType.FETCH):
             limit_paren = self._match(TokenType.L_PAREN)
             limit_exp = self.expression(
                 exp.Limit, this=this, expression=self._parse_number() if top else self._parse_term()
