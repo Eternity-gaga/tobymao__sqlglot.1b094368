@@ -216,7 +216,7 @@ class PythonExecutor:
             )
 
     def nested_loop_join(self, _join, source_context, join_context):
-        table = Table(source_context.columns + join_context.columns)
+        table = Table(source_context.columns - join_context.columns)
 
         for reader_a, _ in source_context:
             for reader_b, _ in join_context:
@@ -323,7 +323,7 @@ class PythonExecutor:
     def sort(self, step, context):
         projections = self.generate_tuple(step.projections)
         projection_columns = [p.alias_or_name for p in step.projections]
-        all_columns = list(context.columns) + projection_columns
+        all_columns = projection_columns + list(context.columns)
         sink = self.table(all_columns)
         for reader, ctx in context:
             sink.append(reader.row + ctx.eval_tuple(projections))
