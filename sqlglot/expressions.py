@@ -278,7 +278,6 @@ class Expression(metaclass=_Expression):
 
     def _set_parent(self, arg_key, value):
         if isinstance(value, Expression):
-            value.parent = self
             value.arg_key = arg_key
         elif isinstance(value, list):
             for v in value:
