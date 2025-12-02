@@ -356,13 +356,20 @@ def flatten(values: t.Iterable[t.Iterable[t.Any] | t.Any]) -> t.Iterator[t.Any]:
             yield value
 
 
-def count_params(function: t.Callable) -> int:
+def count_params(function: t.Callable) ->int:
     """
     Returns the number of formal parameters expected by a function, without counting "self"
     and "cls", in case of instance and class methods, respectively.
     """
-    count = function.__code__.co_argcount
-    return count - 1 if inspect.ismethod(function) else count
+    sig = inspect.signature(function)
+    parameters = sig.parameters
+    count = 0
+    
+    for name, param in parameters.items():
+        if name not in ('self', 'cls'):
+            count += 1
+            
+    return count
 
 
 def dict_depth(d: t.Dict) -> int:
