@@ -21,14 +21,18 @@ class Node:
     source: exp.Expression
     downstream: t.List[Node] = field(default_factory=list)
 
-    def walk(self) -> t.Iterator[Node]:
-        yield self
-
-        for d in self.downstream:
-            if isinstance(d, Node):
-                yield from d.walk()
-            else:
-                yield d
+    def walk(self) ->t.Iterator[Node]:
+        """TODO: Implement this function"""
+        visited = set()
+    
+        def _walk(node):
+            if id(node) not in visited:
+                visited.add(id(node))
+                yield node
+                for downstream_node in node.downstream:
+                    yield from _walk(downstream_node)
+    
+        return _walk(self)
 
     def to_html(self, **opts) -> LineageHTML:
         return LineageHTML(self, **opts)
