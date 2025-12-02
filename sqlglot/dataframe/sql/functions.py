@@ -824,7 +824,11 @@ def substring(str: ColumnOrName, pos: int, len: int) -> Column:
     return Column.ensure_col(str).substr(pos, len)
 
 
-def substring_index(str: ColumnOrName, delim: str, count: int) -> Column:
+def substring_index(str: ColumnOrName, delim: str, count: int) ->Column:
+    """Returns the substring from string str before count occurrences of the delimiter delim.
+    If count is positive, everything to the left of the final delimiter (counting from the left) is returned.
+    If count is negative, everything to the right of the final delimiter (counting from the right) is returned.
+    """
     return Column.invoke_anonymous_function(str, "SUBSTRING_INDEX", lit(delim), lit(count))
 
 
