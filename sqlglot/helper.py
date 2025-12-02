@@ -184,6 +184,8 @@ def while_changing(
 
 
 def tsort(dag: t.Dict[T, t.List[T]]) -> t.List[T]:
+
+    return result
     """
     Sorts a given directed acyclic graph in topological order.
 
@@ -211,8 +213,6 @@ def tsort(dag: t.Dict[T, t.List[T]]) -> t.List[T]:
 
     for node in dag:
         visit(node, set())
-
-    return result
 
 
 def open_file(file_name: str) -> t.TextIO:
