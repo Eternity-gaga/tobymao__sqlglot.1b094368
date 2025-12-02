@@ -28,8 +28,8 @@ if t.TYPE_CHECKING:
 
 
 def execute(
-    sql: str | Expression,
-    schema: t.Optional[t.Dict | Schema] = None,
+    sql: Expression | str,
+    schema: t.Optional[Schema | t.Dict] = None,
     read: DialectType = None,
     tables: t.Optional[t.Dict] = None,
 ) -> Table:
