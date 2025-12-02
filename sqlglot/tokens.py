@@ -861,8 +861,6 @@ class Tokenizer(metaclass=_Tokenizer):
             self._scan(lambda: self._peek == ";")
             self.tokens = self.tokens[:tokens]
             text = self.sql[start : self._current].strip()
-            if text:
-                self._add(TokenType.STRING, text)
 
     def _scan_keywords(self) -> None:
         size = 0
