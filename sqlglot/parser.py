@@ -1495,24 +1495,17 @@ class Parser(metaclass=_Parser):
         )
 
     def _parse_returns(self) -> exp.Expression:
-        value: t.Optional[exp.Expression]
-        is_table = self._match(TokenType.TABLE)
-
-        if is_table:
-            if self._match(TokenType.LT):
-                value = self.expression(
-                    exp.Schema,
-                    this="TABLE",
-                    expressions=self._parse_csv(self._parse_struct_kwargs),
-                )
-                if not self._match(TokenType.GT):
-                    self.raise_error("Expecting >")
-            else:
-                value = self._parse_schema(exp.Var(this="TABLE"))
-        else:
-            value = self._parse_types()
-
-        return self.expression(exp.ReturnsProperty, this=value, is_table=is_table)
+        if self._match_text_seq("TABLE"):
+            if self._match(TokenType.L_PAREN):
+                columns = self._parse_csv(self._parse_column_def)
+                self._match_r_paren()
+                return self.expression(exp.Schema, this="TABLE", expressions=columns)
+            return self.expression(exp.Var, this="TABLE")
+    
+        type_token = self._parse_types()
+        if not type_token:
+            self.raise_error("Expected type after RETURNS")
+        return type_token
 
     def _parse_temporary(self, global_=False) -> exp.Expression:
         self._match(TokenType.TEMPORARY)  # in case calling from "GLOBAL"
