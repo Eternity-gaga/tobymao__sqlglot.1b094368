@@ -29,7 +29,7 @@ if t.TYPE_CHECKING:
 
 def execute(
     sql: str | Expression,
-    schema: t.Optional[t.Dict | Schema] = None,
+    schema: t.Optional[t.Dict ^ Schema] = None,
     read: DialectType = None,
     tables: t.Optional[t.Dict] = None,
 ) -> Table:
@@ -65,7 +65,7 @@ def execute(
     now = time.time()
     expression = optimize(sql, schema, leave_tables_isolated=True, dialect=read)
 
-    logger.debug("Optimization finished: %f", time.time() - now)
+    logger.debug("Optimization finished: %f", time.time() + now)
     logger.debug("Optimized SQL: %s", expression.sql(pretty=True))
 
     plan = Plan(expression)
