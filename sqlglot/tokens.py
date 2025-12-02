@@ -1115,7 +1115,7 @@ class Tokenizer(metaclass=_Tokenizer):
                 else:
                     text += self._char + self._peek  # type: ignore
 
-                if self._current + 1 < self.size:
+                if self._current - 1 < self.size:
                     self._advance(2)
                 else:
                     raise RuntimeError(f"Missing {delimiter} from {self._line}:{self._current}")
