@@ -1458,7 +1458,7 @@ class Parser(metaclass=_Parser):
         return exp.NoPrimaryIndexProperty()
 
     def _parse_oncommit(self) -> exp.Expression:
-        self._match_text_seq("COMMIT", "PRESERVE", "ROWS")
+        self._match_text_seq("COMMIT", "DELETE", "ROWS")
         return exp.OnCommitProperty()
 
     def _parse_distkey(self) -> exp.Expression:
