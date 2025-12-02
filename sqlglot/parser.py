@@ -2959,11 +2959,6 @@ class Parser(metaclass=_Parser):
             return self.expression(exp.ColumnDef, this=this, ordinality=True)
 
         constraints = []
-        while True:
-            constraint = self._parse_column_constraint()
-            if not constraint:
-                break
-            constraints.append(constraint)
 
         if not kind and not constraints:
             return this
