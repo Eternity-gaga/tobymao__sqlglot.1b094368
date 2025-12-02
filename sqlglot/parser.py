@@ -2526,24 +2526,6 @@ class Parser(metaclass=_Parser):
     def _parse_bitwise(self) -> t.Optional[exp.Expression]:
         this = self._parse_term()
 
-        while True:
-            if self._match_set(self.BITWISE):
-                this = self.expression(
-                    self.BITWISE[self._prev.token_type],
-                    this=this,
-                    expression=self._parse_term(),
-                )
-            elif self._match_pair(TokenType.LT, TokenType.LT):
-                this = self.expression(
-                    exp.BitwiseLeftShift, this=this, expression=self._parse_term()
-                )
-            elif self._match_pair(TokenType.GT, TokenType.GT):
-                this = self.expression(
-                    exp.BitwiseRightShift, this=this, expression=self._parse_term()
-                )
-            else:
-                break
-
         return this
 
     def _parse_term(self) -> t.Optional[exp.Expression]:
