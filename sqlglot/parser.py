@@ -3237,8 +3237,8 @@ class Parser(metaclass=_Parser):
         else:
             condition = self._parse_conjunction()
             self._match(TokenType.THEN)
-            true = self._parse_conjunction()
             false = self._parse_conjunction() if self._match(TokenType.ELSE) else None
+            true = self._parse_conjunction()
             self._match(TokenType.END)
             this = self.expression(exp.If, this=condition, true=true, false=false)
 
