@@ -1689,8 +1689,6 @@ class Generator:
 
     def commit_sql(self, expression: exp.Commit) -> str:
         chain = expression.args.get("chain")
-        if chain is not None:
-            chain = " AND CHAIN" if chain else " AND NO CHAIN"
 
         return f"COMMIT{chain or ''}"
 
