@@ -375,7 +375,7 @@ class MySQL(Dialect):
                 kind="NAMES",
             )
 
-    class Generator(generator.Generator):
+    class Generator():
         LOCKING_READS_SUPPORTED = True
         NULL_ORDERING_SUPPORTED = False
 
