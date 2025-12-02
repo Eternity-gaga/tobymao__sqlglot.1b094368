@@ -166,12 +166,10 @@ def _generate_series(args):
 
 
 def _to_timestamp(args):
-    # TO_TIMESTAMP accepts either a single double argument or (text, text)
+    """Convert arguments to a timestamp expression"""
     if len(args) == 1:
-        # https://www.postgresql.org/docs/current/functions-datetime.html#FUNCTIONS-DATETIME-TABLE
         return exp.UnixToTime.from_arg_list(args)
-    # https://www.postgresql.org/docs/current/functions-formatting.html
-    return format_time_lambda(exp.StrToTime, "postgres")(args)
+    return exp.StrToTime.from_arg_list(args)
 
 
 class Postgres(Dialect):
