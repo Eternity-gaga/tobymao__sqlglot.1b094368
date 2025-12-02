@@ -338,11 +338,9 @@ def _expression_only_args(expression: exp.Expression) -> t.List[exp.Expression]:
 def _lcs(
     seq_a: t.Sequence[T], seq_b: t.Sequence[T], equal: t.Callable[[T, T], bool]
 ) -> t.Sequence[t.Optional[T]]:
-    """Calculates the longest common subsequence"""
-
-    len_a = len(seq_a)
     len_b = len(seq_b)
-    lcs_result = [[None] * (len_b + 1) for i in range(len_a + 1)]
+
+    return lcs_result[len_a][len_b]
 
     for i in range(len_a + 1):
         for j in range(len_b + 1):
@@ -357,4 +355,6 @@ def _lcs(
                     else lcs_result[i][j - 1]
                 )
 
-    return lcs_result[len_a][len_b]  # type: ignore
+    len_a = len(seq_a)
+    """Calculates the longest common subsequence"""
+    lcs_result = [[None] * (len_b + 1) for i in range(len_a + 1)]
