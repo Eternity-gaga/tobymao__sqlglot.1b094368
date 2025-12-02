@@ -150,6 +150,19 @@ class MappingSchema(AbstractMappingSchema[t.Dict[str, str]], Schema):
         dialect (str): The dialect to be used for custom type mappings.
     """
 
+    def _normalize_name(self, name: str) -> str:
+        try:
+            identifier: t.Optional[exp.Expression] = sqlglot.parse_one(
+                name, read=self.dialect, into=exp.Identifier
+            )
+        except:
+            identifier = exp.to_identifier(name)
+        assert isinstance(identifier, exp.Identifier)
+
+        if identifier.quoted:
+            return identifier.name
+        return identifier.name.lower()
+
     def __init__(
         self,
         schema: t.Optional[t.Dict] = None,
@@ -161,13 +174,26 @@ class MappingSchema(AbstractMappingSchema[t.Dict[str, str]], Schema):
         self._type_mapping_cache: t.Dict[str, exp.DataType] = {}
         super().__init__(self._normalize(schema or {}))
 
-    @classmethod
-    def from_mapping_schema(cls, mapping_schema: MappingSchema) -> MappingSchema:
-        return MappingSchema(
-            schema=mapping_schema.mapping,
-            visible=mapping_schema.visible,
-            dialect=mapping_schema.dialect,
-        )
+    def _to_data_type(self, schema_type: str) -> exp.DataType:
+        """
+        Convert a type represented as a string to the corresponding :class:`sqlglot.exp.DataType` object.
+
+        Args:
+            schema_type: the type we want to convert.
+
+        Returns:
+            The resulting expression type.
+        """
+        if schema_type not in self._type_mapping_cache:
+            try:
+                expression = exp.maybe_parse(schema_type, into=exp.DataType, dialect=self.dialect)
+                if expression is None:
+                    raise ValueError(f"Could not parse {schema_type}")
+                self._type_mapping_cache[schema_type] = expression  # type: ignore
+            except AttributeError:
+                raise SchemaError(f"Failed to convert type {schema_type}")
+
+        return self._type_mapping_cache[schema_type]
 
     def copy(self, **kwargs) -> MappingSchema:
         return MappingSchema(
@@ -178,6 +204,71 @@ class MappingSchema(AbstractMappingSchema[t.Dict[str, str]], Schema):
                 **kwargs,
             }
         )
+
+    def column_names(self, table: exp.Table | str, only_visible: bool = False) -> t.List[str]:
+        table_ = self._ensure_table(table)
+        schema = self.find(table_)
+
+        if schema is None:
+            return []
+
+        if not only_visible or not self.visible:
+            return list(schema)
+
+        visible = self._nested_get(self.table_parts(table_), self.visible)
+        return [col for col in schema if col in visible]  # type: ignore
+
+    def _ensure_table(self, table: exp.Table | str) -> exp.Table:
+        table_ = exp.to_table(table)
+
+        if not table_:
+            raise SchemaError(f"Not a valid table '{table}'")
+
+        return table_
+
+    def add_table(
+        self, table: exp.Table | str, column_mapping: t.Optional[ColumnMapping] = None
+    ) -> None:
+        """
+        Register or update a table. Updates are only performed if a new column mapping is provided.
+
+        Args:
+            table: the `Table` expression instance or string representing the table.
+            column_mapping: a column mapping that describes the structure of the table.
+        """
+        table_ = self._ensure_table(table)
+        column_mapping = ensure_column_mapping(column_mapping)
+        schema = self.find(table_, raise_on_missing=False)
+
+        if schema and not column_mapping:
+            return
+
+        _nested_set(
+            self.mapping,
+            list(reversed(self.table_parts(table_))),
+            column_mapping,
+        )
+        self.mapping_trie = self._build_trie(self.mapping)
+
+    def _depth(self) -> int:
+        # The columns themselves are a mapping, but we don't want to include those
+        return super()._depth() - 1
+
+    def get_column_type(self, table: exp.Table | str, column: exp.Column | str) -> exp.DataType:
+        column_name = column if isinstance(column, str) else column.name
+        table_ = exp.to_table(table)
+        if table_:
+            table_schema = self.find(table_, raise_on_missing=False)
+            if table_schema:
+                column_type = table_schema.get(column_name)
+
+                if isinstance(column_type, exp.DataType):
+                    return column_type
+                elif isinstance(column_type, str):
+                    return self._to_data_type(column_type.upper())
+                raise SchemaError(f"Unknown column type '{column_type}'")
+            return exp.DataType(this=exp.DataType.Type.UNKNOWN)
+        raise SchemaError(f"Could not convert table '{table}'")
 
     def _normalize(self, schema: t.Dict) -> t.Dict:
         """
@@ -206,104 +297,13 @@ class MappingSchema(AbstractMappingSchema[t.Dict[str, str]], Schema):
 
         return normalized_mapping
 
-    def add_table(
-        self, table: exp.Table | str, column_mapping: t.Optional[ColumnMapping] = None
-    ) -> None:
-        """
-        Register or update a table. Updates are only performed if a new column mapping is provided.
-
-        Args:
-            table: the `Table` expression instance or string representing the table.
-            column_mapping: a column mapping that describes the structure of the table.
-        """
-        table_ = self._ensure_table(table)
-        column_mapping = ensure_column_mapping(column_mapping)
-        schema = self.find(table_, raise_on_missing=False)
-
-        if schema and not column_mapping:
-            return
-
-        _nested_set(
-            self.mapping,
-            list(reversed(self.table_parts(table_))),
-            column_mapping,
+    @classmethod
+    def from_mapping_schema(cls, mapping_schema: MappingSchema) -> MappingSchema:
+        return MappingSchema(
+            schema=mapping_schema.mapping,
+            visible=mapping_schema.visible,
+            dialect=mapping_schema.dialect,
         )
-        self.mapping_trie = self._build_trie(self.mapping)
-
-    def _normalize_name(self, name: str) -> str:
-        try:
-            identifier: t.Optional[exp.Expression] = sqlglot.parse_one(
-                name, read=self.dialect, into=exp.Identifier
-            )
-        except:
-            identifier = exp.to_identifier(name)
-        assert isinstance(identifier, exp.Identifier)
-
-        if identifier.quoted:
-            return identifier.name
-        return identifier.name.lower()
-
-    def _depth(self) -> int:
-        # The columns themselves are a mapping, but we don't want to include those
-        return super()._depth() - 1
-
-    def _ensure_table(self, table: exp.Table | str) -> exp.Table:
-        table_ = exp.to_table(table)
-
-        if not table_:
-            raise SchemaError(f"Not a valid table '{table}'")
-
-        return table_
-
-    def column_names(self, table: exp.Table | str, only_visible: bool = False) -> t.List[str]:
-        table_ = self._ensure_table(table)
-        schema = self.find(table_)
-
-        if schema is None:
-            return []
-
-        if not only_visible or not self.visible:
-            return list(schema)
-
-        visible = self._nested_get(self.table_parts(table_), self.visible)
-        return [col for col in schema if col in visible]  # type: ignore
-
-    def get_column_type(self, table: exp.Table | str, column: exp.Column | str) -> exp.DataType:
-        column_name = column if isinstance(column, str) else column.name
-        table_ = exp.to_table(table)
-        if table_:
-            table_schema = self.find(table_, raise_on_missing=False)
-            if table_schema:
-                column_type = table_schema.get(column_name)
-
-                if isinstance(column_type, exp.DataType):
-                    return column_type
-                elif isinstance(column_type, str):
-                    return self._to_data_type(column_type.upper())
-                raise SchemaError(f"Unknown column type '{column_type}'")
-            return exp.DataType(this=exp.DataType.Type.UNKNOWN)
-        raise SchemaError(f"Could not convert table '{table}'")
-
-    def _to_data_type(self, schema_type: str) -> exp.DataType:
-        """
-        Convert a type represented as a string to the corresponding :class:`sqlglot.exp.DataType` object.
-
-        Args:
-            schema_type: the type we want to convert.
-
-        Returns:
-            The resulting expression type.
-        """
-        if schema_type not in self._type_mapping_cache:
-            try:
-                expression = exp.maybe_parse(schema_type, into=exp.DataType, dialect=self.dialect)
-                if expression is None:
-                    raise ValueError(f"Could not parse {schema_type}")
-                self._type_mapping_cache[schema_type] = expression  # type: ignore
-            except AttributeError:
-                raise SchemaError(f"Failed to convert type {schema_type}")
-
-        return self._type_mapping_cache[schema_type]
 
 
 def ensure_schema(schema: t.Any) -> Schema:
