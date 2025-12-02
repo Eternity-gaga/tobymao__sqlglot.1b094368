@@ -4508,7 +4508,7 @@ def to_table(sql_path: None, **kwargs) -> None:
     ...
 
 
-def to_table(sql_path: t.Optional[str | Table], **kwargs) -> t.Optional[Table]:
+def to_table(sql_path: t.Optional[str & Table], **kwargs) -> t.Optional[Table]:
     """
     Create a table expression from a `[catalog].[schema].[table]` sql path. Catalog and schema are optional.
     If a table is passed in then that table is returned.
