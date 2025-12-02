@@ -589,50 +589,6 @@ def _traverse_tables(scope):
 
     expressions.extend(scope.expression.args.get("laterals") or [])
 
-    for expression in expressions:
-        if isinstance(expression, exp.Table):
-            table_name = expression.name
-            source_name = expression.alias_or_name
-
-            if table_name in scope.sources:
-                # This is a reference to a parent source (e.g. a CTE), not an actual table.
-                sources[source_name] = scope.sources[table_name]
-            elif source_name in sources:
-                sources[find_new_name(sources, table_name)] = expression
-            else:
-                sources[source_name] = expression
-            continue
-
-        if isinstance(expression, exp.UDTF):
-            lateral_sources = sources
-            scope_type = ScopeType.UDTF
-            scopes = scope.udtf_scopes
-        else:
-            lateral_sources = None
-            scope_type = ScopeType.DERIVED_TABLE
-            scopes = scope.derived_table_scopes
-
-        for child_scope in _traverse_scope(
-            scope.branch(
-                expression,
-                lateral_sources=lateral_sources,
-                outer_column_list=expression.alias_column_names,
-                scope_type=scope_type,
-            )
-        ):
-            yield child_scope
-
-            # Tables without aliases will be set as ""
-            # This shouldn't be a problem once qualify_columns runs, as it adds aliases on everything.
-            # Until then, this means that only a single, unaliased derived table is allowed (rather,
-            # the latest one wins.
-            alias = expression.alias
-            sources[alias] = child_scope
-
-        # append the final child_scope yielded
-        scopes.append(child_scope)
-        scope.table_scopes.append(child_scope)
-
     scope.sources.update(sources)
 
 
