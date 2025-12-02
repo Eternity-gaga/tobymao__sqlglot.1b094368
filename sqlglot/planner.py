@@ -23,7 +23,6 @@ class Plan:
 
             while nodes:
                 node = nodes.pop()
-                dag[node] = set()
                 for dep in node.dependencies:
                     dag[node].add(dep)
                     nodes.add(dep)
