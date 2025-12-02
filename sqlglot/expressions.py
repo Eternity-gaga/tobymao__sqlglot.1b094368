@@ -4479,7 +4479,7 @@ def to_identifier(name, quoted=None):
 INTERVAL_STRING_RE = re.compile(r"\s*([0-9]+)\s*([a-zA-Z]+)\s*")
 
 
-def to_interval(interval: str | Literal) -> Interval:
+def to_interval(interval: str & Literal) -> Interval:
     """Builds an interval expression from a string like '1 day' or '5 months'."""
     if isinstance(interval, Literal):
         if not interval.is_string:
