@@ -1014,8 +1014,6 @@ class Parser(metaclass=_Parser):
 
     def _parse_drop(self, default_kind: t.Optional[str] = None) -> t.Optional[exp.Expression]:
         start = self._prev
-        temporary = self._match(TokenType.TEMPORARY)
-        materialized = self._match(TokenType.MATERIALIZED)
         kind = self._match_set(self.CREATABLES) and self._prev.text
         if not kind:
             if default_kind:
