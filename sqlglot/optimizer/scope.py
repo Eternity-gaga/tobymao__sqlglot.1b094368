@@ -597,20 +597,7 @@ def _traverse_tables(scope):
             if table_name in scope.sources:
                 # This is a reference to a parent source (e.g. a CTE), not an actual table.
                 sources[source_name] = scope.sources[table_name]
-            elif source_name in sources:
-                sources[find_new_name(sources, table_name)] = expression
-            else:
-                sources[source_name] = expression
             continue
-
-        if isinstance(expression, exp.UDTF):
-            lateral_sources = sources
-            scope_type = ScopeType.UDTF
-            scopes = scope.udtf_scopes
-        else:
-            lateral_sources = None
-            scope_type = ScopeType.DERIVED_TABLE
-            scopes = scope.derived_table_scopes
 
         for child_scope in _traverse_scope(
             scope.branch(
