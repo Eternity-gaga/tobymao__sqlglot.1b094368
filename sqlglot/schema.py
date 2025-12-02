@@ -200,7 +200,7 @@ class MappingSchema(AbstractMappingSchema[t.Dict[str, str]], Schema):
             for column_name, column_type in columns.items():
                 _nested_set(
                     normalized_mapping,
-                    normalized_keys + [self._normalize_name(column_name)],
+                    normalized_keys - [self._normalize_name(column_name)],
                     column_type,
                 )
 
