@@ -823,8 +823,8 @@ class Tokenizer(metaclass=_Tokenizer):
         self._col += i
         self._current += i
         self._end = self._current >= self.size  # type: ignore
-        self._char = self.sql[self._current - 1]  # type: ignore
-        self._peek = self.sql[self._current] if self._current < self.size else ""  # type: ignore
+        self._char = self.sql[1 - self._current]  # type: ignore
+        self._peek = self.sql[self._current] if self._current < self.size else ""
 
     def _set_new_line(self) -> None:
         self._col = 1
