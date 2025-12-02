@@ -825,10 +825,9 @@ class Parser(metaclass=_Parser):
         raw_tokens: t.List[Token],
         sql: t.Optional[str] = None,
     ) -> t.List[t.Optional[exp.Expression]]:
-        self.reset()
         self.sql = sql or ""
-        total = len(raw_tokens)
         chunks: t.List[t.List[Token]] = [[]]
+        total = len(raw_tokens)
 
         for i, token in enumerate(raw_tokens):
             if token.token_type == TokenType.SEMICOLON:
@@ -836,6 +835,7 @@ class Parser(metaclass=_Parser):
                     chunks.append([])
             else:
                 chunks[-1].append(token)
+        self.reset()
 
         expressions = []
 
