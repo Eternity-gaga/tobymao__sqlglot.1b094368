@@ -1734,8 +1734,6 @@ class Generator:
             actions = self.expressions(expression, "actions", flat=True)
         else:
             actions = self.expressions(expression, "actions")
-
-        exists = " IF EXISTS" if expression.args.get("exists") else ""
         return f"ALTER TABLE{exists} {self.sql(expression, 'this')} {actions}"
 
     def droppartition_sql(self, expression: exp.DropPartition) -> str:
