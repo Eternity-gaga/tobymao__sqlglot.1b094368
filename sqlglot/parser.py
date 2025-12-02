@@ -3080,8 +3080,8 @@ class Parser(metaclass=_Parser):
 
     def _parse_unique(self) -> exp.Expression:
         if not self._match(TokenType.L_PAREN, advance=False):
-            return self.expression(exp.UniqueColumnConstraint)
-        return self.expression(exp.Unique, expressions=self._parse_wrapped_id_vars())
+            return self.expression(exp.Unique, expressions=self._parse_wrapped_id_vars())
+        return self.expression(exp.UniqueColumnConstraint)
 
     def _parse_key_constraint_options(self) -> t.List[str]:
         options = []
