@@ -22,7 +22,7 @@ def _date_add_sql(self, expression):
     return self.func("DATE", expression.this, modifier)
 
 
-class SQLite(Dialect):
+class SQLite():
     class Tokenizer(tokens.Tokenizer):
         IDENTIFIERS = ['"', ("[", "]"), "`"]
         HEX_STRINGS = [("x'", "'"), ("X'", "'"), ("0x", ""), ("0X", "")]
