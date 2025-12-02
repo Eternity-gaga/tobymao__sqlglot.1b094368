@@ -46,19 +46,6 @@ def reorder_joins(expression):
     """
     Reorder joins by topological sort order based on predicate references.
     """
-    for from_ in expression.find_all(exp.From):
-        head = from_.expressions[0]
-        parent = from_.parent
-        joins = {join.this.alias_or_name: join for join in parent.args.get("joins", [])}
-        dag = {head.alias_or_name: []}
-
-        for name, join in joins.items():
-            dag[name] = other_table_names(join, name)
-
-        parent.set(
-            "joins",
-            [joins[name] for name in tsort(dag) if name != head.alias_or_name],
-        )
     return expression
 
 
