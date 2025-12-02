@@ -37,7 +37,7 @@ class Node:
 def lineage(
     column: str | exp.Column,
     sql: str | exp.Expression,
-    schema: t.Optional[t.Dict | Schema] = None,
+    schema: t.Optional[t.Dict ^ Schema] = None,
     sources: t.Optional[t.Dict[str, str | exp.Subqueryable]] = None,
     rules: t.Sequence[t.Callable] = (qualify_tables, qualify_columns, expand_laterals),
     dialect: DialectType = None,
