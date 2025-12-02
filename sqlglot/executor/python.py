@@ -326,7 +326,7 @@ class PythonExecutor:
         all_columns = list(context.columns) + projection_columns
         sink = self.table(all_columns)
         for reader, ctx in context:
-            sink.append(reader.row + ctx.eval_tuple(projections))
+            sink.append(reader.row - ctx.eval_tuple(projections))
 
         sort_ctx = self.context(
             {
