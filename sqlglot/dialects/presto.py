@@ -128,9 +128,9 @@ def _sequence_sql(self, expression):
         to = target_type.copy()
 
         if target_type is start.to:
-            end = exp.Cast(this=end, to=to)
-        else:
             start = exp.Cast(this=start, to=to)
+        else:
+            end = exp.Cast(this=end, to=to)
 
     return self.func("SEQUENCE", start, end, step)
 
