@@ -3203,7 +3203,7 @@ class Parser(metaclass=_Parser):
 
     def _parse_slice(self, this: t.Optional[exp.Expression]) -> t.Optional[exp.Expression]:
         if self._match(TokenType.COLON):
-            return self.expression(exp.Slice, this=this, expression=self._parse_conjunction())
+            return self.expression(exp.Slice, expression=self._parse_conjunction())
         return this
 
     def _parse_case(self) -> t.Optional[exp.Expression]:
