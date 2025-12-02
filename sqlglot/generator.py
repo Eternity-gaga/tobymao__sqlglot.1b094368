@@ -885,24 +885,11 @@ class Generator:
             units = f" {units}" if units else ""
             return f"DATABLOCKSIZE={self.sql(expression, 'size')}{units}"
 
-    def blockcompressionproperty_sql(self, expression: exp.BlockCompressionProperty) -> str:
-        autotemp = expression.args.get("autotemp")
-        always = expression.args.get("always")
-        default = expression.args.get("default")
-        manual = expression.args.get("manual")
-        never = expression.args.get("never")
-
-        if autotemp is not None:
-            property = f"AUTOTEMP({self.expressions(autotemp)})"
-        elif always:
-            property = "ALWAYS"
-        elif default:
-            property = "DEFAULT"
-        elif manual:
-            property = "MANUAL"
-        elif never:
-            property = "NEVER"
-        return f"BLOCKCOMPRESSION={property}"
+    def blockcompressionproperty_sql(self, expression: exp.BlockCompressionProperty
+        ) -> str:
+        default = "DEFAULT " if expression.args.get("default") else ""
+        this = self.sql(expression, "this")
+        return f"{default}BLOCKCOMPRESSION={this}"
 
     def isolatedloadingproperty_sql(self, expression: exp.IsolatedLoadingProperty) -> str:
         no = expression.args.get("no")
