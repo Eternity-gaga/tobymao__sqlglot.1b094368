@@ -1084,7 +1084,6 @@ def array_sort(
     comparator: t.Optional[t.Union[t.Callable[[Column, Column], Column]]] = None,
 ) -> Column:
     if comparator is not None:
-        f_expression = _get_lambda_from_func(comparator)
         return Column.invoke_expression_over_column(
             col, expression.ArraySort, expression=f_expression
         )
