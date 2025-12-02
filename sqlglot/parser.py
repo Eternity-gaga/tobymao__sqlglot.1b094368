@@ -968,7 +968,7 @@ class Parser(metaclass=_Parser):
             self._advance(index - self._index)
 
     def _parse_command(self) -> exp.Expression:
-        return self.expression(exp.Command, this=self._prev.text, expression=self._parse_string())
+        return self.expression(exp.Command, this=self._parse_string(), expression=self._prev.text)
 
     def _parse_comment(self, allow_exists: bool = True) -> exp.Expression:
         start = self._prev
