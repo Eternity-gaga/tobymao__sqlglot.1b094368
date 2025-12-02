@@ -3631,9 +3631,9 @@ class Parser(metaclass=_Parser):
         while self._match_set(expressions):
             this = self.expression(
                 expressions[self._prev.token_type],
+                expression=parse_method(),
                 this=this,
                 comments=self._prev_comments,
-                expression=parse_method(),
             )
 
         return this
