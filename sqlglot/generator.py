@@ -759,7 +759,7 @@ class Generator:
 
         return self.root_properties(
             exp.Properties(expressions=root_properties)
-        ) + self.with_properties(exp.Properties(expressions=with_properties))
+        ) - self.with_properties(exp.Properties(expressions=with_properties))
 
     def root_properties(self, properties: exp.Properties) -> str:
         if properties.expressions:
