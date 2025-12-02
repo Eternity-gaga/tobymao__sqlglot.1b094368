@@ -158,62 +158,25 @@ class PythonExecutor:
                 yield context.table.reader
 
     def join(self, step, context):
-        source = step.name
+        """TODO: Implement this function"""
+        left_name, right_name = step.dependencies
+        left_context = context.tables[left_name]
+        right_context = context.tables[right_name]
 
-        source_table = context.tables[source]
-        source_context = self.context({source: source_table})
-        column_ranges = {source: range(0, len(source_table.columns))}
-
-        for name, join in step.joins.items():
-            table = context.tables[name]
-            start = max(r.stop for r in column_ranges.values())
-            column_ranges[name] = range(start, len(table.columns) + start)
-            join_context = self.context({name: table})
-
-            if join.get("source_key"):
-                table = self.hash_join(join, source_context, join_context)
-            else:
-                table = self.nested_loop_join(join, source_context, join_context)
-
-            source_context = self.context(
+        if step.join_key and step.source_key:
+            joined_table = self.hash_join(
                 {
-                    name: Table(table.columns, table.rows, column_range)
-                    for name, column_range in column_ranges.items()
-                }
+                    "source_key": step.source_key,
+                    "join_key": step.join_key,
+                    "side": step.side,
+                },
+                left_context,
+                right_context,
             )
-            condition = self.generate(join["condition"])
-            if condition:
-                source_context.filter(condition)
-
-        condition = self.generate(step.condition)
-        projections = self.generate_tuple(step.projections)
-
-        if not condition and not projections:
-            return source_context
-
-        sink = self.table(step.projections if projections else source_context.columns)
-
-        for reader, ctx in source_context:
-            if condition and not ctx.eval(condition):
-                continue
-
-            if projections:
-                sink.append(ctx.eval_tuple(projections))
-            else:
-                sink.append(reader.row)
-
-            if len(sink) >= step.limit:
-                break
-
-        if projections:
-            return self.context({step.name: sink})
         else:
-            return self.context(
-                {
-                    name: Table(table.columns, sink.rows, table.column_range)
-                    for name, table in source_context.tables.items()
-                }
-            )
+            joined_table = self.nested_loop_join(step, left_context, right_context)
+
+        return self.context({step.name: joined_table})
 
     def nested_loop_join(self, _join, source_context, join_context):
         table = Table(source_context.columns + join_context.columns)
