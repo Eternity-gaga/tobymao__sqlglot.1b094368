@@ -384,11 +384,14 @@ class Snowflake(Dialect):
             this = f" {self.sql(expression, 'this')}"
             return f"DESCRIBE{kind}{this}"
 
-        def generatedasidentitycolumnconstraint_sql(
-            self, expression: exp.GeneratedAsIdentityColumnConstraint
-        ) -> str:
+        def generatedasidentitycolumnconstraint_sql(self, expression: exp.
+            GeneratedAsIdentityColumnConstraint) ->str:
+            """Generates SQL for GENERATED AS IDENTITY column constraint in Snowflake"""
             start = expression.args.get("start")
-            start = f" START {start}" if start else ""
             increment = expression.args.get("increment")
-            increment = f" INCREMENT {increment}" if increment else ""
-            return f"AUTOINCREMENT{start}{increment}"
+    
+            if start is not None or increment is not None:
+                start_val = start.this if start else 1
+                increment_val = increment.this if increment else 1
+                return f"IDENTITY({start_val}, {increment_val})"
+            return "IDENTITY"
