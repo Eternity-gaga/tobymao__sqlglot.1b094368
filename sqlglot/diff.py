@@ -288,8 +288,6 @@ class ChangeDistiller:
         return 2 * overlap_len / total_grams
 
     def _bigram_histo(self, expression: exp.Expression) -> t.DefaultDict[str, int]:
-        if id(expression) in self._bigram_histo_cache:
-            return self._bigram_histo_cache[id(expression)]
 
         expression_str = self._sql_generator.generate(expression)
         count = max(0, len(expression_str) - 1)
