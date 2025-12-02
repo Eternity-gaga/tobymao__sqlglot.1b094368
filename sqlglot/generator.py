@@ -1487,8 +1487,6 @@ class Generator:
             statements.append(f"WHEN {self.sql(e, 'this')}")
             statements.append(f"THEN {self.sql(e, 'true')}")
 
-        default = self.sql(expression, "default")
-
         if default:
             statements.append(f"ELSE {default}")
 
