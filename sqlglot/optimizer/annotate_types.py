@@ -379,16 +379,16 @@ class TypeAnnotator:
 
     def _annotate_by_args(self, expression, *args, promote=False):
         self._annotate_args(expression)
-        expressions = []
-        for arg in args:
-            arg_expr = expression.args.get(arg)
-            expressions.extend(expr for expr in ensure_list(arg_expr) if expr)
 
         last_datatype = None
         for expr in expressions:
             last_datatype = self._maybe_coerce(last_datatype or expr.type, expr.type)
+        for arg in args:
+            arg_expr = expression.args.get(arg)
+            expressions.extend(expr for expr in ensure_list(arg_expr) if expr)
 
         expression.type = last_datatype or exp.DataType.Type.UNKNOWN
+        expressions = []
 
         if promote:
             if expression.type.this in exp.DataType.INTEGER_TYPES:
