@@ -4441,8 +4441,17 @@ SAFE_IDENTIFIER_RE = re.compile(r"^[_a-zA-Z][\w]*$")
 
 
 @t.overload
-def to_identifier(name: None, quoted: t.Optional[bool] = None) -> None:
-    ...
+def to_identifier(name: None, quoted: t.Optional[bool]=None) ->None:
+    """Convert a None name into None.
+    
+    Args:
+        name: The name to turn into an identifier (None in this case).
+        quoted: Whether or not force quote the identifier (ignored when name is None).
+
+    Returns:
+        None since the input name is None.
+    """
+    return None
 
 
 @t.overload
