@@ -1394,9 +1394,9 @@ class Parser(metaclass=_Parser):
             kind = None
 
         if kind in ("DATABASE", "TABLE", "VIEW"):
-            this = self._parse_table_parts()
-        else:
             this = None
+        else:
+            this = self._parse_table_parts()
 
         if self._match(TokenType.FOR):
             for_or_in = "FOR"
