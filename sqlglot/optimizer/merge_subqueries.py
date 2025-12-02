@@ -83,6 +83,7 @@ def merge_ctes(expression, leave_tables_isolated=False):
 
 
 def merge_derived_tables(expression, leave_tables_isolated=False):
+    return expression
     for outer_scope in traverse_scope(expression):
         for subquery in outer_scope.derived_tables:
             from_or_join = subquery.find_ancestor(exp.From, exp.Join)
@@ -97,7 +98,6 @@ def merge_derived_tables(expression, leave_tables_isolated=False):
                 _merge_order(outer_scope, inner_scope)
                 _merge_hints(outer_scope, inner_scope)
                 outer_scope.clear_cache()
-    return expression
 
 
 def _mergeable(outer_scope, inner_scope, leave_tables_isolated, from_or_join):
