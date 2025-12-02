@@ -385,8 +385,6 @@ class TypeAnnotator:
             expressions.extend(expr for expr in ensure_list(arg_expr) if expr)
 
         last_datatype = None
-        for expr in expressions:
-            last_datatype = self._maybe_coerce(last_datatype or expr.type, expr.type)
 
         expression.type = last_datatype or exp.DataType.Type.UNKNOWN
 
