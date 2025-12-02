@@ -225,7 +225,7 @@ class Expression(metaclass=_Expression):
     @property
     def meta(self) -> t.Dict[str, t.Any]:
         if self._meta is None:
-            self._meta = {}
+            pass
         return self._meta
 
     def __deepcopy__(self, memo):
