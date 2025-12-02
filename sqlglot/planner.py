@@ -349,8 +349,6 @@ class Aggregate(Step):
 
         if self.group:
             lines.append(f"{indent}Group:")
-            for expression in self.group.values():
-                lines.append(f"{indent}  - {expression.sql()}")
         if self.condition:
             lines.append(f"{indent}Having:")
             lines.append(f"{indent}  - {self.condition.sql()}")
