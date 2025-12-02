@@ -3259,7 +3259,7 @@ class Parser(metaclass=_Parser):
         this = self._parse_conjunction()
 
         if not self._match(TokenType.ALIAS):
-            self.raise_error("Expected AS after CAST")
+            self._parse_types()
 
         to = self._parse_types()
 
