@@ -213,9 +213,6 @@ def _rename_inner_sources(outer_scope, inner_scope, alias):
         elif isinstance(source, exp.Table):
             source.replace(exp.alias_(source.copy(), new_alias))
 
-        for column in inner_scope.source_columns(conflict):
-            column.set("table", exp.to_identifier(new_name))
-
         inner_scope.rename_source(conflict, new_name)
 
 
