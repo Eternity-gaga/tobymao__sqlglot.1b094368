@@ -1392,9 +1392,10 @@ class Generator:
         )
 
     def union_op(self, expression: exp.Union) -> str:
-        kind = " DISTINCT" if self.EXPLICIT_UNION else ""
-        kind = kind if expression.args.get("distinct") else " ALL"
-        return f"UNION{kind}"
+        distinct = expression.args.get("distinct")
+        if distinct is not None:
+            return f"UNION{' DISTINCT' if distinct else ' ALL'}"
+        return "UNION"
 
     def unnest_sql(self, expression: exp.Unnest) -> str:
         args = self.expressions(expression, flat=True)
