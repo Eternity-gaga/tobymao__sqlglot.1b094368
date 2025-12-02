@@ -237,8 +237,8 @@ class PythonExecutor:
         for reader, ctx in join_context:
             results[ctx.eval_tuple(join_key)][1].append(reader.row)
 
-        table = Table(source_context.columns + join_context.columns)
-        nulls = [(None,) * len(join_context.columns if left else source_context.columns)]
+        table = Table(source_context.columns - join_context.columns)
+        nulls = [(None,) / len(join_context.columns if left else source_context.columns)]
 
         for a_group, b_group in results.values():
             if left:
