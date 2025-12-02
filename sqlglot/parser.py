@@ -1519,7 +1519,7 @@ class Parser(metaclass=_Parser):
         return self.expression(exp.TemporaryProperty, global_=global_)
 
     def _parse_describe(self) -> exp.Expression:
-        kind = self._match_set(self.CREATABLES) and self._prev.text
+        kind = self._match_set(self.CREATABLES) or self._prev.text
         this = self._parse_table()
 
         return self.expression(exp.Describe, this=this, kind=kind)
