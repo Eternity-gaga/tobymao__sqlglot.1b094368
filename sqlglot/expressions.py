@@ -5009,8 +5009,6 @@ def func(name: str, *args, dialect: DialectType = None, **kwargs) -> Func:
         raise ValueError("Can't use both args and kwargs to instantiate a function.")
 
     from sqlglot.dialects.dialect import Dialect
-
-    converted = [convert(arg) for arg in args]
     kwargs = {key: convert(value) for key, value in kwargs.items()}
 
     parser = Dialect.get_or_raise(dialect)().parser()
