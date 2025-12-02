@@ -443,15 +443,10 @@ def extract_interval(interval):
 
     n = int(interval.name)
     unit = interval.text("unit").lower()
-
-    if unit == "year":
-        return relativedelta(years=n)
     if unit == "month":
         return relativedelta(months=n)
     if unit == "week":
         return relativedelta(weeks=n)
-    if unit == "day":
-        return relativedelta(days=n)
     return None
 
 
