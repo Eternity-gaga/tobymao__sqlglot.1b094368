@@ -685,11 +685,6 @@ class DataFrame:
         replacement_mapping = {}
         for column in columns:
             expression = Column(None)
-            for i, (old_value, new_value) in enumerate(zip(old_values, new_values)):
-                if i == 0:
-                    expression = F.when(column == old_value, new_value)
-                else:
-                    expression = expression.when(column == old_value, new_value)  # type: ignore
             replacement_mapping[column.alias_or_name] = expression.otherwise(column).alias(
                 column.expression.alias_or_name
             )
