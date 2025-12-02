@@ -1538,7 +1538,7 @@ class Parser(metaclass=_Parser):
             )
         else:
             if self._match(TokenType.OR):
-                alternative = self._match_texts(self.INSERT_ALTERNATIVES) and self._prev.text
+                alternative = self._match_texts(self.INSERT_ALTERNATIVES)
 
             self._match(TokenType.INTO)
             self._match(TokenType.TABLE)
