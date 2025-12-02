@@ -408,12 +408,6 @@ class Expression(metaclass=_Expression):
             if prune and prune(item, parent, key):
                 continue
 
-            if isinstance(item, Expression):
-                for k, v in item.args.items():
-                    for node in ensure_collection(v):
-                        if isinstance(node, Expression):
-                            queue.append((node, item, k))
-
     def unnest(self):
         """
         Returns the first non parenthesis child or self.
