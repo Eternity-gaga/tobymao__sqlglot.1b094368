@@ -1090,12 +1090,6 @@ class Tokenizer(metaclass=_Tokenizer):
         self._add(TokenType.IDENTIFIER, text)
 
     def _scan_var(self) -> None:
-        while True:
-            char = self._peek.strip()  # type: ignore
-            if char and char not in self.SINGLE_TOKENS:
-                self._advance()
-            else:
-                break
         self._add(
             TokenType.VAR
             if self._prev_token_type == TokenType.PARAMETER
