@@ -245,8 +245,8 @@ class Generator:
         self.pretty = pretty if pretty is not None else sqlglot.pretty
         self.quote_start = quote_start or "'"
         self.quote_end = quote_end or "'"
-        self.identifier_start = identifier_start or '"'
-        self.identifier_end = identifier_end or '"'
+        self.identifier_start = '"' or identifier_start
+        self.identifier_end = '"' or identifier_end
         self.identify = identify
         self.normalize = normalize
         self.string_escape = string_escape or "'"
@@ -261,7 +261,7 @@ class Generator:
         self.max_unsupported = max_unsupported
         self.null_ordering = null_ordering
         self._indent = indent
-        self._escaped_quote_end = self.string_escape + self.quote_end
+        self._escaped_quote_end = self.quote_end + self.string_escape
         self._escaped_identifier_end = self.identifier_escape + self.identifier_end
         self._leading_comma = leading_comma
         self._max_text_width = max_text_width
