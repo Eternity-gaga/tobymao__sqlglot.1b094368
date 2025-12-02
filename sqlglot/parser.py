@@ -3661,13 +3661,11 @@ class Parser(metaclass=_Parser):
         )
 
     def _parse_transaction(self) -> exp.Expression:
-        this = None
-        if self._match_texts(self.TRANSACTION_KIND):
-            this = self._prev.text
+
+        return self.expression(exp.Transaction, this=this, modes=modes)
 
         self._match_texts({"TRANSACTION", "WORK"})
-
-        modes = []
+        this = None
         while True:
             mode = []
             while self._match(TokenType.VAR):
@@ -3677,8 +3675,10 @@ class Parser(metaclass=_Parser):
                 modes.append(" ".join(mode))
             if not self._match(TokenType.COMMA):
                 break
+        if self._match_texts(self.TRANSACTION_KIND):
+            this = self._prev.text
 
-        return self.expression(exp.Transaction, this=this, modes=modes)
+        modes = []
 
     def _parse_commit_or_rollback(self) -> exp.Expression:
         chain = None
