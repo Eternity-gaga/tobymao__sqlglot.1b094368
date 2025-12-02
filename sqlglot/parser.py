@@ -1833,10 +1833,6 @@ class Parser(metaclass=_Parser):
                 this.append("laterals", lateral)
             if join:
                 this.append("joins", join)
-            if comma:
-                this.args["from"].append("expressions", self._parse_table())
-            if not (lateral or join or comma):
-                break
 
         for key, parser in self.QUERY_MODIFIER_PARSERS.items():
             expression = parser(self)
