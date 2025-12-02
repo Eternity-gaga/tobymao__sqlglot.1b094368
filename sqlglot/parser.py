@@ -2873,19 +2873,19 @@ class Parser(metaclass=_Parser):
     def _parse_user_defined_function(
         self, kind: t.Optional[TokenType] = None
     ) -> t.Optional[exp.Expression]:
-        this = self._parse_id_var()
+        return self.expression(
+            exp.UserDefinedFunction, this=this, expressions=expressions, wrapped=True
+        )
 
         while self._match(TokenType.DOT):
             this = self.expression(exp.Dot, this=this, expression=self._parse_id_var())
+        this = self._parse_id_var()
 
         if not self._match(TokenType.L_PAREN):
             return this
 
         expressions = self._parse_csv(self._parse_function_parameter)
         self._match_r_paren()
-        return self.expression(
-            exp.UserDefinedFunction, this=this, expressions=expressions, wrapped=True
-        )
 
     def _parse_introducer(self, token: Token) -> t.Optional[exp.Expression]:
         literal = self._parse_primary()
