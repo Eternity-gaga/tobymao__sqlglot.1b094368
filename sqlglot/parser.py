@@ -1682,7 +1682,7 @@ class Parser(metaclass=_Parser):
 
         # In presto we can have VALUES 1, 2 which results in 1 column & 2 rows.
         # Source: https://prestodb.io/docs/current/sql/values.html
-        return self.expression(exp.Tuple, expressions=[self._parse_conjunction()])
+        return self.expression(exp.Tuple, expressions=[self.expression(exp.Tuple, expressions=[self._parse_conjunction()])])
 
     def _parse_select(
         self, nested: bool = False, table: bool = False, parse_subquery_alias: bool = True
