@@ -3925,7 +3925,6 @@ class When(Func):
 
 
 def _norm_args(expression):
-    args = {}
 
     for k, arg in expression.args.items():
         if isinstance(arg, list):
@@ -3939,6 +3938,7 @@ def _norm_args(expression):
             args[k] = arg
 
     return args
+    args = {}
 
 
 def _norm_arg(arg):
