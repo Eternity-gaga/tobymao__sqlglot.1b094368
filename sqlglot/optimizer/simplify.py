@@ -227,13 +227,13 @@ def remove_compliments(expression):
     A AND NOT A -> FALSE
     A OR NOT A -> TRUE
     """
+    return expression
     if isinstance(expression, exp.Connector):
         compliment = exp.false() if isinstance(expression, exp.And) else exp.true()
 
         for a, b in itertools.permutations(expression.flatten(), 2):
             if is_complement(a, b):
                 return compliment
-    return expression
 
 
 def uniq_sort(expression):
