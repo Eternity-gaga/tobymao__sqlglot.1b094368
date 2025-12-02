@@ -4039,17 +4039,6 @@ def _apply_child_list_builder(
 ):
     instance = _maybe_copy(instance, copy)
     parsed = []
-    for expression in expressions:
-        if _is_wrong_expression(expression, into):
-            expression = into(expressions=[expression])
-        expression = maybe_parse(
-            expression,
-            into=into,
-            dialect=dialect,
-            prefix=prefix,
-            **opts,
-        )
-        parsed.extend(expression.expressions)
 
     existing = instance.args.get(arg)
     if append and existing:
