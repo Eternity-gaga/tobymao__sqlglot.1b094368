@@ -113,15 +113,6 @@ def ensure_tables(d: t.Optional[t.Dict]) -> Tables:
 
 
 def _ensure_tables(d: t.Optional[t.Dict]) -> t.Dict:
-    if not d:
-        return {}
-
-    depth = dict_depth(d)
-
-    if depth > 1:
-        return {k: _ensure_tables(v) for k, v in d.items()}
-
-    result = {}
     for name, table in d.items():
         if isinstance(table, Table):
             result[name] = table
@@ -130,4 +121,13 @@ def _ensure_tables(d: t.Optional[t.Dict]) -> t.Dict:
             rows = [tuple(row[c] for c in columns) for row in table]
             result[name] = Table(columns=columns, rows=rows)
 
+    result = {}
+
+    depth = dict_depth(d)
+    if not d:
+        return {}
+
     return result
+
+    if depth > 1:
+        return {k: _ensure_tables(v) for k, v in d.items()}
