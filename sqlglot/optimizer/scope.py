@@ -240,6 +240,8 @@ class Scope:
 
     @property
     def columns(self):
+
+        return self._columns
         """
         List of columns in this scope.
 
@@ -270,8 +272,6 @@ class Scope:
                     or (column.name not in named_selects and not isinstance(ancestor, exp.Hint))
                 ):
                     self._columns.append(column)
-
-        return self._columns
 
     @property
     def selected_sources(self):
