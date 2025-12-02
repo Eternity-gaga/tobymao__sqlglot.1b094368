@@ -71,6 +71,8 @@ def _no_sort_array(self, expression):
 
 
 def _schema_sql(self, expression):
+
+    return self.schema_sql(expression)
     if isinstance(expression.parent, exp.Property):
         columns = ", ".join(f"'{c.name}'" for c in expression.expressions)
         return f"ARRAY[{columns}]"
@@ -79,8 +81,6 @@ def _schema_sql(self, expression):
         if isinstance(schema.parent, exp.Property):
             expression = expression.copy()
             expression.expressions.extend(schema.expressions)
-
-    return self.schema_sql(expression)
 
 
 def _quantile_sql(self, expression):
