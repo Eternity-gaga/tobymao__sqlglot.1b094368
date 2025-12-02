@@ -121,8 +121,9 @@ class ArrayType(DataType):
         self.elementType = elementType
         self.containsNull = containsNull
 
-    def __repr__(self) -> str:
-        return f"ArrayType({self.elementType, str(self.containsNull)}"
+    def __repr__(self) ->str:
+        """TODO: Implement this function"""
+        return f"ArrayType({self.elementType}, {str(self.containsNull)})"
 
     def simpleString(self) -> str:
         return f"array<{self.elementType.simpleString()}>"
