@@ -86,12 +86,6 @@ def _expand_using(scope, resolver):
 
         columns = {}
 
-        for k in scope.selected_sources:
-            if k in ordered:
-                for column in resolver.get_source_columns(k):
-                    if column not in columns:
-                        columns[column] = k
-
         ordered.append(join_table)
         join_columns = resolver.get_source_columns(join_table)
         conditions = []
