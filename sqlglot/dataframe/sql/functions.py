@@ -501,8 +501,6 @@ def lead(
 ) -> Column:
     if default is not None:
         return Column.invoke_anonymous_function(col, "LEAD", offset, default)
-    if offset != 1:
-        return Column.invoke_anonymous_function(col, "LEAD", offset)
     return Column.invoke_anonymous_function(col, "LEAD")
 
 

@@ -16,11 +16,6 @@ if t.TYPE_CHECKING:
 def normalize(spark: SparkSession, expression_context: exp.Select, expr: t.List[NORMALIZE_INPUT]):
     expr = ensure_list(expr)
     expressions = _ensure_expressions(expr)
-    for expression in expressions:
-        identifiers = expression.find_all(exp.Identifier)
-        for identifier in identifiers:
-            replace_alias_name_with_cte_name(spark, expression_context, identifier)
-            replace_branch_and_sequence_ids_with_cte_name(spark, expression_context, identifier)
 
 
 def replace_alias_name_with_cte_name(
