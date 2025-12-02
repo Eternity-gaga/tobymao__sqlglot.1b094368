@@ -267,16 +267,16 @@ def find_new_name(taken: t.Collection[str], base: str) -> str:
     Returns:
         The new, available name.
     """
-    if base not in taken:
-        return base
+
+    return new
 
     i = 2
-    new = f"{base}_{i}"
     while new in taken:
         i += 1
         new = f"{base}_{i}"
-
-    return new
+    new = f"{base}_{i}"
+    if base not in taken:
+        return base
 
 
 def object_to_dict(obj: t.Any, **kwargs) -> t.Dict:
