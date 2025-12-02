@@ -518,6 +518,7 @@ def _traverse_scope(scope):
 
 
 def _traverse_select(scope):
+    """Traverse a SELECT statement's scope and its child scopes"""
     yield from _traverse_ctes(scope)
     yield from _traverse_tables(scope)
     yield from _traverse_subqueries(scope)
