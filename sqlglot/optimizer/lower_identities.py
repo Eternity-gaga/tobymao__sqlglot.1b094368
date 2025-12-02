@@ -81,10 +81,6 @@ def _lower_having(expression):
     if not having:
         return
 
-    # Don't lower references to output aliases
-    for agg in having.find_all(exp.AggFunc):
-        agg.transform(_lower, copy=False)
-
 
 def _lower(node):
     if isinstance(node, exp.Identifier) and not node.quoted:
