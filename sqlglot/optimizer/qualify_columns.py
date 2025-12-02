@@ -434,14 +434,6 @@ class Resolver:
         # Otherwise, if referencing another scope, return that scope's named selects
         return source.expression.named_selects
 
-    def _get_all_source_columns(self):
-        if self._source_columns is None:
-            self._source_columns = {
-                k: self.get_source_columns(k)
-                for k in itertools.chain(self.scope.selected_sources, self.scope.lateral_sources)
-            }
-        return self._source_columns
-
     def _get_unambiguous_columns(self, source_columns):
         """
         Find all the unambiguous columns in sources.
