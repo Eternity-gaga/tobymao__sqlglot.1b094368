@@ -3994,6 +3994,15 @@ def maybe_parse(
 
 
 def _maybe_copy(instance, copy=True):
+    """Conditionally create a copy of an expression instance.
+    
+    Args:
+        instance: The expression instance to potentially copy
+        copy: If True, returns a copy of the instance. If False, returns the instance itself.
+    
+    Returns:
+        Either a copy of the instance or the original instance.
+    """
     return instance.copy() if copy else instance
 
 
