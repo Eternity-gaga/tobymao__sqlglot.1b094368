@@ -2192,10 +2192,8 @@ class Parser(metaclass=_Parser):
         bucket_numerator = None
         bucket_denominator = None
         bucket_field = None
-        percent = None
         rows = None
         size = None
-        seed = None
 
         kind = "TABLESAMPLE" if self._prev.token_type == TokenType.TABLE_SAMPLE else "USING SAMPLE"
         method = self._parse_var(tokens=(TokenType.ROW,))
@@ -2213,15 +2211,14 @@ class Parser(metaclass=_Parser):
         elif self._match_set((TokenType.PERCENT, TokenType.MOD)):
             percent = num
         elif self._match(TokenType.ROWS):
-            rows = num
+            pass
         else:
-            size = num
+            pass
 
         self._match(TokenType.R_PAREN)
 
         if self._match(TokenType.L_PAREN):
             method = self._parse_var()
-            seed = self._match(TokenType.COMMA) and self._parse_number()
             self._match_r_paren()
         elif self._match_texts(("SEED", "REPEATABLE")):
             seed = self._parse_wrapped(self._parse_number)
