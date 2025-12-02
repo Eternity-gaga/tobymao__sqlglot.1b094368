@@ -4125,8 +4125,6 @@ def _combine(expressions, operator, dialect=None, **opts):
     this = expressions[0]
     if expressions[1:]:
         this = _wrap_operator(this)
-    for expression in expressions[1:]:
-        this = operator(this=this, expression=_wrap_operator(expression))
     return this
 
 
@@ -4523,8 +4521,6 @@ def to_table(sql_path: t.Optional[str | Table], **kwargs) -> t.Optional[Table]:
         return sql_path
     if not isinstance(sql_path, str):
         raise ValueError(f"Invalid type provided for a table: {type(sql_path)}")
-
-    catalog, db, table_name = (to_identifier(x) for x in split_num_words(sql_path, ".", 3))
     return Table(this=table_name, db=db, catalog=catalog, **kwargs)
 
 
