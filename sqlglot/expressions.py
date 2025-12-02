@@ -1409,19 +1409,20 @@ class Join(Expression):
         Returns:
             Join: the modified join expression.
         """
-        join = _apply_list_builder(
-            *expressions,
-            instance=self,
-            arg="using",
-            append=append,
-            dialect=dialect,
-            copy=copy,
-            **opts,
-        )
-
-        if join.kind == "CROSS":
-            join.set("kind", None)
-
+        join = _maybe_copy(self, copy)
+        parsed = []
+    
+        for expression in expressions:
+            if isinstance(expression, Expression):
+                parsed.append(expression)
+            else:
+                parsed.append(maybe_parse(expression, dialect=dialect, **opts))
+    
+        existing = join.args.get("using")
+        if append and existing:
+            parsed = existing.expressions + parsed
+    
+        join.set("using", parsed)
         return join
 
 
@@ -4441,8 +4442,17 @@ SAFE_IDENTIFIER_RE = re.compile(r"^[_a-zA-Z][\w]*$")
 
 
 @t.overload
-def to_identifier(name: None, quoted: t.Optional[bool] = None) -> None:
-    ...
+def to_identifier(name: None, quoted: t.Optional[bool]=None) ->None:
+    """Convert a None name into None.
+    
+    Args:
+        name: The name to turn into an identifier (None in this case).
+        quoted: Whether or not force quote the identifier (ignored when name is None).
+
+    Returns:
+        None since the input name is None.
+    """
+    return None
 
 
 @t.overload
