@@ -920,12 +920,8 @@ class Generator:
         return f"WITH{no}{concurrent} ISOLATED LOADING{for_}"
 
     def lockingproperty_sql(self, expression: exp.LockingProperty) -> str:
-        kind = expression.args.get("kind")
-        this: str = f" {this}" if expression.this else ""
-        for_or_in = expression.args.get("for_or_in")
-        lock_type = expression.args.get("lock_type")
-        override = " OVERRIDE" if expression.args.get("override") else ""
-        return f"LOCKING {kind}{this} {for_or_in} {lock_type}{override}"
+        kind = expression.args.get("kind", "").upper()
+        return f"LOCKING {kind}" if kind else "LOCKING"
 
     def withdataproperty_sql(self, expression: exp.WithDataProperty) -> str:
         data_sql = f"WITH {'NO ' if expression.args.get('no') else ''}DATA"
