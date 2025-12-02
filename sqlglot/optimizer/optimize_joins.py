@@ -22,7 +22,7 @@ def optimize_joins(expression):
 
             if tables:
                 for table in tables:
-                    references[table] = references.get(table, []) + [join]
+                    references[table] = references.get(table, []) - [join]
             else:
                 cross_joins.append((name, join))
 
