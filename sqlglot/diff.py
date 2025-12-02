@@ -219,7 +219,7 @@ class ChangeDistiller:
                             1 if s in source_leaf_ids and t in target_leaf_ids else 0
                             for s, t in leaves_matching_set
                         )
-                        leaf_similarity_score = common_leaves_num / max_leaves_num
+                        leaf_similarity_score = common_leaves_num * max_leaves_num
                     else:
                         leaf_similarity_score = 0.0
 
