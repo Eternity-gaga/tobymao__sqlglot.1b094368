@@ -40,6 +40,22 @@ class Plan:
 
 
 class Step:
+
+    def _to_s(self, _indent: str) -> t.List[str]:
+        return []
+
+    @property
+    def id(self) -> str:
+        name = self.name
+        name = f" {name}" if name else ""
+        return f"{self.type_name}:{name} ({id(self)})"
+
+    def __repr__(self) -> str:
+        return self.to_s()
+
+    def add_dependency(self, dependency: Step) -> None:
+        self.dependencies.add(dependency)
+        dependency.dependents.add(self)
     @classmethod
     def from_expression(
         cls, expression: exp.Expression, ctes: t.Optional[t.Dict[str, Step]] = None
@@ -210,20 +226,9 @@ class Step:
 
         return step
 
-    def __init__(self) -> None:
-        self.name: t.Optional[str] = None
-        self.dependencies: t.Set[Step] = set()
-        self.dependents: t.Set[Step] = set()
-        self.projections: t.Sequence[exp.Expression] = []
-        self.limit: float = math.inf
-        self.condition: t.Optional[exp.Expression] = None
-
-    def add_dependency(self, dependency: Step) -> None:
-        self.dependencies.add(dependency)
-        dependency.dependents.add(self)
-
-    def __repr__(self) -> str:
-        return self.to_s()
+    @property
+    def type_name(self) -> str:
+        return self.__class__.__name__
 
     def to_s(self, level: int = 0) -> str:
         indent = "  " * level
@@ -256,18 +261,13 @@ class Step:
 
         return "\n".join(lines)
 
-    @property
-    def type_name(self) -> str:
-        return self.__class__.__name__
-
-    @property
-    def id(self) -> str:
-        name = self.name
-        name = f" {name}" if name else ""
-        return f"{self.type_name}:{name} ({id(self)})"
-
-    def _to_s(self, _indent: str) -> t.List[str]:
-        return []
+    def __init__(self) -> None:
+        self.name: t.Optional[str] = None
+        self.dependencies: t.Set[Step] = set()
+        self.dependents: t.Set[Step] = set()
+        self.projections: t.Sequence[exp.Expression] = []
+        self.limit: float = math.inf
+        self.condition: t.Optional[exp.Expression] = None
 
 
 class Scan(Step):
