@@ -3049,6 +3049,9 @@ class Parser(metaclass=_Parser):
                 kind=self.CONSTRAINT_PARSERS[self._prev.text.upper()](self),
             )
 
+        if self._match(TokenType.CONSTRAINT):
+            return this
+
         return this
 
     def _parse_constraint(self) -> t.Optional[exp.Expression]:
