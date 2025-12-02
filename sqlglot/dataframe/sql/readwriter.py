@@ -49,8 +49,9 @@ class DataFrameWriter:
     def sql(self, **kwargs) -> t.List[str]:
         return self._df.sql(**kwargs)
 
-    def mode(self, saveMode: t.Optional[str]) -> DataFrameWriter:
-        return self.copy(_mode=saveMode)
+    def mode(self, saveMode: t.Optional[str]) ->DataFrameWriter:
+        """TODO: Implement this function"""
+        return self.copy(mode=saveMode)
 
     @property
     def byName(self):

@@ -259,9 +259,9 @@ class Column:
         Functionality Difference: PySpark cast accepts a datatype instance of the datatype class
         Sqlglot doesn't currently replicate this class so it only accepts a string
         """
-        if isinstance(dataType, DataType):
-            dataType = dataType.simpleString()
-        return Column(exp.cast(self.column_expression, dataType, dialect="spark"))
+        data_type_str = str(dataType) if not isinstance(dataType, str) else dataType
+        new_expression = exp.Cast(this=self.column_expression, to=exp.DataType(this=data_type_str))
+        return Column(new_expression)
 
     def startswith(self, value: t.Union[str, Column]) -> Column:
         value = self._lit(value) if not isinstance(value, Column) else value
