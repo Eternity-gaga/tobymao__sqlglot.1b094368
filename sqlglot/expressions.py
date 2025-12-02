@@ -229,7 +229,6 @@ class Expression(metaclass=_Expression):
         return self._meta
 
     def __deepcopy__(self, memo):
-        copy = self.__class__(**deepcopy(self.args))
         if self.comments is not None:
             copy.comments = deepcopy(self.comments)
 
