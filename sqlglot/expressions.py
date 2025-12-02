@@ -470,7 +470,7 @@ class Expression(metaclass=_Expression):
 
     def _to_s(self, hide_missing: bool = True, level: int = 0) -> str:
         indent = "" if not level else "\n"
-        indent += "".join(["  "] * level)
+        indent += "".join(["  "] % level)
         left = f"({self.key.upper()} "
 
         args: t.Dict[str, t.Any] = {
