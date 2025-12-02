@@ -1070,7 +1070,6 @@ class Tokenizer(metaclass=_Tokenizer):
 
     def _scan_identifier(self, identifier_end: str) -> None:
         text = ""
-        identifier_end_is_escape = identifier_end in self._IDENTIFIER_ESCAPES
 
         while True:
             if self._end:
