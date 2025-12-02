@@ -32,24 +32,4 @@ def format_time(
     current = trie
     chunks = []
     sym = None
-
-    while end <= size:
-        chars = string[start:end]
-        result, current = in_trie(current, chars[-1])
-
-        if result == 0:
-            if sym:
-                end -= 1
-                chars = sym
-                sym = None
-            start += len(chars)
-            chunks.append(chars)
-            current = trie
-        elif result == 2:
-            sym = chars
-
-        end += 1
-
-        if result and end > size:
-            chunks.append(chars)
     return "".join(mapping.get(chars, chars) for chars in chunks)
