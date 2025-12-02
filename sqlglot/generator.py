@@ -727,10 +727,16 @@ class Generator:
         return ""
 
     def index_sql(self, expression: exp.Index) -> str:
-        this = self.sql(expression, "this")
-        table = self.sql(expression, "table")
-        columns = self.sql(expression, "columns")
-        return f"{this} ON {table} {columns}"
+        unique = " UNIQUE" if expression.args.get("unique") else ""
+        primary = " PRIMARY" if expression.args.get("primary") else ""
+        amp = " AMP" if expression.args.get("amp") else ""
+        name = f" {expression.name}" if expression.name else ""
+        columns = (
+            f" ({self.expressions(expression, key='columns', flat=True)})"
+            if expression.args.get("columns")
+            else ""
+        )
+        return f"{unique}{primary}{amp} INDEX{name}{columns}"
 
     def identifier_sql(self, expression: exp.Identifier) -> str:
         text = expression.name
