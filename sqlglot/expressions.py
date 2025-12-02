@@ -2588,7 +2588,7 @@ class Select(Subqueryable):
             properties=properties_expression,
         )
 
-    def lock(self, update: bool = True, copy: bool = True) -> Select:
+    def lock(self, update: bool=True, copy: bool=True) ->Select:
         """
         Set the locking read mode for this expression.
 
@@ -2606,11 +2606,9 @@ class Select(Subqueryable):
         Returns:
             The modified expression.
         """
-
-        inst = _maybe_copy(self, copy)
-        inst.set("lock", Lock(update=update))
-
-        return inst
+        instance = _maybe_copy(self, copy)
+        instance.set("lock", Lock(update=update))
+        return instance
 
     @property
     def named_selects(self) -> t.List[str]:
