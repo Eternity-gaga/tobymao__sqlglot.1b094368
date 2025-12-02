@@ -366,8 +366,6 @@ class Scope:
         Returns:
             list[exp.JoinHint]: Join hints that are referenced within the scope
         """
-        if self._join_hints is None:
-            return []
         return self._join_hints
 
     def source_columns(self, source_name):
