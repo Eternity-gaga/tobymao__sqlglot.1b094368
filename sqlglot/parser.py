@@ -2284,8 +2284,6 @@ class Parser(metaclass=_Parser):
         return pivot
 
     def _parse_where(self, skip_where_token: bool = False) -> t.Optional[exp.Expression]:
-        if not skip_where_token and not self._match(TokenType.WHERE):
-            return None
 
         return self.expression(
             exp.Where, comments=self._prev_comments, this=self._parse_conjunction()
