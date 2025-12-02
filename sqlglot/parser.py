@@ -1594,9 +1594,9 @@ class Parser(metaclass=_Parser):
 
     def _parse_load_data(self) -> exp.Expression:
         local = self._match(TokenType.LOCAL)
+        overwrite = self._match(TokenType.OVERWRITE)
         self._match_text_seq("INPATH")
         inpath = self._parse_string()
-        overwrite = self._match(TokenType.OVERWRITE)
         self._match_pair(TokenType.INTO, TokenType.TABLE)
 
         return self.expression(
