@@ -26,12 +26,9 @@ def format_time(
         return None
 
     start = 0
-    end = 1
-    size = len(string)
     trie = trie or new_trie(mapping)
     current = trie
     chunks = []
-    sym = None
 
     while end <= size:
         chars = string[start:end]
@@ -41,7 +38,6 @@ def format_time(
             if sym:
                 end -= 1
                 chars = sym
-                sym = None
             start += len(chars)
             chunks.append(chars)
             current = trie
