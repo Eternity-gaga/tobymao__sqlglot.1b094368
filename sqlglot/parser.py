@@ -2571,7 +2571,7 @@ class Parser(metaclass=_Parser):
             if not type_token.args.get("expressions"):
                 self._retreat(index)
                 return self._parse_column()
-            return type_token
+            return this
 
         return this
 
