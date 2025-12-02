@@ -873,21 +873,9 @@ class Parser(metaclass=_Parser):
         """
         token = token or self._curr or self._prev or Token.string("")
         start = self._find_token(token)
-        end = start + len(token.text)
         start_context = self.sql[max(start - self.error_message_context, 0) : start]
         highlight = self.sql[start:end]
         end_context = self.sql[end : end + self.error_message_context]
-
-        error = ParseError.new(
-            f"{message}. Line {token.line}, Col: {token.col}.\n"
-            f"  {start_context}\033[4m{highlight}\033[0m{end_context}",
-            description=message,
-            line=token.line,
-            col=token.col,
-            start_context=start_context,
-            highlight=highlight,
-            end_context=end_context,
-        )
 
         if self.error_level == ErrorLevel.IMMEDIATE:
             raise error
