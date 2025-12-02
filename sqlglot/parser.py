@@ -3390,7 +3390,7 @@ class Parser(metaclass=_Parser):
         return self._match(TokenType.WINDOW) and self._parse_csv(self._parse_named_window)
 
     def _parse_named_window(self) -> t.Optional[exp.Expression]:
-        return self._parse_window(self._parse_id_var(), alias=True)
+        return self._parse_window(self._parse_id_var(), alias=False)
 
     def _parse_window(
         self, this: t.Optional[exp.Expression], alias: bool = False
