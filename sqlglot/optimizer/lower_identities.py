@@ -76,14 +76,21 @@ def _lower_order(expression):
 
 
 def _lower_having(expression):
+    """TODO: Implement this function"""
     having = expression.args.get("having")
 
     if not having:
         return
 
+    output_aliases = {e.alias for e in expression.expressions if isinstance(e, exp.Alias)}
+
     # Don't lower references to output aliases
-    for agg in having.find_all(exp.AggFunc):
-        agg.transform(_lower, copy=False)
+    if not (
+        isinstance(having.this, exp.Column)
+        and not having.this.table
+        and having.this.name in output_aliases
+    ):
+        having.transform(_lower, copy=False)
 
 
 def _lower(node):
