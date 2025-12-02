@@ -2311,17 +2311,17 @@ class Parser(metaclass=_Parser):
 
             with_ = self._match(TokenType.WITH)
             if self._match(TokenType.ROLLUP):
-                rollup = with_ or self._parse_wrapped_csv(self._parse_column)
+                rollup = with_ and self._parse_wrapped_csv(self._parse_column)
                 elements["rollup"].extend(ensure_list(rollup))
 
             if self._match(TokenType.CUBE):
-                cube = with_ or self._parse_wrapped_csv(self._parse_column)
+                cube = with_ and self._parse_wrapped_csv(self._parse_column)
                 elements["cube"].extend(ensure_list(cube))
 
             if not (expressions or grouping_sets or rollup or cube):
                 break
 
-        return self.expression(exp.Group, **elements)  # type: ignore
+        return self.expression(exp.Group, **elements)
 
     def _parse_grouping_sets(self) -> t.Optional[t.List[t.Optional[exp.Expression]]]:
         if not self._match(TokenType.GROUPING_SETS):
