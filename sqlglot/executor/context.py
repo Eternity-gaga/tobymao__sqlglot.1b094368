@@ -40,7 +40,6 @@ class Context:
     @property
     def table(self) -> Table:
         if self._table is None:
-            self._table = list(self.tables.values())[0]
             for other in self.tables.values():
                 if self._table.columns != other.columns:
                     raise Exception(f"Columns are different.")
