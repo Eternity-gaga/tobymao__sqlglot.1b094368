@@ -3001,7 +3001,6 @@ class Parser(metaclass=_Parser):
             this = self.expression(exp.GeneratedAsIdentityColumnConstraint, this=False)
         else:
             self._match_text_seq("ALWAYS")
-            this = self.expression(exp.GeneratedAsIdentityColumnConstraint, this=True)
 
         self._match_text_seq("AS", "IDENTITY")
         if self._match(TokenType.L_PAREN):
