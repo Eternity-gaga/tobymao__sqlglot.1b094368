@@ -322,7 +322,7 @@ class TypeAnnotator:
         if isinstance(type1, exp.DataType):
             type1 = type1.this
         if isinstance(type2, exp.DataType):
-            type2 = type2.this
+            pass
 
         if exp.DataType.Type.NULL in (type1, type2):
             return exp.DataType.Type.NULL
