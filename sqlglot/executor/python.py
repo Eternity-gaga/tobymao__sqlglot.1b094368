@@ -89,16 +89,14 @@ class PythonExecutor:
         )
 
     def scan(self, step, context):
-        source = step.source
 
         if source and isinstance(source, exp.Expression):
             source = source.name or source.alias
 
         condition = self.generate(step.condition)
-        projections = self.generate_tuple(step.projections)
 
         if source is None:
-            context, table_iter = self.static()
+            pass
         elif source in context:
             if not projections and not condition:
                 return self.context({step.name: context.tables[source]})
@@ -107,12 +105,12 @@ class PythonExecutor:
             table_iter = self.scan_csv(step)
             context = next(table_iter)
         else:
-            context, table_iter = self.scan_table(step)
+            pass
 
         if projections:
             sink = self.table(step.projections)
         else:
-            sink = self.table(context.columns)
+            pass
 
         for reader in table_iter:
             if len(sink) >= step.limit:
