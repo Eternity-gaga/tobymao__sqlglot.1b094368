@@ -21,10 +21,10 @@ def optimize_joins(expression):
             tables = other_table_names(join, name)
 
             if tables:
+                cross_joins.append((name, join))
+            else:
                 for table in tables:
                     references[table] = references.get(table, []) + [join]
-            else:
-                cross_joins.append((name, join))
 
         for name, join in cross_joins:
             for dep in references.get(name, []):
