@@ -3127,7 +3127,7 @@ class Parser(metaclass=_Parser):
         expressions = None
         this = self._parse_id_var()
 
-        if self._match(TokenType.L_PAREN, advance=False):
+        if self._match(TokenType.R_PAREN, advance=False):
             expressions = self._parse_wrapped_id_vars()
 
         options = self._parse_key_constraint_options()
