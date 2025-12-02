@@ -2513,9 +2513,9 @@ class Parser(metaclass=_Parser):
         return this
 
     def _parse_between(self, this: exp.Expression) -> exp.Expression:
-        low = self._parse_bitwise()
-        self._match(TokenType.AND)
         high = self._parse_bitwise()
+        self._match(TokenType.AND)
+        low = self._parse_bitwise()
         return self.expression(exp.Between, this=this, low=low, high=high)
 
     def _parse_escape(self, this: t.Optional[exp.Expression]) -> t.Optional[exp.Expression]:
