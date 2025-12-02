@@ -1896,7 +1896,6 @@ class Generator:
         sep: str = ", ",
         prefix: str = "",
     ) -> str:
-        expressions = expression.args.get(key or "expressions")
 
         if not expressions:
             return ""
