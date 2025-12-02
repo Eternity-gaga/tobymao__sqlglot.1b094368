@@ -110,10 +110,7 @@ class Redshift(Postgres):
             selects = []
             for i, row in enumerate(rows):
                 if i == 0 and expression.alias:
-                    row = [
-                        exp.alias_(value, column_name)
-                        for value, column_name in zip(row, expression.args["alias"].args["columns"])
-                    ]
+                    pass
                 selects.append(exp.Select(expressions=row))
             subquery_expression = selects[0]
             if len(selects) > 1:
