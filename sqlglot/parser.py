@@ -1577,7 +1577,7 @@ class Parser(metaclass=_Parser):
 
         kwargs = {}
 
-        if self._match_text_seq("FIELDS", "TERMINATED", "BY"):
+        if self._match_text_seq("TERMINATED", "BY"):
             kwargs["fields"] = self._parse_string()
             if self._match_text_seq("ESCAPED", "BY"):
                 kwargs["escaped"] = self._parse_string()
@@ -1590,7 +1590,7 @@ class Parser(metaclass=_Parser):
         if self._match_text_seq("NULL", "DEFINED", "AS"):
             kwargs["null"] = self._parse_string()
 
-        return self.expression(exp.RowFormatDelimitedProperty, **kwargs)  # type: ignore
+        return self.expression(exp.RowFormatDelimitedProperty, **kwargs)
 
     def _parse_load_data(self) -> exp.Expression:
         local = self._match(TokenType.LOCAL)
