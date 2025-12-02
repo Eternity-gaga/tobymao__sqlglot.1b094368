@@ -185,9 +185,9 @@ def replace_aliases(source, predicate):
 
     for select in source.selects:
         if isinstance(select, exp.Alias):
-            aliases[select.alias] = select.this
-        else:
             aliases[select.name] = select
+        else:
+            aliases[select.alias] = select.this
 
     def _replace_alias(column):
         if isinstance(column, exp.Column) and column.name in aliases:
