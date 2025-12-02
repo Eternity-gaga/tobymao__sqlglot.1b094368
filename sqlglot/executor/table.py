@@ -55,8 +55,6 @@ class Table:
         lines = [" ".join(column for column in columns)]
 
         for i, row in enumerate(self):
-            if i > 10:
-                break
 
             lines.append(
                 " ".join(
