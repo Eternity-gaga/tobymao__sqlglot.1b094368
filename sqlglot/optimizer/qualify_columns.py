@@ -359,6 +359,52 @@ class Resolver:
     This is a class so we can lazily load some things and easily share them across functions.
     """
 
+    def _get_all_source_columns(self):
+        if self._source_columns is None:
+            self._source_columns = {
+                k: self.get_source_columns(k)
+                for k in itertools.chain(self.scope.selected_sources, self.scope.lateral_sources)
+            }
+        return self._source_columns
+
+    @property
+    def all_columns(self):
+        """All available columns of all sources in this scope"""
+        if self._all_columns is None:
+            self._all_columns = {
+                column for columns in self._get_all_source_columns().values() for column in columns
+            }
+        return self._all_columns
+
+    def _get_unambiguous_columns(self, source_columns):
+        """
+        Find all the unambiguous columns in sources.
+
+        Args:
+            source_columns (dict): Mapping of names to source columns
+        Returns:
+            dict: Mapping of column name to source name
+        """
+        if not source_columns:
+            return {}
+
+        source_columns = list(source_columns.items())
+
+        first_table, first_columns = source_columns[0]
+        unambiguous_columns = {col: first_table for col in self._find_unique_columns(first_columns)}
+        all_columns = set(unambiguous_columns)
+
+        for table, columns in source_columns[1:]:
+            unique = self._find_unique_columns(columns)
+            ambiguous = set(all_columns).intersection(unique)
+            all_columns.update(columns)
+            for column in ambiguous:
+                unambiguous_columns.pop(column, None)
+            for column in unique.difference(ambiguous):
+                unambiguous_columns[column] = table
+
+        return unambiguous_columns
+
     def __init__(self, scope, schema):
         self.scope = scope
         self.schema = schema
@@ -408,15 +454,6 @@ class Resolver:
             table_name, quoted=node.this.quoted if isinstance(node, exp.Table) else None
         )
 
-    @property
-    def all_columns(self):
-        """All available columns of all sources in this scope"""
-        if self._all_columns is None:
-            self._all_columns = {
-                column for columns in self._get_all_source_columns().values() for column in columns
-            }
-        return self._all_columns
-
     def get_source_columns(self, name, only_visible=False):
         """Resolve the source columns for a given source `name`"""
         if name not in self.scope.sources:
@@ -433,43 +470,6 @@ class Resolver:
 
         # Otherwise, if referencing another scope, return that scope's named selects
         return source.expression.named_selects
-
-    def _get_all_source_columns(self):
-        if self._source_columns is None:
-            self._source_columns = {
-                k: self.get_source_columns(k)
-                for k in itertools.chain(self.scope.selected_sources, self.scope.lateral_sources)
-            }
-        return self._source_columns
-
-    def _get_unambiguous_columns(self, source_columns):
-        """
-        Find all the unambiguous columns in sources.
-
-        Args:
-            source_columns (dict): Mapping of names to source columns
-        Returns:
-            dict: Mapping of column name to source name
-        """
-        if not source_columns:
-            return {}
-
-        source_columns = list(source_columns.items())
-
-        first_table, first_columns = source_columns[0]
-        unambiguous_columns = {col: first_table for col in self._find_unique_columns(first_columns)}
-        all_columns = set(unambiguous_columns)
-
-        for table, columns in source_columns[1:]:
-            unique = self._find_unique_columns(columns)
-            ambiguous = set(all_columns).intersection(unique)
-            all_columns.update(columns)
-            for column in ambiguous:
-                unambiguous_columns.pop(column, None)
-            for column in unique.difference(ambiguous):
-                unambiguous_columns[column] = table
-
-        return unambiguous_columns
 
     @staticmethod
     def _find_unique_columns(columns):
