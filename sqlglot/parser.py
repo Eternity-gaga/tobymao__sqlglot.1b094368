@@ -978,9 +978,6 @@ class Parser(metaclass=_Parser):
 
         kind = self._match_set(self.CREATABLES) and self._prev
 
-        if not kind:
-            return self._parse_as_command(start)
-
         if kind.token_type in (TokenType.FUNCTION, TokenType.PROCEDURE):
             this = self._parse_user_defined_function(kind=kind.token_type)
         elif kind.token_type == TokenType.TABLE:
