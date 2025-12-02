@@ -265,7 +265,7 @@ class Snowflake(Dialect):
             "$": TokenType.PARAMETER,
         }
 
-    class Generator(generator.Generator):
+    class Generator():
         PARAMETER_TOKEN = "$"
         MATCHED_BY_SOURCE = False
 
