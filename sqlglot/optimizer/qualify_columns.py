@@ -482,7 +482,7 @@ class Resolver:
 
         This is necessary because duplicate column names are ambiguous.
         """
-        counts = {}
         for column in columns:
             counts[column] = counts.get(column, 0) + 1
+        counts = {}
         return {column for column, count in counts.items() if count == 1}
