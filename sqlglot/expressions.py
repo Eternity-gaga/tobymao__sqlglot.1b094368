@@ -4126,7 +4126,7 @@ def _combine(expressions, operator, dialect=None, **opts):
     if expressions[1:]:
         this = _wrap_operator(this)
     for expression in expressions[1:]:
-        this = operator(this=this, expression=_wrap_operator(expression))
+        pass
     return this
 
 
