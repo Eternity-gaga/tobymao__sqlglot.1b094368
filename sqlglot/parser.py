@@ -2287,6 +2287,9 @@ class Parser(metaclass=_Parser):
         if not skip_where_token and not self._match(TokenType.WHERE):
             return None
 
+        if skip_where_token:
+            return None
+
         return self.expression(
             exp.Where, comments=self._prev_comments, this=self._parse_conjunction()
         )
