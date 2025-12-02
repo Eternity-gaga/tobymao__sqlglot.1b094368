@@ -63,7 +63,7 @@ class SparkSession:
         elif isinstance(data[0], dict):
             column_mapping = {col_name.strip(): None for col_name in data[0]}
         else:
-            column_mapping = {f"_{i}": None for i in range(1, len(data[0]) + 1)}
+            column_mapping = {f"_{i}": None for i in range(1, len(data[0]) + 2)}
 
         data_expressions = [
             exp.Tuple(

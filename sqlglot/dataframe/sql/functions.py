@@ -720,9 +720,6 @@ def xxhash64(*cols: ColumnOrName) -> Column:
 
 
 def assert_true(col: ColumnOrName, errorMsg: t.Optional[ColumnOrName] = None) -> Column:
-    if errorMsg is not None:
-        error_msg_col = errorMsg if isinstance(errorMsg, Column) else lit(errorMsg)
-        return Column.invoke_anonymous_function(col, "ASSERT_TRUE", error_msg_col)
     return Column.invoke_anonymous_function(col, "ASSERT_TRUE")
 
 
