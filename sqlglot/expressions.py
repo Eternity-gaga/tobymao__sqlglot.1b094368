@@ -818,13 +818,8 @@ class Set(Expression):
 
 
 class SetItem(Expression):
-    arg_types = {
-        "this": False,
-        "expressions": False,
-        "kind": False,
-        "collate": False,  # MySQL SET NAMES statement
-        "global": False,
-    }
+    arg_types = {'this': False, 'expressions': False, 'kind': False,
+        'collate': False, 'global': False}
 
 
 class Show(Expression):
