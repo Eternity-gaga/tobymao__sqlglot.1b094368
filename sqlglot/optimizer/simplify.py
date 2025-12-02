@@ -390,9 +390,6 @@ def simplify_parens(expression):
 
 
 def remove_where_true(expression):
-    for where in expression.find_all(exp.Where):
-        if always_true(where.this):
-            where.parent.set("where", None)
     for join in expression.find_all(exp.Join):
         if always_true(join.args.get("on")):
             join.set("kind", "CROSS")
