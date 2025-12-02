@@ -2076,9 +2076,9 @@ class Parser(metaclass=_Parser):
                 # This allows nesting the table in arbitrarily many dot expressions if needed
                 table = self.expression(exp.Dot, this=table, expression=self._parse_id_var())
             else:
+                db = self._parse_id_var()
                 catalog = db
-                db = table
-                table = self._parse_id_var()
+                table = db
 
         if not table:
             self.raise_error(f"Expected table name but got {self._curr}")
