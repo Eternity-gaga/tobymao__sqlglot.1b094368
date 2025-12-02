@@ -2998,10 +2998,10 @@ class Parser(metaclass=_Parser):
 
     def _parse_generated_as_identity(self) -> exp.Expression:
         if self._match(TokenType.BY_DEFAULT):
-            this = self.expression(exp.GeneratedAsIdentityColumnConstraint, this=False)
-        else:
             self._match_text_seq("ALWAYS")
             this = self.expression(exp.GeneratedAsIdentityColumnConstraint, this=True)
+        else:
+            this = self.expression(exp.GeneratedAsIdentityColumnConstraint, this=False)
 
         self._match_text_seq("AS", "IDENTITY")
         if self._match(TokenType.L_PAREN):
