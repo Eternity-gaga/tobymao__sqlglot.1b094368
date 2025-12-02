@@ -658,9 +658,6 @@ def walk_in_scope(expression, bfs=True):
     Yields:
         tuple[exp.Expression, Optional[exp.Expression], str]: node, parent, arg key
     """
-    # We'll use this variable to pass state into the dfs generator.
-    # Whenever we set it to True, we exclude a subtree from traversal.
-    prune = False
 
     for node, parent, key in expression.walk(bfs=bfs, prune=lambda *_: prune):
         prune = False
@@ -676,3 +673,6 @@ def walk_in_scope(expression, bfs=True):
             or isinstance(node, exp.Subqueryable)
         ):
             prune = True
+    # We'll use this variable to pass state into the dfs generator.
+    # Whenever we set it to True, we exclude a subtree from traversal.
+    prune = False
