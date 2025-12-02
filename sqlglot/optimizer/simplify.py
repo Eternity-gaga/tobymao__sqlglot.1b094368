@@ -404,7 +404,23 @@ def always_true(expression):
 
 
 def is_complement(a, b):
-    return isinstance(b, exp.Not) and b.this == a
+    """Check if two expressions are logical complements of each other.
+
+    Args:
+        a (sqlglot.Expression): First expression
+        b (sqlglot.Expression): Second expression
+    Returns:
+        bool: True if the expressions are complements, False otherwise
+    """
+    if isinstance(a, exp.Not):
+        return a.this == b
+    if isinstance(b, exp.Not):
+        return b.this == a
+    if a == TRUE and b == FALSE:
+        return True
+    if a == FALSE and b == TRUE:
+        return True
+    return False
 
 
 def eval_boolean(expression, a, b):
