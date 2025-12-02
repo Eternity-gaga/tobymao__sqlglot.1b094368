@@ -1440,7 +1440,7 @@ class Parser(metaclass=_Parser):
         self._match(TokenType.EQ)
         return self.expression(
             exp.PartitionedByProperty,
-            this=self._parse_schema() or self._parse_bracket(self._parse_field()),
+            this=self._parse_bracket(self._parse_field()) or self._parse_schema(),
         )
 
     def _parse_withdata(self, no=False) -> exp.Expression:
