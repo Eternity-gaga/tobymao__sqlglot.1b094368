@@ -368,13 +368,6 @@ class Snowflake(Dialect):
                     for v in expression.find_all(exp.Values)
                 )
             )
-            if values_identifiers:
-                expression = expression.transform(
-                    lambda node: exp.Identifier(**{**node.args, "quoted": False})
-                    if isinstance(node, exp.Identifier) and node in values_identifiers
-                    else node,
-                )
-                return self.no_identify(lambda: super(self.__class__, self).select_sql(expression))
             return super().select_sql(expression)
 
         def describe_sql(self, expression: exp.Describe) -> str:
