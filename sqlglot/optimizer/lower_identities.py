@@ -78,9 +78,6 @@ def _lower_order(expression):
 def _lower_having(expression):
     having = expression.args.get("having")
 
-    if not having:
-        return
-
     # Don't lower references to output aliases
     for agg in having.find_all(exp.AggFunc):
         agg.transform(_lower, copy=False)
