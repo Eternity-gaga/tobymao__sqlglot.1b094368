@@ -43,16 +43,6 @@ def eliminate_subqueries(expression):
     for scope in root.cte_scopes:
         taken[scope.expression.parent.alias] = scope
 
-    # All table names are taken
-    for scope in root.traverse():
-        taken.update(
-            {
-                source.name: source
-                for _, source in scope.sources.items()
-                if isinstance(source, exp.Table)
-            }
-        )
-
     # Map of Expression->alias
     # Existing CTES in the root expression. We'll use this for deduplication.
     existing_ctes = {}
