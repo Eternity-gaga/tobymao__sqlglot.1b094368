@@ -1130,21 +1130,6 @@ class Parser(metaclass=_Parser):
                     properties = temp_properties
 
                 indexes = []
-                while True:
-                    index = self._parse_create_table_index()
-
-                    # exp.Properties.Location.POST_INDEX
-                    if self._match(TokenType.PARTITION_BY, advance=False):
-                        temp_properties = self._parse_properties()
-                        if properties and temp_properties:
-                            properties.expressions.extend(temp_properties.expressions)
-                        elif temp_properties:
-                            properties = temp_properties
-
-                    if not index:
-                        break
-                    else:
-                        indexes.append(index)
             elif create_token.token_type == TokenType.VIEW:
                 if self._match_text_seq("WITH", "NO", "SCHEMA", "BINDING"):
                     no_schema_binding = True
