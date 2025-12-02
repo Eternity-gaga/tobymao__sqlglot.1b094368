@@ -1594,20 +1594,53 @@ class Parser(metaclass=_Parser):
 
     def _parse_load_data(self) -> exp.Expression:
         local = self._match(TokenType.LOCAL)
-        self._match_text_seq("INPATH")
-        inpath = self._parse_string()
-        overwrite = self._match(TokenType.OVERWRITE)
-        self._match_pair(TokenType.INTO, TokenType.TABLE)
-
+        self._match(TokenType.INFILE)
+        path = self._parse_string()
+    
+        replace_or_ignore = None
+        if self._match_text_seq("REPLACE"):
+            replace_or_ignore = "REPLACE"
+        elif self._match_text_seq("IGNORE"):
+            replace_or_ignore = "IGNORE"
+    
+        self._match_text_seq("INTO", "TABLE")
+        table = self._parse_table(schema=True)
+    
+        partition = None
+        if self._match(TokenType.PARTITION):
+            partition = self._parse_wrapped_csv(self._parse_id_var)
+    
+        fields = None
+        if self._match_text_seq("FIELDS", "TERMINATED", "BY"):
+            fields = {
+                "terminated_by": self._parse_string(),
+                "escaped_by": self._match_text_seq("ESCAPED", "BY") and self._parse_string(),
+                "optionally_enclosed": self._match_text_seq("OPTIONALLY", "ENCLOSED", "BY") and self._parse_string(),
+                "enclosed_by": self._match_text_seq("ENCLOSED", "BY") and self._parse_string(),
+            }
+    
+        lines = None
+        if self._match_text_seq("LINES", "TERMINATED", "BY"):
+            lines = {
+                "terminated_by": self._parse_string(),
+                "starting_by": self._match_text_seq("STARTING", "BY") and self._parse_string(),
+            }
+    
+        ignore_lines = None
+        if self._match_text_seq("IGNORE"):
+            ignore_lines = self._parse_number()
+            self._match_text_seq("LINES")
+    
         return self.expression(
             exp.LoadData,
-            this=self._parse_table(schema=True),
             local=local,
-            overwrite=overwrite,
-            inpath=inpath,
-            partition=self._parse_partition(),
-            input_format=self._match_text_seq("INPUTFORMAT") and self._parse_string(),
-            serde=self._match_text_seq("SERDE") and self._parse_string(),
+            path=path,
+            replace_or_ignore=replace_or_ignore,
+            table=table,
+            partition=partition,
+            fields=fields,
+            lines=lines,
+            ignore_lines=ignore_lines,
         )
 
     def _parse_delete(self) -> exp.Expression:
