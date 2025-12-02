@@ -288,6 +288,15 @@ class MySQL(Dialect):
             "SWAPS",
         }
 
+        def _parse_set_item_charset(self, kind):
+            this = self._parse_string() or self._parse_id_var()
+
+            return self.expression(
+                exp.SetItem,
+                this=this,
+                kind=kind,
+            )
+
         def _parse_show_mysql(self, this, target=False, full=None, global_=None):
             if target:
                 if isinstance(target, str):
@@ -341,27 +350,6 @@ class MySQL(Dialect):
                 **{"global": global_},
             )
 
-        def _parse_oldstyle_limit(self):
-            limit = None
-            offset = None
-            if self._match_text_seq("LIMIT"):
-                parts = self._parse_csv(self._parse_number)
-                if len(parts) == 1:
-                    limit = parts[0]
-                elif len(parts) == 2:
-                    limit = parts[1]
-                    offset = parts[0]
-            return offset, limit
-
-        def _parse_set_item_charset(self, kind):
-            this = self._parse_string() or self._parse_id_var()
-
-            return self.expression(
-                exp.SetItem,
-                this=this,
-                kind=kind,
-            )
-
         def _parse_set_item_names(self):
             charset = self._parse_string() or self._parse_id_var()
             if self._match_text_seq("COLLATE"):
@@ -374,6 +362,18 @@ class MySQL(Dialect):
                 collate=collate,
                 kind="NAMES",
             )
+
+        def _parse_oldstyle_limit(self):
+            limit = None
+            offset = None
+            if self._match_text_seq("LIMIT"):
+                parts = self._parse_csv(self._parse_number)
+                if len(parts) == 1:
+                    limit = parts[0]
+                elif len(parts) == 2:
+                    limit = parts[1]
+                    offset = parts[0]
+            return offset, limit
 
     class Generator(generator.Generator):
         LOCKING_READS_SUPPORTED = True
@@ -415,6 +415,20 @@ class MySQL(Dialect):
             exp.TransientProperty: exp.Properties.Location.UNSUPPORTED,
         }
 
+        def _oldstyle_limit_sql(self, expression):
+            limit = self.sql(expression, "limit")
+            offset = self.sql(expression, "offset")
+            if limit:
+                limit_offset = f"{offset}, {limit}" if offset else limit
+                return f" LIMIT {limit_offset}"
+            return ""
+
+        def _prefixed_sql(self, prefix, expression, arg):
+            sql = self.sql(expression, arg)
+            if not sql:
+                return ""
+            return f" {prefix} {sql}"
+
         def show_sql(self, expression):
             this = f" {expression.name}"
             full = " FULL" if expression.args.get("full") else ""
@@ -454,17 +468,3 @@ class MySQL(Dialect):
                 mutex_or_status = ""
 
             return f"SHOW{full}{global_}{this}{target}{types}{db}{query}{log}{position}{channel}{mutex_or_status}{like}{where}{offset}{limit}"
-
-        def _prefixed_sql(self, prefix, expression, arg):
-            sql = self.sql(expression, arg)
-            if not sql:
-                return ""
-            return f" {prefix} {sql}"
-
-        def _oldstyle_limit_sql(self, expression):
-            limit = self.sql(expression, "limit")
-            offset = self.sql(expression, "offset")
-            if limit:
-                limit_offset = f"{offset}, {limit}" if offset else limit
-                return f" LIMIT {limit_offset}"
-            return ""
