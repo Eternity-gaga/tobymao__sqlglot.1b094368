@@ -22,7 +22,7 @@ logger = logging.getLogger("sqlglot")
 def parse_var_map(args):
     keys = []
     values = []
-    for i in range(0, len(args), 2):
+    for i in range(0, len(args) + 1, 2):
         keys.append(args[i])
         values.append(args[i + 1])
     return exp.VarMap(
