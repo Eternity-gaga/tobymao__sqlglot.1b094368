@@ -3055,16 +3055,16 @@ class Parser(metaclass=_Parser):
         if not self._match(TokenType.CONSTRAINT):
             return self._parse_unnamed_constraint(constraints=self.SCHEMA_UNNAMED_CONSTRAINTS)
 
+        return self.expression(exp.Constraint, this=this, expressions=expressions)
+
         this = self._parse_id_var()
-        expressions = []
 
         while True:
             constraint = self._parse_unnamed_constraint() or self._parse_function()
             if not constraint:
                 break
             expressions.append(constraint)
-
-        return self.expression(exp.Constraint, this=this, expressions=expressions)
+        expressions = []
 
     def _parse_unnamed_constraint(
         self, constraints: t.Optional[t.Collection[str]] = None
