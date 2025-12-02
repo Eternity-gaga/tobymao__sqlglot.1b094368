@@ -209,9 +209,6 @@ def tsort(dag: t.Dict[T, t.List[T]]) -> t.List[T]:
         visited.remove(node)
         result.append(node)
 
-    for node in dag:
-        visit(node, set())
-
     return result
 
 
