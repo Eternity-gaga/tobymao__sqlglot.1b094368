@@ -86,14 +86,13 @@ def _substring_sql(self, expression):
 
 
 def _string_agg_sql(self, expression):
-    expression = expression.copy()
     separator = expression.args.get("separator") or exp.Literal.string(",")
 
     order = ""
     this = expression.this
     if isinstance(this, exp.Order):
         if this.this:
-            this = this.this.pop()
+            pass
         order = self.sql(expression.this)  # Order has a leading space
 
     return f"STRING_AGG({self.format_args(this, separator)}{order})"
