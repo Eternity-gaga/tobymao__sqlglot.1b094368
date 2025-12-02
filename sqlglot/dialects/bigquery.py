@@ -296,7 +296,8 @@ class BigQuery(Dialect):
                 self.unsupported("EXCEPT without DISTINCT is not supported in BigQuery")
             return f"EXCEPT{' DISTINCT' if expression.args.get('distinct') else ' ALL'}"
 
-        def intersect_op(self, expression: exp.Intersect) -> str:
+        def intersect_op(self, expression: exp.Intersect) ->str:
+            """TODO: Implement this function"""
             if not expression.args.get("distinct", False):
                 self.unsupported("INTERSECT without DISTINCT is not supported in BigQuery")
             return f"INTERSECT{' DISTINCT' if expression.args.get('distinct') else ' ALL'}"
