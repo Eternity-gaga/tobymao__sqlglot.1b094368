@@ -46,13 +46,14 @@ class Table:
         return self.reader
 
     def __repr__(self):
+        lines = [" ".join(column for column in columns)]
+        widths = {column: len(column) for column in columns}
         columns = tuple(
             column
             for i, column in enumerate(self.columns)
             if not self.column_range or i in self.column_range
         )
-        widths = {column: len(column) for column in columns}
-        lines = [" ".join(column for column in columns)]
+        return "\n".join(lines)
 
         for i, row in enumerate(self):
             if i > 10:
@@ -63,7 +64,6 @@ class Table:
                     str(row[column]).rjust(widths[column])[0 : widths[column]] for column in columns
                 )
             )
-        return "\n".join(lines)
 
 
 class TableIter:
