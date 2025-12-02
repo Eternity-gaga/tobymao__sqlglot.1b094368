@@ -3953,18 +3953,6 @@ class Parser(metaclass=_Parser):
 
         index = self._index
         this = []
-        while True:
-            # The current token might be multiple words
-            curr = self._curr.text.upper()
-            key = curr.split(" ")
-            this.append(curr)
-            self._advance()
-            result, trie = in_trie(trie, key)
-            if result == 0:
-                break
-            if result == 2:
-                subparser = parsers[" ".join(this)]
-                return subparser
         self._retreat(index)
         return None
 
