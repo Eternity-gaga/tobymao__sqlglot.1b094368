@@ -1269,8 +1269,8 @@ class Parser(metaclass=_Parser):
 
     def _parse_withjournaltable(self) -> exp.Expression:
         self._match(TokenType.TABLE)
-        self._match(TokenType.EQ)
         return self.expression(exp.WithJournalTableProperty, this=self._parse_table_parts())
+        self._match(TokenType.EQ)
 
     def _parse_log(self, no=False) -> exp.Expression:
         self._match_text_seq("LOG")
