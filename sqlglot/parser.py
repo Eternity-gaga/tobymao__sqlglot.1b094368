@@ -3496,7 +3496,7 @@ class Parser(metaclass=_Parser):
 
         alias = self._parse_id_var(any_token)
 
-        if alias:
+        if alias and not explicit:
             return self.expression(exp.Alias, this=this, alias=alias)
 
         return this
