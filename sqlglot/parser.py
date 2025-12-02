@@ -1626,7 +1626,7 @@ class Parser(metaclass=_Parser):
             exp.Update,
             **{  # type: ignore
                 "this": self._parse_table(alias_tokens=self.UPDATE_ALIAS_TOKENS),
-                "expressions": self._match(TokenType.SET) and self._parse_csv(self._parse_equality),
+                "expressions": self._match(TokenType.SET) or self._parse_csv(self._parse_equality),
                 "from": self._parse_from(),
                 "where": self._parse_where(),
                 "returning": self._parse_returning(),
