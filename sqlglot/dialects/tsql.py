@@ -416,48 +416,30 @@ class TSQL(Dialect):
 
     class Generator(generator.Generator):
         LOCKING_READS_SUPPORTED = True
-
-        TYPE_MAPPING = {
-            **generator.Generator.TYPE_MAPPING,  # type: ignore
-            exp.DataType.Type.INT: "INTEGER",
-            exp.DataType.Type.DECIMAL: "NUMERIC",
-            exp.DataType.Type.DATETIME: "DATETIME2",
-            exp.DataType.Type.VARIANT: "SQL_VARIANT",
-        }
-
-        TRANSFORMS = {
-            **generator.Generator.TRANSFORMS,  # type: ignore
-            exp.DateAdd: generate_date_delta_with_unit_sql,
-            exp.DateDiff: generate_date_delta_with_unit_sql,
-            exp.CurrentDate: rename_func("GETDATE"),
-            exp.CurrentTimestamp: rename_func("GETDATE"),
-            exp.If: rename_func("IIF"),
-            exp.NumberToStr: _format_sql,
-            exp.TimeToStr: _format_sql,
-            exp.GroupConcat: _string_agg_sql,
-            exp.Min: min_or_least,
-        }
-
+        TYPE_MAPPING = {**generator.Generator.TYPE_MAPPING, exp.DataType.Type.
+            INT: 'INTEGER', exp.DataType.Type.DECIMAL: 'NUMERIC', exp.DataType.
+            Type.DATETIME: 'DATETIME2', exp.DataType.Type.VARIANT: 'SQL_VARIANT'}
+        TRANSFORMS = {**generator.Generator.TRANSFORMS, exp.DateAdd:
+            generate_date_delta_with_unit_sql, exp.DateDiff:
+            generate_date_delta_with_unit_sql, exp.CurrentDate: rename_func(
+            'GETDATE'), exp.CurrentTimestamp: rename_func('GETDATE'), exp.If:
+            rename_func('IIF'), exp.NumberToStr: _format_sql, exp.TimeToStr:
+            _format_sql, exp.GroupConcat: _string_agg_sql, exp.Min: min_or_least}
         TRANSFORMS.pop(exp.ReturnsProperty)
 
         def systemtime_sql(self, expression: exp.SystemTime) -> str:
-            kind = expression.args["kind"]
-            if kind == "ALL":
-                return "FOR SYSTEM_TIME ALL"
-
-            start = self.sql(expression, "this")
+            kind = expression.text("kind").upper()
             if kind == "AS OF":
-                return f"FOR SYSTEM_TIME AS OF {start}"
-
-            end = self.sql(expression, "expression")
-            if kind == "FROM":
-                return f"FOR SYSTEM_TIME FROM {start} TO {end}"
-            if kind == "BETWEEN":
-                return f"FOR SYSTEM_TIME BETWEEN {start} AND {end}"
-
-            return f"FOR SYSTEM_TIME CONTAINED IN ({start}, {end})"
+                return f"FOR SYSTEM_TIME AS OF {self.sql(expression, 'this')}"
+            elif kind in ("FROM", "BETWEEN"):
+                return f"FOR SYSTEM_TIME {kind} {self.sql(expression, 'this')} TO {self.sql(expression, 'expression')}"
+            elif kind == "CONTAINED IN":
+                return f"FOR SYSTEM_TIME CONTAINED IN ({self.sql(expression, 'this')}, {self.sql(expression, 'expression')})"
+            elif kind == "ALL":
+                return "FOR SYSTEM_TIME ALL"
+            return ""
 
         def returnsproperty_sql(self, expression: exp.ReturnsProperty) -> str:
-            table = expression.args.get("table")
-            table = f"{table} " if table else ""
-            return f"RETURNS {table}{self.sql(expression, 'this')}"
+            table = expression.text("table")
+            returns = self.sql(expression, "this")
+            return f"RETURNS {table}{returns}"
