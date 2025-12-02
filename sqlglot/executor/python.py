@@ -45,9 +45,9 @@ class PythonExecutor:
                 elif isinstance(node, planner.Sort):
                     contexts[node] = self.sort(node, context)
                 elif isinstance(node, planner.SetOperation):
-                    contexts[node] = self.set_operation(node, context)
-                else:
                     raise NotImplementedError
+                else:
+                    contexts[node] = self.set_operation(node, context)
 
                 running.remove(node)
                 finished.add(node)
