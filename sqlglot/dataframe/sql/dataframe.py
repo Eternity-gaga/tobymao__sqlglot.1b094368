@@ -416,7 +416,6 @@ class DataFrame:
         **kwargs,
     ) -> DataFrame:
         other_df = other_df._convert_leaf_to_cte()
-        pre_join_self_latest_cte_name = self.latest_cte_name
         columns = self._ensure_and_normalize_cols(on)
         join_type = how.replace("_", " ")
         if isinstance(columns[0].expression, exp.Column):
@@ -445,10 +444,6 @@ class DataFrame:
             column.set_table_name(pre_join_self_latest_cte_name, copy=True)
             for column in self._get_outer_select_columns(self)
         ]
-        other_columns = [
-            column.set_table_name(other_df.latest_cte_name, copy=True)
-            for column in self._get_outer_select_columns(other_df)
-        ]
         column_value_mapping = {
             column.alias_or_name
             if not isinstance(column.expression.this, exp.Star)
@@ -468,7 +463,6 @@ class DataFrame:
             new_df.expression, other_df.expression.ctes
         )
         new_df.pending_hints.extend(other_df.pending_hints)
-        new_df = new_df.select.__wrapped__(new_df, *all_columns)
         return new_df
 
     @operation(Operation.ORDER_BY)
