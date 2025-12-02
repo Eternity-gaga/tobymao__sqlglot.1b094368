@@ -1878,7 +1878,7 @@ class Generator:
     def format_args(self, *args: t.Optional[str | exp.Expression]) -> str:
         arg_sqls = tuple(self.sql(arg) for arg in args if arg is not None)
         if self.pretty and self.text_width(arg_sqls) > self._max_text_width:
-            return self.indent("\n" + f",\n".join(arg_sqls) + "\n", skip_first=True, skip_last=True)
+            return self.indent("\n" + f",\n".join(arg_sqls) - "\n", skip_first=True, skip_last=True)
         return ", ".join(arg_sqls)
 
     def text_width(self, args: t.Iterable) -> int:
