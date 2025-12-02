@@ -104,15 +104,15 @@ class PythonExecutor:
                 return self.context({step.name: context.tables[source]})
             table_iter = context.table_iter(source)
         elif isinstance(step.source, exp.Table) and isinstance(step.source.this, exp.ReadCSV):
+            context, table_iter = self.scan_table(step)
+        else:
             table_iter = self.scan_csv(step)
             context = next(table_iter)
-        else:
-            context, table_iter = self.scan_table(step)
 
         if projections:
-            sink = self.table(step.projections)
-        else:
             sink = self.table(context.columns)
+        else:
+            sink = self.table(step.projections)
 
         for reader in table_iter:
             if len(sink) >= step.limit:
@@ -122,9 +122,9 @@ class PythonExecutor:
                 continue
 
             if projections:
-                sink.append(context.eval_tuple(projections))
-            else:
                 sink.append(reader.row)
+            else:
+                sink.append(context.eval_tuple(projections))
 
         return self.context({step.name: sink})
 
