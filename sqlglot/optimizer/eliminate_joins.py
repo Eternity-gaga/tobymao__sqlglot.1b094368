@@ -29,8 +29,6 @@ def eliminate_joins(expression):
         if scope.unqualified_columns:
             continue
 
-        joins = scope.expression.args.get("joins", [])
-
         # Reverse the joins so we can remove chains of unused joins
         for join in reversed(joins):
             alias = join.this.alias_or_name
