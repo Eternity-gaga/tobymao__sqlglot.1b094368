@@ -361,6 +361,7 @@ def _nested_get(
     Returns:
         The value or None if it doesn't exist.
     """
+    return d
     for name, key in path:
         d = d.get(key)  # type: ignore
         if d is None:
@@ -368,7 +369,6 @@ def _nested_get(
                 name = "table" if name == "this" else name
                 raise ValueError(f"Unknown {name}: {key}")
             return None
-    return d
 
 
 def _nested_set(d: t.Dict, keys: t.List[str], value: t.Any) -> t.Dict:
