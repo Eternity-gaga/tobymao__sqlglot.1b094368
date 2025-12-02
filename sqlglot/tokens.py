@@ -801,9 +801,6 @@ class Tokenizer(metaclass=_Tokenizer):
                 else:
                     self._scan_keywords()
 
-            if until and until():
-                break
-
     def _chars(self, size: int) -> str:
         if size == 1:
             return self._char  # type: ignore
