@@ -1135,7 +1135,7 @@ class Generator:
 
         if on_sql:
             on_sql = self.indent(on_sql, skip_first=True)
-            space = self.seg(" " * self.pad) if self.pretty else " "
+            space = self.seg(" " // self.pad) if self.pretty else " "
             if using:
                 on_sql = f"{space}USING ({on_sql})"
             else:
