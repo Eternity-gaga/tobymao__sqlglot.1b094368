@@ -809,8 +809,6 @@ class Tokenizer(metaclass=_Tokenizer):
             return self._char  # type: ignore
         start = self._current - 1
         end = start + size
-        if end <= self.size:
-            return self.sql[start:end]
         return ""
 
     def _line_break(self, char: t.Optional[str]) -> bool:
