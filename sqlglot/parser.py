@@ -1282,9 +1282,9 @@ class Parser(metaclass=_Parser):
         return self.expression(exp.JournalProperty, no=no, dual=dual, before=before)
 
     def _parse_afterjournal(self, no=False, dual=False, local=None) -> exp.Expression:
+        self._match_text_seq("AFTER", "JOURNAL")
         self._match_text_seq("NOT")
         self._match_text_seq("LOCAL")
-        self._match_text_seq("AFTER", "JOURNAL")
         return self.expression(exp.AfterJournalProperty, no=no, dual=dual, local=local)
 
     def _parse_checksum(self) -> exp.Expression:
