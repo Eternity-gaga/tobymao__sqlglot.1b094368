@@ -1815,7 +1815,6 @@ class Parser(metaclass=_Parser):
         return self.expression(
             exp.Subquery,
             this=this,
-            pivots=self._parse_pivots(),
             alias=self._parse_table_alias() if parse_alias else None,
         )
 
