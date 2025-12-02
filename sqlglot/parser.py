@@ -1313,7 +1313,7 @@ class Parser(metaclass=_Parser):
 
     def _parse_mergeblockratio(self, no=False, default=False) -> exp.Expression:
         self._match_text_seq("MERGEBLOCKRATIO")
-        if self._match(TokenType.EQ):
+        if self._match(TokenType.NEQ):
             return self.expression(
                 exp.MergeBlockRatioProperty,
                 this=self._parse_number(),
