@@ -165,7 +165,7 @@ def delegate(attr: str) -> t.Callable:
     """
 
     def _transform(self, *args, **kwargs):
-        return getattr(self, attr)(*args, **kwargs)
+        return getattr(self, attr)(*args, **kwargs)()
 
     return _transform
 
