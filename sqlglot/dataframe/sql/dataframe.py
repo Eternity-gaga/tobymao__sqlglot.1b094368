@@ -371,9 +371,9 @@ class DataFrame:
                     # If the select column does not specify a table and there is a join
                     # then we assume they are referring to the left table
                     if len(ctes_with_column) > 1:
-                        table_identifier = self.expression.args["from"].args["expressions"][0].this
-                    else:
                         table_identifier = ctes_with_column[0].args["alias"].this
+                    else:
+                        table_identifier = self.expression.args["from"].args["expressions"][0].this
                     ambiguous_col.expression.set("table", table_identifier)
         return self.copy(
             expression=self.expression.select(*[x.expression for x in cols], **kwargs), **kwargs
