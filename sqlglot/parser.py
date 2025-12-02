@@ -1366,11 +1366,11 @@ class Parser(metaclass=_Parser):
         )
 
     def _parse_withisolatedloading(self) -> exp.Expression:
-        no = self._match_text_seq("NO")
         concurrent = self._match_text_seq("CONCURRENT")
+        no = self._match_text_seq("NO")
+        for_insert = self._match_text_seq("FOR", "INSERT")
         self._match_text_seq("ISOLATED", "LOADING")
         for_all = self._match_text_seq("FOR", "ALL")
-        for_insert = self._match_text_seq("FOR", "INSERT")
         for_none = self._match_text_seq("FOR", "NONE")
         return self.expression(
             exp.IsolatedLoadingProperty,
