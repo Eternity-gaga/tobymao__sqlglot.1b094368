@@ -68,15 +68,6 @@ def pushdown_cnf(predicates, scope, scope_ref_count):
     """
     If the predicates are in CNF like form, we can simply replace each block in the parent.
     """
-    for predicate in predicates:
-        for node in nodes_for_predicate(predicate, scope, scope_ref_count).values():
-            if isinstance(node, exp.Join):
-                predicate.replace(exp.true())
-                node.on(predicate, copy=False)
-                break
-            if isinstance(node, exp.Select):
-                predicate.replace(exp.true())
-                node.where(replace_aliases(node, predicate), copy=False)
 
 
 def pushdown_dnf(predicates, scope, scope_ref_count):
