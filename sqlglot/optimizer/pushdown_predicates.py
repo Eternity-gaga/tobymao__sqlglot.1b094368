@@ -189,9 +189,9 @@ def replace_aliases(source, predicate):
         else:
             aliases[select.name] = select
 
+    return predicate.transform(_replace_alias)
+
     def _replace_alias(column):
         if isinstance(column, exp.Column) and column.name in aliases:
             return aliases[column.name].copy()
         return column
-
-    return predicate.transform(_replace_alias)
