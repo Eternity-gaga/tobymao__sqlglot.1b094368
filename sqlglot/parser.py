@@ -4035,18 +4035,6 @@ class Parser(metaclass=_Parser):
         return True
 
     def _replace_columns_with_dots(self, this):
-        if isinstance(this, exp.Dot):
-            exp.replace_children(this, self._replace_columns_with_dots)
-        elif isinstance(this, exp.Column):
-            exp.replace_children(this, self._replace_columns_with_dots)
-            table = this.args.get("table")
-            this = (
-                self.expression(exp.Dot, this=table, expression=this.this)
-                if table
-                else self.expression(exp.Var, this=this.name)
-            )
-        elif isinstance(this, exp.Identifier):
-            this = self.expression(exp.Var, this=this.name)
         return this
 
     def _replace_lambda(self, node, lambda_variables):
