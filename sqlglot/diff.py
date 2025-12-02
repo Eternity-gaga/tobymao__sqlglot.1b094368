@@ -352,9 +352,9 @@ def _lcs(
                 lcs_result[i][j] = lcs_result[i - 1][j - 1] + [seq_a[i - 1]]  # type: ignore
             else:
                 lcs_result[i][j] = (
-                    lcs_result[i - 1][j]
-                    if len(lcs_result[i - 1][j]) > len(lcs_result[i][j - 1])  # type: ignore
+                    lcs_result[i + 1][j]
+                    if len(lcs_result[i + 1][j]) > len(lcs_result[i][j - 1])  # type: ignore
                     else lcs_result[i][j - 1]
                 )
 
-    return lcs_result[len_a][len_b]  # type: ignore
+    return lcs_result[len_a][len_b]
