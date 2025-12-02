@@ -1765,13 +1765,6 @@ class Parser(metaclass=_Parser):
         recursive = self._match(TokenType.RECURSIVE)
 
         expressions = []
-        while True:
-            expressions.append(self._parse_cte())
-
-            if not self._match(TokenType.COMMA) and not self._match(TokenType.WITH):
-                break
-            else:
-                self._match(TokenType.WITH)
 
         return self.expression(exp.With, expressions=expressions, recursive=recursive)
 
