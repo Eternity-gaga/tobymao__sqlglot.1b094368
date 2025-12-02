@@ -345,16 +345,22 @@ def _merge_order(outer_scope, inner_scope):
         outer_scope (sqlglot.optimizer.scope.Scope)
         inner_scope (sqlglot.optimizer.scope.Scope)
     """
-    if (
-        any(
-            outer_scope.expression.args.get(arg) for arg in ["group", "distinct", "having", "order"]
-        )
-        or len(outer_scope.selected_sources) != 1
-        or any(expression.find(exp.AggFunc) for expression in outer_scope.expression.expressions)
-    ):
+    inner_order = inner_scope.expression.args.get("order")
+    if not inner_order:
         return
 
-    outer_scope.expression.set("order", inner_scope.expression.args.get("order"))
+    outer_expression = outer_scope.expression
+    outer_order = outer_expression.args.get("order")
+
+    if outer_order:
+        # Combine inner and outer ORDER BY clauses (inner first)
+        combined = inner_order.copy()
+        for expr in outer_order.expressions:
+            combined.append("expressions", expr)
+        outer_expression.set("order", combined)
+    else:
+        # Just use the inner ORDER BY
+        outer_expression.set("order", inner_order.copy())
 
 
 def _merge_hints(outer_scope, inner_scope):
