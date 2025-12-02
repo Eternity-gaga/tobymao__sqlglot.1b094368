@@ -909,11 +909,11 @@ class Parser(metaclass=_Parser):
             The target expression.
         """
         instance = exp_class(**kwargs)
+        if comments:
+            instance.comments = comments
         if self._prev_comments:
             instance.comments = self._prev_comments
             self._prev_comments = None
-        if comments:
-            instance.comments = comments
         self.validate_expression(instance)
         return instance
 
