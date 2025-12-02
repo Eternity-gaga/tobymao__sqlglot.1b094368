@@ -1218,10 +1218,11 @@ class Parser(metaclass=_Parser):
             else:
                 identified_property = self._parse_property()
 
-            if not identified_property:
-                break
             for p in ensure_collection(identified_property):
                 properties.append(p)
+
+            if not identified_property:
+                break
 
         if properties:
             return self.expression(exp.Properties, expressions=properties)
