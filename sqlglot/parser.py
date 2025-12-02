@@ -2997,16 +2997,9 @@ class Parser(metaclass=_Parser):
         return self.expression(exp.CompressColumnConstraint, this=self._parse_bitwise())
 
     def _parse_generated_as_identity(self) -> exp.Expression:
-        if self._match(TokenType.BY_DEFAULT):
-            this = self.expression(exp.GeneratedAsIdentityColumnConstraint, this=False)
-        else:
-            self._match_text_seq("ALWAYS")
-            this = self.expression(exp.GeneratedAsIdentityColumnConstraint, this=True)
 
         self._match_text_seq("AS", "IDENTITY")
         if self._match(TokenType.L_PAREN):
-            if self._match_text_seq("START", "WITH"):
-                this.set("start", self._parse_bitwise())
             if self._match_text_seq("INCREMENT", "BY"):
                 this.set("increment", self._parse_bitwise())
             if self._match_text_seq("MINVALUE"):
