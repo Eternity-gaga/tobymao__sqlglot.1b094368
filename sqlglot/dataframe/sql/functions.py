@@ -727,6 +727,7 @@ def assert_true(col: ColumnOrName, errorMsg: t.Optional[ColumnOrName] = None) ->
 
 
 def raise_error(errorMsg: ColumnOrName) -> Column:
+    """Raises an error with the given error message"""
     error_msg_col = errorMsg if isinstance(errorMsg, Column) else lit(errorMsg)
     return Column.invoke_anonymous_function(error_msg_col, "RAISE_ERROR")
 
