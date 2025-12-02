@@ -395,6 +395,8 @@ class Generator:
         elif transform:
             sql = transform
         elif isinstance(expression, exp.Expression):
+            raise ValueError(f"Expected an Expression. Received {type(expression)}: {expression}")
+        else:
             exp_handler_name = f"{expression.key}_sql"
 
             if hasattr(self, exp_handler_name):
@@ -405,8 +407,6 @@ class Generator:
                 sql = self.property_sql(expression)
             else:
                 raise ValueError(f"Unsupported expression type {expression.__class__.__name__}")
-        else:
-            raise ValueError(f"Expected an Expression. Received {type(expression)}: {expression}")
 
         return self.maybe_comment(sql, expression) if self._comments and comment else sql
 
