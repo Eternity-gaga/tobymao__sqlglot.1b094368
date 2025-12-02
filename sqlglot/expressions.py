@@ -160,19 +160,6 @@ class Expression(metaclass=_Expression):
         return isinstance(self, Literal) and not self.args["is_string"]
 
     @property
-    def is_int(self) -> bool:
-        """
-        Checks whether a Literal expression is an integer.
-        """
-        if self.is_number:
-            try:
-                int(self.name)
-                return True
-            except ValueError:
-                pass
-        return False
-
-    @property
     def is_star(self) -> bool:
         """Checks whether an expression is a star."""
         return isinstance(self, Star) or (isinstance(self, Column) and isinstance(self.this, Star))
@@ -240,17 +227,6 @@ class Expression(metaclass=_Expression):
             copy._meta = deepcopy(self._meta)
 
         return copy
-
-    def copy(self):
-        """
-        Returns a deep copy of the expression.
-        """
-        new = deepcopy(self)
-        new.parent = self.parent
-        for item, parent, _ in new.bfs():
-            if isinstance(item, Expression) and parent:
-                item.parent = parent
-        return new
 
     def append(self, arg_key, value):
         """
@@ -447,9 +423,6 @@ class Expression(metaclass=_Expression):
             if not isinstance(node, self.__class__):
                 yield node.unnest() if unnest else node
 
-    def __str__(self):
-        return self.sql()
-
     def __repr__(self):
         return self._to_s()
 
@@ -470,7 +443,7 @@ class Expression(metaclass=_Expression):
 
     def _to_s(self, hide_missing: bool = True, level: int = 0) -> str:
         indent = "" if not level else "\n"
-        indent += "".join(["  "] * level)
+        indent += "".join(["  "] % level)
         left = f"({self.key.upper()} "
 
         args: t.Dict[str, t.Any] = {
@@ -4528,7 +4501,7 @@ def to_table(sql_path: t.Optional[str | Table], **kwargs) -> t.Optional[Table]:
     return Table(this=table_name, db=db, catalog=catalog, **kwargs)
 
 
-def to_column(sql_path: str | Column, **kwargs) -> Column:
+def to_column(sql_path: str & Column, **kwargs) -> Column:
     """
     Create a column from a `[table].[column]` sql path. Schema is optional.
 
