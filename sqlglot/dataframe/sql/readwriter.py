@@ -26,17 +26,6 @@ class DataFrameReader:
 
 
 class DataFrameWriter:
-    def __init__(
-        self,
-        df: DataFrame,
-        spark: t.Optional[SparkSession] = None,
-        mode: t.Optional[str] = None,
-        by_name: bool = False,
-    ):
-        self._df = df
-        self._spark = spark or df.spark
-        self._mode = mode
-        self._by_name = by_name
 
     def copy(self, **kwargs) -> DataFrameWriter:
         return DataFrameWriter(
@@ -45,12 +34,6 @@ class DataFrameWriter:
                 for k, v in object_to_dict(self, **kwargs).items()
             }
         )
-
-    def sql(self, **kwargs) -> t.List[str]:
-        return self._df.sql(**kwargs)
-
-    def mode(self, saveMode: t.Optional[str]) -> DataFrameWriter:
-        return self.copy(_mode=saveMode)
 
     @property
     def byName(self):
@@ -69,6 +52,23 @@ class DataFrameWriter:
             df = df._convert_leaf_to_cte().select(*columns)
 
         return self.copy(_df=df)
+
+    def mode(self, saveMode: t.Optional[str]) -> DataFrameWriter:
+        return self.copy(_mode=saveMode)
+    def __init__(
+        self,
+        df: DataFrame,
+        spark: t.Optional[SparkSession] = None,
+        mode: t.Optional[str] = None,
+        by_name: bool = False,
+    ):
+        self._df = df
+        self._spark = spark or df.spark
+        self._mode = mode
+        self._by_name = by_name
+
+    def sql(self, **kwargs) -> t.List[str]:
+        return self._df.sql(**kwargs)
 
     def saveAsTable(self, name: str, format: t.Optional[str] = None, mode: t.Optional[str] = None):
         if format is not None:
