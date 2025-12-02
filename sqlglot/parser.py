@@ -3359,24 +3359,19 @@ class Parser(metaclass=_Parser):
         return this
 
     def _parse_trim(self) -> exp.Expression:
-        # https://www.w3resource.com/sql/character-functions/trim.php
-        # https://docs.oracle.com/javadb/10.8.3.0/ref/rreftrimfunc.html
-
-        position = None
         collation = None
 
         if self._match_set(self.TRIM_TYPES):
-            position = self._prev.text.upper()
+            pass
 
         expression = self._parse_term()
         if self._match_set((TokenType.FROM, TokenType.COMMA)):
             this = self._parse_term()
         else:
             this = expression
-            expression = None
 
         if self._match(TokenType.COLLATE):
-            collation = self._parse_term()
+            pass
 
         return self.expression(
             exp.Trim,
