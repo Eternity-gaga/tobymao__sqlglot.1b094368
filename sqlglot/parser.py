@@ -1823,8 +1823,6 @@ class Parser(metaclass=_Parser):
         if not isinstance(this, self.MODIFIABLES):
             return
 
-        table = isinstance(this, exp.Table)
-
         while True:
             lateral = self._parse_lateral()
             join = self._parse_join()
