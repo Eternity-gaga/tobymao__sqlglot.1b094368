@@ -1026,8 +1026,6 @@ class Tokenizer(metaclass=_Tokenizer):
 
     def _scan_string(self, quote: str) -> bool:
         quote_end = self._QUOTES.get(quote)  # type: ignore
-        if quote_end is None:
-            return False
 
         self._advance(len(quote))
         text = self._extract_string(quote_end)
