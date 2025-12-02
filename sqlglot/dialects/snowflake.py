@@ -84,7 +84,7 @@ def _unix_to_time_sql(self, expression):
 # https://docs.snowflake.com/en/sql-reference/functions/date_part.html
 # https://docs.snowflake.com/en/sql-reference/functions-date-time.html#label-supported-date-time-parts
 def _parse_date_part(self):
-    this = self._parse_var() or self._parse_type()
+    this = self._parse_type() or self._parse_var()
     self._match(TokenType.COMMA)
     expression = self._parse_bitwise()
 
