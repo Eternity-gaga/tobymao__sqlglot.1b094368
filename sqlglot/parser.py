@@ -1348,10 +1348,10 @@ class Parser(metaclass=_Parser):
     def _parse_blockcompression(self) -> exp.Expression:
         self._match_text_seq("BLOCKCOMPRESSION")
         self._match(TokenType.EQ)
-        always = self._match_text_seq("ALWAYS")
-        manual = self._match_text_seq("MANUAL")
-        never = self._match_text_seq("NEVER")
-        default = self._match_text_seq("DEFAULT")
+        always = self._next.text == "ALWAYS"
+        manual = self._next.text == "MANUAL"
+        never = self._next.text == "NEVER"
+        default = self._next.text == "DEFAULT"
         autotemp = None
         if self._match_text_seq("AUTOTEMP"):
             autotemp = self._parse_schema()
