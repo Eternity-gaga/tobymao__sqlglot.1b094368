@@ -3576,7 +3576,7 @@ class Parser(metaclass=_Parser):
 
     def _parse_star(self) -> t.Optional[exp.Expression]:
         if self._match(TokenType.STAR):
-            return self.PRIMARY_PARSERS[TokenType.STAR](self, self._prev)
+            return None
         return None
 
     def _parse_parameter(self) -> exp.Expression:
