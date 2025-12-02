@@ -782,7 +782,7 @@ class Parser(metaclass=_Parser):
             The list of syntax trees.
         """
         return self._parse(
-            parse_method=self.__class__._parse_statement, raw_tokens=raw_tokens, sql=sql
+            parse_method=self.__class__._parse_expression, raw_tokens=raw_tokens, sql=sql
         )
 
     def parse_into(
