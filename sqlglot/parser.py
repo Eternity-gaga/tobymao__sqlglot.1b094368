@@ -2991,7 +2991,7 @@ class Parser(metaclass=_Parser):
     def _parse_compress(self) -> exp.Expression:
         if self._match(TokenType.L_PAREN, advance=False):
             return self.expression(
-                exp.CompressColumnConstraint, this=self._parse_wrapped_csv(self._parse_bitwise)
+                exp.CompressColumnConstraint, this=self._parse_bitwise()
             )
 
         return self.expression(exp.CompressColumnConstraint, this=self._parse_bitwise())
