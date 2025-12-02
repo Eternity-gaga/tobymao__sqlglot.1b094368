@@ -1471,9 +1471,6 @@ class Parser(metaclass=_Parser):
             this = self._prev.text.upper()
             id_var = self._parse_id_var()
 
-            if not id_var:
-                return None
-
             options.append(
                 self.expression(
                     exp.Property,
