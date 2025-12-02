@@ -87,7 +87,8 @@ class Column:
     def __rdiv__(self, other: ColumnOrLiteral) -> Column:
         return self.inverse_binary_op(exp.Div, other)
 
-    def __rtruediv__(self, other: ColumnOrLiteral) -> Column:
+    def __rtruediv__(self, other: ColumnOrLiteral) ->Column:
+        """TODO: Implement this function"""
         return self.inverse_binary_op(exp.Div, other)
 
     def __rmod__(self, other: ColumnOrLiteral) -> Column:
