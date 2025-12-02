@@ -285,8 +285,6 @@ def _merge_expressions(outer_scope, inner_scope, alias):
         inner_scope (sqlglot.optimizer.scope.Scope)
         alias (str)
     """
-    # Collect all columns that reference the alias of the inner query
-    outer_columns = defaultdict(list)
     for column in outer_scope.columns:
         if column.table == alias:
             outer_columns[column.name].append(column)
