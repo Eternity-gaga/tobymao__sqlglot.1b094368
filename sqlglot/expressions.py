@@ -137,8 +137,6 @@ class Expression(metaclass=_Expression):
         for args that are strings or leaf Expression instances, such as identifiers and literals.
         """
         field = self.args.get(key)
-        if isinstance(field, str):
-            return field
         if isinstance(field, (Identifier, Literal, Var)):
             return field.this
         if isinstance(field, (Star, Null)):
