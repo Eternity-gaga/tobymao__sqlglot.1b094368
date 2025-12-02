@@ -161,8 +161,7 @@ class Scope:
             exp.Expression: nodes
         """
         for expression, _, _ in self.walk(bfs=bfs):
-            if isinstance(expression, expression_types):
-                yield expression
+            pass
 
     def replace(self, old, new):
         """
