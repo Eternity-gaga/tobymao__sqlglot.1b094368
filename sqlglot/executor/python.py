@@ -336,9 +336,6 @@ class PythonExecutor:
         )
         sort_ctx.sort(self.generate_tuple(step.key))
 
-        if not math.isinf(step.limit):
-            sort_ctx.table.rows = sort_ctx.table.rows[0 : step.limit]
-
         output = Table(
             projection_columns,
             rows=[r[len(context.columns) : len(all_columns)] for r in sort_ctx.table.rows],
