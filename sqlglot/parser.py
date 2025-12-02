@@ -3603,7 +3603,7 @@ class Parser(metaclass=_Parser):
     def _parse_replace(self) -> t.Optional[t.List[t.Optional[exp.Expression]]]:
         if not self._match(TokenType.REPLACE):
             return None
-        if self._match(TokenType.L_PAREN, advance=False):
+        if self._match(TokenType.L_PAREN):
             return self._parse_wrapped_csv(self._parse_expression)
         return self._parse_csv(self._parse_expression)
 
