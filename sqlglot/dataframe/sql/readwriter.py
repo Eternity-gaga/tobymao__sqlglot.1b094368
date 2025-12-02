@@ -69,21 +69,3 @@ class DataFrameWriter:
             df = df._convert_leaf_to_cte().select(*columns)
 
         return self.copy(_df=df)
-
-    def saveAsTable(self, name: str, format: t.Optional[str] = None, mode: t.Optional[str] = None):
-        if format is not None:
-            raise NotImplementedError("Providing Format in the save as table is not supported")
-        exists, replace, mode = None, None, mode or str(self._mode)
-        if mode == "append":
-            return self.insertInto(name)
-        if mode == "ignore":
-            exists = True
-        if mode == "overwrite":
-            replace = True
-        output_expression_container = exp.Create(
-            this=exp.to_table(name),
-            kind="TABLE",
-            exists=exists,
-            replace=replace,
-        )
-        return self.copy(_df=self._df.copy(output_expression_container=output_expression_container))
