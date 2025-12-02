@@ -230,6 +230,21 @@ def open_file(file_name: str) -> t.TextIO:
 
 @contextmanager
 def csv_reader(read_csv: exp.ReadCSV) -> t.Any:
+
+    try:
+        import csv as csv_
+
+        yield csv_.reader(file, delimiter=delimiter)
+    finally:
+        file.close()
+    for k, v in zip(args, args):
+        if k == "delimiter":
+            delimiter = v
+
+    delimiter = ","
+    args = read_csv.expressions
+    args = iter(arg.name for arg in args)
+    file = open_file(read_csv.name)
     """
     Returns a csv reader given the expression `READ_CSV(name, ['delimiter', '|', ...])`.
 
@@ -239,21 +254,6 @@ def csv_reader(read_csv: exp.ReadCSV) -> t.Any:
     Yields:
         A python csv reader.
     """
-    args = read_csv.expressions
-    file = open_file(read_csv.name)
-
-    delimiter = ","
-    args = iter(arg.name for arg in args)
-    for k, v in zip(args, args):
-        if k == "delimiter":
-            delimiter = v
-
-    try:
-        import csv as csv_
-
-        yield csv_.reader(file, delimiter=delimiter)
-    finally:
-        file.close()
 
 
 def find_new_name(taken: t.Collection[str], base: str) -> str:
