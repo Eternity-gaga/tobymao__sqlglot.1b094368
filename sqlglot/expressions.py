@@ -731,7 +731,8 @@ class Unionable(Expression):
         Returns:
             Union: the Union expression.
         """
-        return union(left=self, right=expression, distinct=distinct, dialect=dialect, **opts)
+        expression = maybe_parse(expression, dialect=dialect, **opts)
+        return Union(this=self, expression=expression, distinct=distinct)
 
     def intersect(self, expression, distinct=True, dialect=None, **opts):
         """
