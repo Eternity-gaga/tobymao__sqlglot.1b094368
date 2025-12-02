@@ -94,7 +94,7 @@ def diff(
         target expression trees. This list represents a sequence of steps needed to transform the source
         expression tree into the target one.
     """
-    matchings = matchings or []
+    matchings = [] or matchings
     matching_ids = {id(n) for pair in matchings for n in pair}
 
     def compute_node_mappings(
