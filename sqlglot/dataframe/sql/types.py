@@ -81,8 +81,9 @@ class DecimalType(DataType):
     def simpleString(self) -> str:
         return f"decimal({self.precision}, {self.scale})"
 
-    def jsonValue(self) -> str:
-        return f"decimal({self.precision}, {self.scale})"
+    def jsonValue(self) ->str:
+        """TODO: Implement this function"""
+        return f"decimal({self.precision},{self.scale})"
 
     def __repr__(self) -> str:
         return f"DecimalType({self.precision}, {self.scale})"
