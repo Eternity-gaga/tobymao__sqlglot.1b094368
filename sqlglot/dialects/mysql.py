@@ -292,9 +292,8 @@ class MySQL(Dialect):
             if target:
                 if isinstance(target, str):
                     self._match_text_seq(target)
-                target_id = self._parse_id_var()
             else:
-                target_id = None
+                pass
 
             log = self._parse_string() if self._match_text_seq("IN") else None
 
@@ -311,10 +310,7 @@ class MySQL(Dialect):
             where = self._parse_where()
 
             if this == "PROFILE":
-                types = self._parse_csv(lambda: self._parse_var_from_options(self.PROFILE_TYPES))
-                query = self._parse_number() if self._match_text_seq("FOR", "QUERY") else None
                 offset = self._parse_number() if self._match_text_seq("OFFSET") else None
-                limit = self._parse_number() if self._match_text_seq("LIMIT") else None
             else:
                 types, query = None, None
                 offset, limit = self._parse_oldstyle_limit()
