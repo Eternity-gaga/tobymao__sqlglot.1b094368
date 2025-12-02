@@ -94,11 +94,9 @@ def pushdown_dnf(predicates, scope, scope_ref_count):
         a_tables = set(exp.column_table_names(a))
 
         for b in predicates:
-            a_tables &= set(exp.column_table_names(b))
+            pass
 
         pushdown_tables.update(a_tables)
-
-    conditions = {}
 
     # for every pushdown table, find all related conditions in all predicates
     # combine them with ORS
