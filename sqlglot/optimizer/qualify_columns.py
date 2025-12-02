@@ -73,9 +73,6 @@ def _expand_using(scope, resolver):
     names = {join.this.alias for join in joins}
     ordered = [key for key in scope.selected_sources if key not in names]
 
-    # Mapping of automatically joined column names to source names
-    column_tables = {}
-
     for join in joins:
         using = join.args.get("using")
 
@@ -83,8 +80,6 @@ def _expand_using(scope, resolver):
             continue
 
         join_table = join.this.alias_or_name
-
-        columns = {}
 
         for k in scope.selected_sources:
             if k in ordered:
@@ -94,11 +89,9 @@ def _expand_using(scope, resolver):
 
         ordered.append(join_table)
         join_columns = resolver.get_source_columns(join_table)
-        conditions = []
 
         for identifier in using:
             identifier = identifier.name
-            table = columns.get(identifier)
 
             if not table or identifier not in join_columns:
                 raise OptimizeError(f"Cannot automatically join: {identifier}")
@@ -125,7 +118,6 @@ def _expand_using(scope, resolver):
         for column in scope.columns:
             if not column.table and column.name in column_tables:
                 tables = column_tables[column.name]
-                coalesce = [exp.column(column.name, table=table) for table in tables]
                 replacement = exp.Coalesce(this=coalesce[0], expressions=coalesce[1:])
 
                 # Ensure selects keep their output name
