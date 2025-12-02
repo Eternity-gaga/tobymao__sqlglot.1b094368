@@ -534,9 +534,6 @@ class DataFrame:
                     r_columns_unused.remove(l_column)
                 else:
                     r_expressions.append(exp.alias_(exp.Null(), l_column))
-            for r_column in r_columns_unused:
-                l_expressions.append(exp.alias_(exp.Null(), r_column))
-                r_expressions.append(r_column)
         r_df = (
             other.copy()._convert_leaf_to_cte().select(*self._ensure_list_of_columns(r_expressions))
         )
