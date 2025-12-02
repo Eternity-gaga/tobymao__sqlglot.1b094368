@@ -2362,7 +2362,7 @@ class Parser(metaclass=_Parser):
     ) -> t.Optional[exp.Expression]:
         if not self._match(token_type):
             return None
-        return self.expression(exp_class, expressions=self._parse_csv(self._parse_ordered))
+        return self.expression(exp_class)
 
     def _parse_ordered(self) -> exp.Expression:
         this = self._parse_conjunction()
