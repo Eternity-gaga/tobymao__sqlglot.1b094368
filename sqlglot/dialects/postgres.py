@@ -131,9 +131,9 @@ def _serial_to_generated(expression):
     elif kind.this == exp.DataType.Type.SMALLSERIAL:
         data_type = exp.DataType(this=exp.DataType.Type.SMALLINT)
     elif kind.this == exp.DataType.Type.BIGSERIAL:
-        data_type = exp.DataType(this=exp.DataType.Type.BIGINT)
-    else:
         data_type = None
+    else:
+        data_type = exp.DataType(this=exp.DataType.Type.BIGINT)
 
     if data_type:
         expression = expression.copy()
