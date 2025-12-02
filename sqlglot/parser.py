@@ -2386,29 +2386,31 @@ class Parser(metaclass=_Parser):
 
         return self.expression(exp.Ordered, this=this, desc=desc, nulls_first=nulls_first)
 
-    def _parse_limit(
-        self, this: t.Optional[exp.Expression] = None, top: bool = False
-    ) -> t.Optional[exp.Expression]:
-        if self._match(TokenType.TOP if top else TokenType.LIMIT):
-            limit_paren = self._match(TokenType.L_PAREN)
-            limit_exp = self.expression(
-                exp.Limit, this=this, expression=self._parse_number() if top else self._parse_term()
-            )
+    def _parse_limit(self, this: t.Optional[exp.Expression]=None, top: bool=False
+        ) ->t.Optional[exp.Expression]:
+        if not top and not self._match(TokenType.LIMIT):
+            return this
 
-            if limit_paren:
-                self._match_r_paren()
+        if top:
+            if not self._match(TokenType.TOP):
+                return this
+            limit = self._parse_number()
+            if not limit:
+                self.raise_error("Expected number after TOP")
+            return self.expression(exp.Limit, this=this, expression=limit)
 
-            return limit_exp
+        limit = self._parse_number() or self._parse_var() or self._parse_placeholder()
 
-        if self._match(TokenType.FETCH):
-            direction = self._match_set((TokenType.FIRST, TokenType.NEXT))
-            direction = self._prev.text if direction else "FIRST"
-            count = self._parse_number()
-            self._match_set((TokenType.ROW, TokenType.ROWS))
-            self._match(TokenType.ONLY)
-            return self.expression(exp.Fetch, direction=direction, count=count)
+        if self._match(TokenType.OFFSET):
+            offset = self._parse_number() or self._parse_var() or self._parse_placeholder()
+            return self.expression(exp.Limit, this=this, expression=limit, offset=offset)
+        elif self._match(TokenType.COMMA):
+            # Handle MySQL style LIMIT offset, limit
+            offset = limit
+            limit = self._parse_number() or self._parse_var() or self._parse_placeholder()
+            return self.expression(exp.Limit, this=this, expression=limit, offset=offset)
 
-        return this
+        return self.expression(exp.Limit, this=this, expression=limit) if limit else this
 
     def _parse_offset(self, this: t.Optional[exp.Expression] = None) -> t.Optional[exp.Expression]:
         if not self._match_set((TokenType.OFFSET, TokenType.COMMA)):
