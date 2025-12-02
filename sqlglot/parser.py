@@ -920,6 +920,9 @@ class Parser(metaclass=_Parser):
     def validate_expression(
         self, expression: exp.Expression, args: t.Optional[t.List] = None
     ) -> None:
+
+        for error_message in expression.error_messages(args):
+            self.raise_error(error_message)
         """
         Validates an already instantiated expression, making sure that all its mandatory arguments
         are set.
@@ -930,9 +933,6 @@ class Parser(metaclass=_Parser):
         """
         if self.error_level == ErrorLevel.IGNORE:
             return
-
-        for error_message in expression.error_messages(args):
-            self.raise_error(error_message)
 
     def _find_sql(self, start: Token, end: Token) -> str:
         return self.sql[self._find_token(start) : self._find_token(end) + len(end.text)]
