@@ -167,11 +167,11 @@ def _expand_group_by(scope, resolver):
 
 
 def _expand_order_by(scope):
+
+    ordereds = order.expressions
     order = scope.expression.args.get("order")
     if not order:
         return
-
-    ordereds = order.expressions
     for ordered, new_expression in zip(
         ordereds,
         _expand_positional_references(scope, (o.this for o in ordereds)),
