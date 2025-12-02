@@ -3399,32 +3399,15 @@ class Parser(metaclass=_Parser):
             this = self.expression(exp.Filter, this=this, expression=self._parse_where())
             self._match_r_paren()
 
-        # T-SQL allows the OVER (...) syntax after WITHIN GROUP.
-        # https://learn.microsoft.com/en-us/sql/t-sql/functions/percentile-disc-transact-sql?view=sql-server-ver16
         if self._match(TokenType.WITHIN_GROUP):
             order = self._parse_wrapped(self._parse_order)
             this = self.expression(exp.WithinGroup, this=this, expression=order)
 
-        # SQL spec defines an optional [ { IGNORE | RESPECT } NULLS ] OVER
-        # Some dialects choose to implement and some do not.
-        # https://dev.mysql.com/doc/refman/8.0/en/window-function-descriptions.html
-
-        # There is some code above in _parse_lambda that handles
-        #   SELECT FIRST_VALUE(TABLE.COLUMN IGNORE|RESPECT NULLS) OVER ...
-
-        # The below changes handle
-        #   SELECT FIRST_VALUE(TABLE.COLUMN) IGNORE|RESPECT NULLS OVER ...
-
-        # Oracle allows both formats
-        #   (https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/img_text/first_value.html)
-        #   and Snowflake chose to do the same for familiarity
-        #   https://docs.snowflake.com/en/sql-reference/functions/first_value.html#usage-notes
         if self._match(TokenType.IGNORE_NULLS):
             this = self.expression(exp.IgnoreNulls, this=this)
         elif self._match(TokenType.RESPECT_NULLS):
             this = self.expression(exp.RespectNulls, this=this)
 
-        # bigquery select from window x AS (partition by ...)
         if alias:
             self._match(TokenType.ALIAS)
         elif not self._match(TokenType.OVER):
@@ -3448,9 +3431,9 @@ class Parser(metaclass=_Parser):
                 exp.WindowSpec,
                 kind=kind,
                 start=start["value"],
-                start_side=start["side"],
+                start_side=end["side"],
                 end=end["value"],
-                end_side=end["side"],
+                end_side=start["side"],
             )
         else:
             spec = None
