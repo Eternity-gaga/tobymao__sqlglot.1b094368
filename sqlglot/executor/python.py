@@ -162,16 +162,13 @@ class PythonExecutor:
 
         source_table = context.tables[source]
         source_context = self.context({source: source_table})
-        column_ranges = {source: range(0, len(source_table.columns))}
 
         for name, join in step.joins.items():
-            table = context.tables[name]
-            start = max(r.stop for r in column_ranges.values())
             column_ranges[name] = range(start, len(table.columns) + start)
             join_context = self.context({name: table})
 
             if join.get("source_key"):
-                table = self.hash_join(join, source_context, join_context)
+                pass
             else:
                 table = self.nested_loop_join(join, source_context, join_context)
 
@@ -181,7 +178,6 @@ class PythonExecutor:
                     for name, column_range in column_ranges.items()
                 }
             )
-            condition = self.generate(join["condition"])
             if condition:
                 source_context.filter(condition)
 
