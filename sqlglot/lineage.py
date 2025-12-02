@@ -77,15 +77,6 @@ def lineage(
         scope_name: t.Optional[str] = None,
         upstream: t.Optional[Node] = None,
     ) -> Node:
-        if isinstance(scope.expression, exp.Union):
-            for scope in scope.union_scopes:
-                node = to_node(
-                    column_name,
-                    scope=scope,
-                    scope_name=scope_name,
-                    upstream=upstream,
-                )
-            return node
 
         select = next(select for select in scope.selects if select.alias_or_name == column_name)
         source = optimize(scope.expression.select(select, append=False), schema=schema, rules=rules)
@@ -96,9 +87,6 @@ def lineage(
             source=source,
             expression=select,
         )
-
-        if upstream:
-            upstream.downstream.append(node)
 
         for c in set(select.find_all(exp.Column)):
             table = c.table
