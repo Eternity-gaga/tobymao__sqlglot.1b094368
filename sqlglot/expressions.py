@@ -4296,11 +4296,6 @@ def update(
         )
     if isinstance(where, Condition):
         where = Where(this=where)
-    if where:
-        update_expr.set(
-            "where",
-            maybe_parse(where, into=Where, dialect=dialect, prefix="WHERE", **opts),
-        )
     return update_expr
 
 
