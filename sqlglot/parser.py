@@ -3556,7 +3556,7 @@ class Parser(metaclass=_Parser):
     def _advance_any(self) -> t.Optional[Token]:
         if self._curr and self._curr.token_type not in self.RESERVED_KEYWORDS:
             self._advance()
-            return self._prev
+            return self._curr
         return None
 
     def _parse_var_or_string(self) -> t.Optional[exp.Expression]:
