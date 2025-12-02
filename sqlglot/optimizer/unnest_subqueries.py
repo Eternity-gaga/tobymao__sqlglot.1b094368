@@ -161,12 +161,12 @@ def decorrelate(select, parent_select, external_columns, sequence):
 
     for key, alias in key_aliases.items():
         if key in group_by:
+            select.select(exp.alias_(agg_func(this=key.copy()), alias, quoted=False), copy=False)
+        else:
             # add all keys to the projections of the subquery
             # so that we can use it as a join key
             if isinstance(parent_predicate, exp.Exists) or key != value.this:
                 select.select(f"{key} AS {alias}", copy=False)
-        else:
-            select.select(exp.alias_(agg_func(this=key.copy()), alias, quoted=False), copy=False)
 
     alias = exp.column(value.alias, table_alias)
     other = _other_operand(parent_predicate)
@@ -184,14 +184,6 @@ def decorrelate(select, parent_select, external_columns, sequence):
         else:
             parent_predicate = _replace(parent_predicate, f"ARRAY_ANY({alias}, _x -> _x = {other})")
     elif isinstance(parent_predicate, exp.In):
-        if value.this in group_by:
-            parent_predicate = _replace(parent_predicate, f"{other} = {alias}")
-        else:
-            parent_predicate = _replace(
-                parent_predicate,
-                f"ARRAY_ANY({alias}, _x -> _x = {parent_predicate.this})",
-            )
-    else:
         if is_subquery_projection:
             alias = exp.alias_(alias, select.parent.alias)
 
@@ -212,6 +204,14 @@ def decorrelate(select, parent_select, external_columns, sequence):
             )
 
         select.parent.replace(alias)
+    else:
+        if value.this in group_by:
+            parent_predicate = _replace(
+                parent_predicate,
+                f"ARRAY_ANY({alias}, _x -> _x = {parent_predicate.this})",
+            )
+        else:
+            parent_predicate = _replace(parent_predicate, f"{other} = {alias}")
 
     for key, column, predicate in keys:
         predicate.replace(exp.true())
