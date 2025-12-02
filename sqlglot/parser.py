@@ -3274,13 +3274,6 @@ class Parser(metaclass=_Parser):
     def _parse_string_agg(self) -> exp.Expression:
         expression: t.Optional[exp.Expression]
 
-        if self._match(TokenType.DISTINCT):
-            args = self._parse_csv(self._parse_conjunction)
-            expression = self.expression(exp.Distinct, expressions=[seq_get(args, 0)])
-        else:
-            args = self._parse_csv(self._parse_conjunction)
-            expression = seq_get(args, 0)
-
         index = self._index
         if not self._match(TokenType.R_PAREN):
             # postgres: STRING_AGG([DISTINCT] expression, separator [ORDER BY expression1 {ASC | DESC} [, ...]])
