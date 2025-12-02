@@ -1963,9 +1963,8 @@ class Generator:
         return f"{this}{expressions}"
 
     def joinhint_sql(self, expression: exp.JoinHint) -> str:
-        this = self.sql(expression, "this")
-        expressions = self.expressions(expression, flat=True)
-        return f"{this}({expressions})"
+        hint = self.sql(expression, "this")
+        return f"/*+ {hint} */" if hint else ""
 
     def kwarg_sql(self, expression: exp.Kwarg) -> str:
         return self.binary(expression, "=>")
