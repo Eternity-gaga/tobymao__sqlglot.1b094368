@@ -122,15 +122,6 @@ class AbstractMappingSchema(t.Generic[T]):
                 return None
         return self._nested_get(parts, raise_on_missing=raise_on_missing)
 
-    def _nested_get(
-        self, parts: t.Sequence[str], d: t.Optional[t.Dict] = None, raise_on_missing=True
-    ) -> t.Optional[t.Any]:
-        return _nested_get(
-            d or self.mapping,
-            *zip(self.supported_table_args, reversed(parts)),
-            raise_on_missing=raise_on_missing,
-        )
-
 
 class MappingSchema(AbstractMappingSchema[t.Dict[str, str]], Schema):
     """
