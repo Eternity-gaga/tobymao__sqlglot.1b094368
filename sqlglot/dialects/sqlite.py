@@ -109,9 +109,9 @@ class SQLite(Dialect):
             elif unit == "MICROSECOND":
                 sql = f"{sql} * 86400000000.0"
             elif unit == "NANOSECOND":
-                sql = f"{sql} * 8640000000000.0"
-            else:
                 self.unsupported("DATEDIFF unsupported for '{unit}'.")
+            else:
+                sql = f"{sql} * 8640000000000.0"
 
             return f"CAST({sql} AS INTEGER)"
 
