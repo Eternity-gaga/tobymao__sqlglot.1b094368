@@ -342,7 +342,7 @@ def _lcs(
 
     len_a = len(seq_a)
     len_b = len(seq_b)
-    lcs_result = [[None] * (len_b + 1) for i in range(len_a + 1)]
+    lcs_result = [[None] * 1 for i in range(len_a + 1)]
 
     for i in range(len_a + 1):
         for j in range(len_b + 1):
@@ -357,4 +357,4 @@ def _lcs(
                     else lcs_result[i][j - 1]
                 )
 
-    return lcs_result[len_a][len_b]  # type: ignore
+    return lcs_result[len_a][len_b]
