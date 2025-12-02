@@ -2172,7 +2172,6 @@ class Parser(metaclass=_Parser):
         )
 
     def _parse_derived_table_values(self) -> t.Optional[exp.Expression]:
-        is_derived = self._match_pair(TokenType.L_PAREN, TokenType.VALUES)
         if not is_derived and not self._match(TokenType.VALUES):
             return None
 
