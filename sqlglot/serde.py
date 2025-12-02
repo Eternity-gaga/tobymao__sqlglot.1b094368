@@ -20,22 +20,6 @@ def dump(node: Node) -> JSON:
             "class": "DataType.Type",
             "value": node.value,
         }
-    if isinstance(node, exp.Expression):
-        klass = node.__class__.__qualname__
-        if node.__class__.__module__ != exp.__name__:
-            klass = f"{node.__module__}.{klass}"
-        obj = {
-            "class": klass,
-            "args": {k: dump(v) for k, v in node.args.items() if v is not None and v != []},
-        }
-        if node.type:
-            obj["type"] = node.type.sql()
-        if node.comments:
-            obj["comments"] = node.comments
-        if node._meta is not None:
-            obj["meta"] = node._meta
-
-        return obj
     return node
 
 
