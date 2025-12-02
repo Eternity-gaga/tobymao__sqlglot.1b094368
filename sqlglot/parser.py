@@ -2761,7 +2761,6 @@ class Parser(metaclass=_Parser):
             primary = self.PRIMARY_PARSERS[token_type](self, self._prev)
 
             if token_type == TokenType.STRING:
-                expressions = [primary]
                 while self._match(TokenType.STRING):
                     expressions.append(exp.Literal.string(self._prev.text))
                 if len(expressions) > 1:
@@ -2787,16 +2786,14 @@ class Parser(metaclass=_Parser):
             self._match_r_paren()
 
             if isinstance(this, exp.Subqueryable):
-                this = self._parse_set_operations(
-                    self._parse_subquery(this=this, parse_alias=False)
-                )
+                pass
             elif len(expressions) > 1:
                 this = self.expression(exp.Tuple, expressions=expressions)
             else:
                 this = self.expression(exp.Paren, this=this)
 
             if this and comments:
-                this.comments = comments
+                pass
 
             return this
 
