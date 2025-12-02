@@ -375,10 +375,6 @@ class Resolver:
         Returns:
             The table name if it can be found/inferred.
         """
-        if self._unambiguous_columns is None:
-            self._unambiguous_columns = self._get_unambiguous_columns(
-                self._get_all_source_columns()
-            )
 
         table_name = self._unambiguous_columns.get(column_name)
 
@@ -391,9 +387,6 @@ class Resolver:
             if len(sources_without_schema) == 1:
                 table_name = sources_without_schema[0]
 
-        if table_name not in self.scope.selected_sources:
-            return exp.to_identifier(table_name)
-
         node, _ = self.scope.selected_sources.get(table_name)
 
         if isinstance(node, exp.Subqueryable):
@@ -401,8 +394,6 @@ class Resolver:
                 node = node.parent
 
         node_alias = node.args.get("alias")
-        if node_alias:
-            return node_alias.this
 
         return exp.to_identifier(
             table_name, quoted=node.this.quoted if isinstance(node, exp.Table) else None
