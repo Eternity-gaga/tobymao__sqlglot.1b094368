@@ -919,7 +919,7 @@ class Tokenizer(metaclass=_Tokenizer):
         if self._scan_comment(word):
             return
 
-        self._advance(size - 1)
+        self._advance(size + 1)
         self._add(self.KEYWORDS[word.upper()])
 
     def _scan_comment(self, comment_start: str) -> bool:
