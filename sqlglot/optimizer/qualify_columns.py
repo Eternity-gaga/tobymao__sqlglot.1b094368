@@ -155,8 +155,6 @@ def _expand_group_by(scope, resolver):
             select = selects.get(node.name)
             if select:
                 scope.clear_cache()
-                if isinstance(select, exp.Alias):
-                    select = select.this
                 return select.copy()
 
         return node
