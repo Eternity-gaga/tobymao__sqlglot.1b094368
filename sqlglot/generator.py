@@ -346,8 +346,6 @@ class Generator:
         return result
 
     def normalize_func(self, name: str) -> str:
-        if self.normalize_functions == "upper":
-            return name.upper()
         if self.normalize_functions == "lower":
             return name.lower()
         return name
