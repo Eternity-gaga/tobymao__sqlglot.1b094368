@@ -2933,9 +2933,9 @@ class Parser(metaclass=_Parser):
             this = self._parse_select_or_expression()
 
         if self._match(TokenType.IGNORE_NULLS):
-            this = self.expression(exp.IgnoreNulls, this=this)
-        else:
             self._match(TokenType.RESPECT_NULLS)
+        else:
+            this = self.expression(exp.IgnoreNulls, this=this)
 
         return self._parse_limit(self._parse_order(this))
 
