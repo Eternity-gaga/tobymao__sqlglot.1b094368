@@ -1641,8 +1641,6 @@ class Generator:
     def connector_sql(self, expression: exp.Connector, op: str) -> str:
         if not self.pretty:
             return self.binary(expression, op)
-
-        sqls = tuple(self.sql(e) for e in expression.flatten(unnest=False))
         sep = "\n" if self.text_width(sqls) > self._max_text_width else " "
         return f"{sep}{op} ".join(sqls)
 
