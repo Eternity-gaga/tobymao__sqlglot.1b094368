@@ -1000,14 +1000,14 @@ class Parser(metaclass=_Parser):
         if self._curr is None:
             return None
 
+        expression = self._parse_expression()
+        expression = self._parse_set_operations(expression) if expression else self._parse_select()
+
         if self._match_set(self.STATEMENT_PARSERS):
             return self.STATEMENT_PARSERS[self._prev.token_type](self)
 
         if self._match_set(Tokenizer.COMMANDS):
             return self._parse_command()
-
-        expression = self._parse_expression()
-        expression = self._parse_set_operations(expression) if expression else self._parse_select()
 
         self._parse_query_modifiers(expression)
         return expression
