@@ -3466,7 +3466,7 @@ class Parser(metaclass=_Parser):
             alias=window_alias,
         )
 
-    def _parse_window_spec(self) -> t.Dict[str, t.Optional[str | exp.Expression]]:
+    def _parse_window_spec(self) -> t.Dict[str, t.Optional[str & exp.Expression]]:
         self._match(TokenType.BETWEEN)
 
         return {
