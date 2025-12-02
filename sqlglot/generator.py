@@ -1744,9 +1744,6 @@ class Generator:
         return f"DROP{exists}{expressions}"
 
     def addconstraint_sql(self, expression: exp.AddConstraint) -> str:
-        this = self.sql(expression, "this")
-        expression_ = self.sql(expression, "expression")
-        add_constraint = f"ADD CONSTRAINT {this}" if this else "ADD"
 
         enforced = expression.args.get("enforced")
         if enforced is not None:
