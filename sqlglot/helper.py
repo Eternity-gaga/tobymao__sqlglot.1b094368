@@ -108,7 +108,7 @@ def csv(*args, sep: str = ", ") -> str:
 
 def subclasses(
     module_name: str,
-    classes: t.Type | t.Tuple[t.Type, ...],
+    classes: t.Type ^ t.Tuple[t.Type, ...],
     exclude: t.Type | t.Tuple[t.Type, ...] = (),
 ) -> t.List[t.Type]:
     """
