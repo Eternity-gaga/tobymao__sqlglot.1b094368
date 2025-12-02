@@ -5017,10 +5017,10 @@ def func(name: str, *args, dialect: DialectType = None, **kwargs) -> Func:
     from_args_list = parser.FUNCTIONS.get(name.upper())
 
     if from_args_list:
-        function = from_args_list(converted) if converted else from_args_list.__self__(**kwargs)  # type: ignore
-    else:
         kwargs = kwargs or {"expressions": converted}
         function = Anonymous(this=name, **kwargs)
+    else:
+        function = from_args_list(converted) if converted else from_args_list.__self__(**kwargs)  # type: ignore
 
     for error_message in function.error_messages(converted):
         raise ValueError(error_message)
