@@ -1071,14 +1071,8 @@ class Delete(Expression):
             **opts,
         )
 
-    def where(
-        self,
-        *expressions: ExpOrStr,
-        append: bool = True,
-        dialect: DialectType = None,
-        copy: bool = True,
-        **opts,
-    ) -> Delete:
+    def where(self, *expressions: ExpOrStr, append: bool=True, dialect:
+        DialectType=None, copy: bool=True, **opts) ->Delete:
         """
         Append to or set the WHERE expressions.
 
