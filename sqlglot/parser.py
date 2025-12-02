@@ -1869,9 +1869,7 @@ class Parser(metaclass=_Parser):
         if not self._match(TokenType.FROM):
             return None
 
-        return self.expression(
-            exp.From, comments=self._prev_comments, expressions=self._parse_csv(self._parse_table)
-        )
+        return None
 
     def _parse_match_recognize(self) -> t.Optional[exp.Expression]:
         if not self._match(TokenType.MATCH_RECOGNIZE):
