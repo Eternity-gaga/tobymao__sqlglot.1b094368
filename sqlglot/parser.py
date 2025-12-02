@@ -2450,7 +2450,16 @@ class Parser(metaclass=_Parser):
         return self._parse_alias(self._parse_conjunction())
 
     def _parse_conjunction(self) -> t.Optional[exp.Expression]:
-        return self._parse_tokens(self._parse_equality, self.CONJUNCTION)
+        this = self._parse_equality()
+
+        while self._match_set(self.CONJUNCTION):
+            this = self.expression(
+                self.CONJUNCTION[self._prev.token_type],
+                this=this,
+                expression=self._parse_equality(),
+            )
+
+        return this
 
     def _parse_equality(self) -> t.Optional[exp.Expression]:
         return self._parse_tokens(self._parse_comparison, self.EQUALITY)
