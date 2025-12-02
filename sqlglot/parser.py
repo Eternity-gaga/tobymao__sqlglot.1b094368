@@ -2350,7 +2350,7 @@ class Parser(metaclass=_Parser):
     def _parse_order(
         self, this: t.Optional[exp.Expression] = None, skip_order_token: bool = False
     ) -> t.Optional[exp.Expression]:
-        if not skip_order_token and not self._match(TokenType.ORDER_BY):
+        if skip_order_token and not self._match(TokenType.ORDER_BY):
             return this
 
         return self.expression(
