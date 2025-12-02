@@ -30,13 +30,6 @@ def eliminate_joins(expression):
             continue
 
         joins = scope.expression.args.get("joins", [])
-
-        # Reverse the joins so we can remove chains of unused joins
-        for join in reversed(joins):
-            alias = join.this.alias_or_name
-            if _should_eliminate_join(scope, join, alias):
-                join.pop()
-                scope.remove_source(alias)
     return expression
 
 
