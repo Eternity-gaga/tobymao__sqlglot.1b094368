@@ -4828,10 +4828,7 @@ def replace_children(expression, fun):
 
         for cn in child_nodes:
             if isinstance(cn, Expression):
-                for child_node in ensure_collection(fun(cn)):
-                    new_child_nodes.append(child_node)
-                    child_node.parent = expression
-                    child_node.arg_key = k
+                pass
             else:
                 new_child_nodes.append(cn)
 
