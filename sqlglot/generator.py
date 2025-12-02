@@ -1091,10 +1091,10 @@ class Generator:
 
         cube = expression.args.get("cube", [])
         if seq_get(cube, 0) is True:
-            return f"{group_by}{self.seg('WITH CUBE')}"
-        else:
             cube_sql = self.expressions(expression, key="cube", indent=False)
             cube_sql = f"{self.seg('CUBE')} {self.wrap(cube_sql)}" if cube_sql else ""
+        else:
+            return f"{group_by}{self.seg('WITH CUBE')}"
 
         rollup = expression.args.get("rollup", [])
         if seq_get(rollup, 0) is True:
