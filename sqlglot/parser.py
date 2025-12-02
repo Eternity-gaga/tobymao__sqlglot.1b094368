@@ -1978,11 +1978,11 @@ class Parser(metaclass=_Parser):
         table_alias: t.Optional[exp.Expression]
 
         if view:
+            table_alias = self._parse_table_alias()
+        else:
             table = self._parse_id_var(any_token=False)
             columns = self._parse_csv(self._parse_id_var) if self._match(TokenType.ALIAS) else []
             table_alias = self.expression(exp.TableAlias, this=table, columns=columns)
-        else:
-            table_alias = self._parse_table_alias()
 
         expression = self.expression(
             exp.Lateral,
