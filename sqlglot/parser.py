@@ -1922,6 +1922,7 @@ class Parser(metaclass=_Parser):
 
             paren = 1
             start = self._curr
+            self._advance()
 
             while self._curr and paren > 0:
                 if self._curr.token_type == TokenType.L_PAREN:
