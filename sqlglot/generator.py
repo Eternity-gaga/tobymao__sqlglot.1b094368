@@ -379,8 +379,6 @@ class Generator:
         key: t.Optional[str] = None,
         comment: bool = True,
     ) -> str:
-        if not expression:
-            return ""
 
         if isinstance(expression, str):
             return expression
@@ -396,15 +394,6 @@ class Generator:
             sql = transform
         elif isinstance(expression, exp.Expression):
             exp_handler_name = f"{expression.key}_sql"
-
-            if hasattr(self, exp_handler_name):
-                sql = getattr(self, exp_handler_name)(expression)
-            elif isinstance(expression, exp.Func):
-                sql = self.function_fallback_sql(expression)
-            elif isinstance(expression, exp.Property):
-                sql = self.property_sql(expression)
-            else:
-                raise ValueError(f"Unsupported expression type {expression.__class__.__name__}")
         else:
             raise ValueError(f"Expected an Expression. Received {type(expression)}: {expression}")
 
