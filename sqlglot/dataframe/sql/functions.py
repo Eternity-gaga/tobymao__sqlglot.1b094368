@@ -795,15 +795,18 @@ def instr(col: ColumnOrName, substr: str) -> Column:
     return Column.invoke_anonymous_function(col, "INSTR", lit(substr))
 
 
-def overlay(
-    src: ColumnOrName,
-    replace: ColumnOrName,
-    pos: t.Union[ColumnOrName, int],
-    len: t.Optional[t.Union[ColumnOrName, int]] = None,
-) -> Column:
+def overlay(src: ColumnOrName, replace: ColumnOrName, pos: t.Union[
+    ColumnOrName, int], len: t.Optional[t.Union[ColumnOrName, int]]=None
+    ) ->Column:
+    """Replaces a substring of `src` with `replace` that starts at `pos` and is of length `len`"""
+    src_col = Column.ensure_col(src)
+    replace_col = Column.ensure_col(replace)
+    pos_col = pos if isinstance(pos, Column) else lit(pos)
+    
     if len is not None:
-        return Column.invoke_anonymous_function(src, "OVERLAY", replace, pos, len)
-    return Column.invoke_anonymous_function(src, "OVERLAY", replace, pos)
+        len_col = len if isinstance(len, Column) else lit(len)
+        return Column.invoke_anonymous_function(src_col, "OVERLAY", replace_col, pos_col, len_col)
+    return Column.invoke_anonymous_function(src_col, "OVERLAY", replace_col, pos_col)
 
 
 def sentences(

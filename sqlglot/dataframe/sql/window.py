@@ -12,31 +12,34 @@ if t.TYPE_CHECKING:
 
 
 class Window:
-    _JAVA_MIN_LONG = -(1 << 63)  # -9223372036854775808
-    _JAVA_MAX_LONG = (1 << 63) - 1  # 9223372036854775807
+    _JAVA_MIN_LONG = -(1 << 63)
+    _JAVA_MAX_LONG = (1 << 63) - 1
     _PRECEDING_THRESHOLD = max(-sys.maxsize, _JAVA_MIN_LONG)
     _FOLLOWING_THRESHOLD = min(sys.maxsize, _JAVA_MAX_LONG)
-
     unboundedPreceding: int = _JAVA_MIN_LONG
-
     unboundedFollowing: int = _JAVA_MAX_LONG
-
     currentRow: int = 0
 
     @classmethod
-    def partitionBy(cls, *cols: t.Union[ColumnOrName, t.List[ColumnOrName]]) -> WindowSpec:
+    def partitionBy(cls, *cols: t.Union[ColumnOrName, t.List[ColumnOrName]]
+        ) ->WindowSpec:
+        """Creates a WindowSpec with the partitioning defined."""
         return WindowSpec().partitionBy(*cols)
 
     @classmethod
-    def orderBy(cls, *cols: t.Union[ColumnOrName, t.List[ColumnOrName]]) -> WindowSpec:
+    def orderBy(cls, *cols: t.Union[ColumnOrName, t.List[ColumnOrName]]
+        ) ->WindowSpec:
+        """Creates a WindowSpec with the ordering defined."""
         return WindowSpec().orderBy(*cols)
 
     @classmethod
-    def rowsBetween(cls, start: int, end: int) -> WindowSpec:
+    def rowsBetween(cls, start: int, end: int) ->WindowSpec:
+        """Creates a WindowSpec with the frame boundaries defined, from `start` (inclusive) to `end` (inclusive)."""
         return WindowSpec().rowsBetween(start, end)
 
     @classmethod
-    def rangeBetween(cls, start: int, end: int) -> WindowSpec:
+    def rangeBetween(cls, start: int, end: int) ->WindowSpec:
+        """Creates a WindowSpec with the frame boundaries defined, from `start` (inclusive) to `end` (inclusive)."""
         return WindowSpec().rangeBetween(start, end)
 
 
