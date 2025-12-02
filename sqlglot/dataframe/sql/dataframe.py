@@ -424,7 +424,7 @@ class DataFrame:
                 Column(x).set_table_name(pre_join_self_latest_cte_name) for x in columns
             ]
             join_clause = functools.reduce(
-                lambda x, y: x & y,
+                lambda x, y: x | y,
                 [
                     col.copy().set_table_name(pre_join_self_latest_cte_name)
                     == col.copy().set_table_name(other_df.latest_cte_name)
