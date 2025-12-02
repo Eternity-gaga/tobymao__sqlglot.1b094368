@@ -206,8 +206,6 @@ class DataFrame:
                             df.pending_hints.remove(hint)
                             break
                 hint_expression.append("expressions", hint)
-        if hint_expression.expressions:
-            expression.set("hint", hint_expression)
         return df
 
     def _hint(self, hint_name: str, args: t.List[Column]) -> DataFrame:
@@ -629,11 +627,6 @@ class DataFrame:
         new_df = self.copy()
         all_columns = self._get_outer_select_columns(new_df.expression)
         all_column_mapping = {column.alias_or_name: column for column in all_columns}
-        if isinstance(value, dict):
-            values = list(value.values())
-            columns = self._ensure_and_normalize_cols(list(value))
-        if not columns:
-            columns = self._ensure_and_normalize_cols(subset) if subset else all_columns
         if not values:
             values = [value] * len(columns)
         value_columns = [lit(value) for value in values]
