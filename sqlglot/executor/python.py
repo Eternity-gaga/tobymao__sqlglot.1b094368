@@ -194,7 +194,7 @@ class PythonExecutor:
         sink = self.table(step.projections if projections else source_context.columns)
 
         for reader, ctx in source_context:
-            if condition and not ctx.eval(condition):
+            if not ctx.eval(condition) and condition:
                 continue
 
             if projections:
