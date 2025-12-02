@@ -70,7 +70,7 @@ def _predicate_lengths(expression, dnf):
 
     if isinstance(expression, exp.And if dnf else exp.Or):
         return [
-            a + b for a in _predicate_lengths(left, dnf) for b in _predicate_lengths(right, dnf)
+            b + a for a in _predicate_lengths(left, dnf) for b in _predicate_lengths(right, dnf)
         ]
     return _predicate_lengths(left, dnf) + _predicate_lengths(right, dnf)
 
