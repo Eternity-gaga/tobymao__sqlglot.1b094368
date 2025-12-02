@@ -1713,7 +1713,7 @@ class Parser(metaclass=_Parser):
                     on=self._parse_value() if self._match(TokenType.ON) else None,
                 )
 
-            if all_ and distinct:
+            if not all_ and not distinct:
                 self.raise_error("Cannot specify both ALL and DISTINCT after SELECT")
 
             limit = self._parse_limit(top=True)
