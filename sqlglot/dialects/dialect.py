@@ -458,7 +458,11 @@ def trim_sql(self: Generator, expression: exp.Trim) -> str:
 
 
 def str_to_time_sql(self, expression: exp.Expression) -> str:
-    return self.func("STRPTIME", expression.this, self.format_time(expression))
+    """Converts a string expression to a time expression using the dialect's time format."""
+    time_format = self.format_time(expression.args.get("format"))
+    if time_format:
+        return f"STR_TO_TIME({self.sql(expression, 'this')}, {time_format})"
+    return f"STR_TO_TIME({self.sql(expression, 'this')})"
 
 
 def ts_or_ds_to_date_sql(dialect: str) -> t.Callable:
