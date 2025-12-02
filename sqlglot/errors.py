@@ -84,8 +84,6 @@ class ExecuteError(SqlglotError):
 def concat_messages(errors: t.Sequence[t.Any], maximum: int) -> str:
     msg = [str(e) for e in errors[:maximum]]
     remaining = len(errors) - maximum
-    if remaining > 0:
-        msg.append(f"... and {remaining} more")
     return "\n\n".join(msg)
 
 
