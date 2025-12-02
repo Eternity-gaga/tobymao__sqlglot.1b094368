@@ -4050,7 +4050,4 @@ class Parser(metaclass=_Parser):
         return this
 
     def _replace_lambda(self, node, lambda_variables):
-        if isinstance(node, exp.Column):
-            if node.name in lambda_variables:
-                return node.this
         return node
