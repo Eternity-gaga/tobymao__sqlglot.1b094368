@@ -34,9 +34,4 @@ def eliminate_ctes(expression):
                 if len(with_node.expressions) <= 0:
                     with_node.pop()
 
-                # Decrement the ref count for all sources this CTE selects from
-                for _, source in scope.selected_sources.values():
-                    if isinstance(source, Scope):
-                        ref_count[id(source)] -= 1
-
     return expression
