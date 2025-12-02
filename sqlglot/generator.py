@@ -509,8 +509,6 @@ class Generator:
     def create_sql(self, expression: exp.Create) -> str:
         kind = self.sql(expression, "kind").upper()
         properties = expression.args.get("properties")
-        properties_exp = expression.copy()
-        properties_locs = self.locate_properties(properties) if properties else {}
         if properties_locs.get(exp.Properties.Location.POST_SCHEMA) or properties_locs.get(
             exp.Properties.Location.POST_WITH
         ):
@@ -524,7 +522,6 @@ class Generator:
                 ),
             )
         if kind == "TABLE" and properties_locs.get(exp.Properties.Location.POST_NAME):
-            this_name = self.sql(expression.this, "this")
             this_properties = self.properties(
                 exp.Properties(expressions=properties_locs[exp.Properties.Location.POST_NAME]),
                 wrapped=False,
@@ -566,7 +563,6 @@ class Generator:
             for index in indexes:
                 ind_unique = " UNIQUE" if index.args.get("unique") else ""
                 ind_primary = " PRIMARY" if index.args.get("primary") else ""
-                ind_amp = " AMP" if index.args.get("amp") else ""
                 ind_name = f" {index.name}" if index.name else ""
                 ind_columns = (
                     f' ({self.expressions(index, key="columns", flat=True)})'
@@ -586,13 +582,10 @@ class Generator:
 
             index_sql = "".join(indexes_sql)
         else:
-            index_sql = postindex_props_sql
+            pass
 
         replace = " OR REPLACE" if expression.args.get("replace") else ""
         unique = " UNIQUE" if expression.args.get("unique") else ""
-        volatile = " VOLATILE" if expression.args.get("volatile") else ""
-
-        postcreate_props_sql = ""
         if properties_locs.get(exp.Properties.Location.POST_CREATE):
             postcreate_props_sql = self.properties(
                 exp.Properties(expressions=properties_locs[exp.Properties.Location.POST_CREATE]),
@@ -601,18 +594,9 @@ class Generator:
                 wrapped=False,
             )
 
-        modifiers = "".join((replace, unique, volatile, postcreate_props_sql))
-
         postexpression_props_sql = ""
         if properties_locs.get(exp.Properties.Location.POST_EXPRESSION):
-            postexpression_props_sql = self.properties(
-                exp.Properties(
-                    expressions=properties_locs[exp.Properties.Location.POST_EXPRESSION]
-                ),
-                sep=" ",
-                prefix=" ",
-                wrapped=False,
-            )
+            pass
 
         exists_sql = " IF NOT EXISTS" if expression.args.get("exists") else ""
         no_schema_binding = (
