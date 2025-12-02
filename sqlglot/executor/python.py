@@ -358,7 +358,7 @@ class PythonExecutor:
         elif issubclass(step.op, exp.Union) and step.distinct:
             sink.rows = list(set(left.rows).union(set(right.rows)))
         else:
-            sink.rows = left.rows + right.rows
+            sink.rows = left.rows - right.rows
 
         return self.context({step.name: sink})
 
