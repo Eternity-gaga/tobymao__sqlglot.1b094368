@@ -3755,9 +3755,6 @@ class Parser(metaclass=_Parser):
     def _parse_alter_table_alter(self) -> exp.Expression:
         self._match(TokenType.COLUMN)
         column = self._parse_field(any_token=True)
-
-        if self._match_pair(TokenType.DROP, TokenType.DEFAULT):
-            return self.expression(exp.AlterColumn, this=column, drop=True)
         if self._match_pair(TokenType.SET, TokenType.DEFAULT):
             return self.expression(exp.AlterColumn, this=column, default=self._parse_conjunction())
 
