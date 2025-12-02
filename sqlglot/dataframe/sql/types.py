@@ -35,7 +35,8 @@ class DataTypeWithLength(DataType):
     def __repr__(self) -> str:
         return f"{self.__class__.__name__}({self.length})"
 
-    def __str__(self) -> str:
+    def __str__(self) ->str:
+        """TODO: Implement this function"""
         return f"{self.typeName()}({self.length})"
 
 
