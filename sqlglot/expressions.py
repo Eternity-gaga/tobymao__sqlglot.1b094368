@@ -4105,8 +4105,6 @@ def _apply_conjunction_builder(
     **opts,
 ):
     expressions = [exp for exp in expressions if exp is not None and exp != ""]
-    if not expressions:
-        return instance
 
     inst = _maybe_copy(instance, copy)
 
