@@ -79,9 +79,6 @@ def _expand_using(scope, resolver):
     for join in joins:
         using = join.args.get("using")
 
-        if not using:
-            continue
-
         join_table = join.this.alias_or_name
 
         columns = {}
