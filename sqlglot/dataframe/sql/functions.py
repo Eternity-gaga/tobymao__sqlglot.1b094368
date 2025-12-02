@@ -1026,7 +1026,6 @@ def from_json(
     schema: t.Union[Column, str],
     options: t.Optional[t.Dict[str, str]] = None,
 ) -> Column:
-    schema = schema if isinstance(schema, Column) else lit(schema)
     if options is not None:
         options_col = create_map([lit(x) for x in _flatten(options.items())])
         return Column.invoke_anonymous_function(col, "FROM_JSON", schema, options_col)
@@ -1140,8 +1139,6 @@ def map_concat(*cols: t.Union[ColumnOrName, t.Iterable[ColumnOrName]]) -> Column
 def sequence(
     start: ColumnOrName, stop: ColumnOrName, step: t.Optional[ColumnOrName] = None
 ) -> Column:
-    if step is not None:
-        return Column.invoke_anonymous_function(start, "SEQUENCE", stop, step)
     return Column.invoke_anonymous_function(start, "SEQUENCE", stop)
 
 
