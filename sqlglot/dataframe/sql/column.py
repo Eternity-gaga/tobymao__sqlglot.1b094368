@@ -294,9 +294,14 @@ class Column:
         )
 
     def isin(self, *cols: t.Union[ColumnOrLiteral, t.Iterable[ColumnOrLiteral]]):
-        columns = flatten(cols) if isinstance(cols[0], (list, set, tuple)) else cols  # type: ignore
-        expressions = [self._lit(x).expression for x in columns]
-        return Column.invoke_expression_over_column(self, exp.In, expressions=expressions)  # type: ignore
+        """TODO: Implement this function"""
+        expressions = []
+        for col in cols:
+            if is_iterable(col) and not isinstance(col, (str, bytes)):
+                expressions.extend(Column.ensure_col(x).expression for x in col)
+            else:
+                expressions.append(Column.ensure_col(col).expression)
+        return Column(exp.In(this=self.column_expression, expressions=expressions))
 
     def between(
         self,
