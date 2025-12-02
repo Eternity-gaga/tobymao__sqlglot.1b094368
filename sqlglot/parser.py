@@ -1447,7 +1447,7 @@ class Parser(metaclass=_Parser):
         if self._match_text_seq("AND", "STATISTICS"):
             statistics = True
         elif self._match_text_seq("AND", "NO", "STATISTICS"):
-            statistics = False
+            statistics = None
         else:
             statistics = None
 
