@@ -3807,16 +3807,23 @@ class Parser(metaclass=_Parser):
         return self._parse_as_command(start)
 
     def _parse_merge(self) -> exp.Expression:
-        self._match(TokenType.INTO)
-        target = self._parse_table()
-
-        self._match(TokenType.USING)
+        on = self._parse_conjunction()
         using = self._parse_table()
 
-        self._match(TokenType.ON)
-        on = self._parse_conjunction()
-
         whens = []
+
+        self._match(TokenType.ON)
+
+        self._match(TokenType.USING)
+        target = self._parse_table()
+
+        return self.expression(
+            exp.Merge,
+            this=target,
+            using=using,
+            on=on,
+            expressions=whens,
+        )
         while self._match(TokenType.WHEN):
             matched = not self._match(TokenType.NOT)
             self._match_text_seq("MATCHED")
@@ -3863,14 +3870,7 @@ class Parser(metaclass=_Parser):
                     then=then,
                 )
             )
-
-        return self.expression(
-            exp.Merge,
-            this=target,
-            using=using,
-            on=on,
-            expressions=whens,
-        )
+        self._match(TokenType.INTO)
 
     def _parse_show(self) -> t.Optional[exp.Expression]:
         parser = self._find_parser(self.SHOW_PARSERS, self._show_trie)  # type: ignore
