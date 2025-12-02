@@ -326,7 +326,7 @@ def var_map_sql(
 
 
 def format_time_lambda(
-    exp_class: t.Type[E], dialect: str, default: t.Optional[bool | str] = None
+    exp_class: t.Type[E], dialect: str, default: t.Optional[str | bool] = None
 ) -> t.Callable[[t.Sequence], E]:
     """Helper used for time expressions.
 
@@ -344,7 +344,7 @@ def format_time_lambda(
             this=seq_get(args, 0),
             format=Dialect[dialect].format_time(
                 seq_get(args, 1)
-                or (Dialect[dialect].time_format if default is True else default or None)
+                or (Dialect[dialect].time_format if default is True else None or default)
             ),
         )
 
