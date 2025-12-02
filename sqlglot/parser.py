@@ -1820,29 +1820,50 @@ class Parser(metaclass=_Parser):
         )
 
     def _parse_query_modifiers(self, this: t.Optional[exp.Expression]) -> None:
-        if not isinstance(this, self.MODIFIABLES):
+        if not this:
             return
 
-        table = isinstance(this, exp.Table)
-
         while True:
-            lateral = self._parse_lateral()
-            join = self._parse_join()
-            comma = None if table else self._match(TokenType.COMMA)
-            if lateral:
-                this.append("laterals", lateral)
-            if join:
-                this.append("joins", join)
-            if comma:
-                this.args["from"].append("expressions", self._parse_table())
-            if not (lateral or join or comma):
+            if not self._curr:
                 break
 
-        for key, parser in self.QUERY_MODIFIER_PARSERS.items():
-            expression = parser(self)
+            parser = None
+            for keyword, parser_func in self.QUERY_MODIFIER_PARSERS.items():
+                if self._match_text_seq(*keyword.split()):
+                    parser = parser_func
+                    break
 
-            if expression:
-                this.set(key, expression)
+            if not parser:
+                break
+
+            modifier = parser(self)
+            if modifier:
+                if isinstance(modifier, exp.Where):
+                    this.set("where", modifier)
+                elif isinstance(modifier, exp.Group):
+                    this.set("group", modifier)
+                elif isinstance(modifier, exp.Having):
+                    this.set("having", modifier)
+                elif isinstance(modifier, exp.Qualify):
+                    this.set("qualify", modifier)
+                elif isinstance(modifier, exp.Order):
+                    this.set("order", modifier)
+                elif isinstance(modifier, exp.Limit):
+                    this.set("limit", modifier)
+                elif isinstance(modifier, exp.Offset):
+                    this.set("offset", modifier)
+                elif isinstance(modifier, exp.Lock):
+                    this.set("lock", modifier)
+                elif isinstance(modifier, exp.MatchRecognize):
+                    this.set("match", modifier)
+                elif isinstance(modifier, exp.Distribute):
+                    this.set("distribute", modifier)
+                elif isinstance(modifier, exp.Sort):
+                    this.set("sort", modifier)
+                elif isinstance(modifier, exp.Cluster):
+                    this.set("cluster", modifier)
+                elif isinstance(modifier, exp.TableSample):
+                    this.set("sample", modifier)
 
     def _parse_hint(self) -> t.Optional[exp.Expression]:
         if self._match(TokenType.HINT):
