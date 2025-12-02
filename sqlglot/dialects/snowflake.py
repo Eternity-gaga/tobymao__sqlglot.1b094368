@@ -235,11 +235,6 @@ class Snowflake(Dialect):
             "SET": lambda self: self._parse_alter_table_set_tag(),
         }
 
-        def _parse_alter_table_set_tag(self, unset: bool = False) -> exp.Expression:
-            self._match_text_seq("TAG")
-            parser = t.cast(t.Callable, self._parse_id_var if unset else self._parse_conjunction)
-            return self.expression(exp.SetTag, expressions=self._parse_csv(parser), unset=unset)
-
     class Tokenizer(tokens.Tokenizer):
         QUOTES = ["'", "$$"]
         STRING_ESCAPES = ["\\", "'"]
@@ -324,11 +319,6 @@ class Snowflake(Dialect):
             if not expression.args.get("distinct", False):
                 self.unsupported("EXCEPT with All is not supported in Snowflake")
             return super().except_op(expression)
-
-        def intersect_op(self, expression):
-            if not expression.args.get("distinct", False):
-                self.unsupported("INTERSECT with All is not supported in Snowflake")
-            return super().intersect_op(expression)
 
         def values_sql(self, expression: exp.Values) -> str:
             """Due to a bug in Snowflake we want to make sure that all columns in a VALUES table alias are unquoted.
