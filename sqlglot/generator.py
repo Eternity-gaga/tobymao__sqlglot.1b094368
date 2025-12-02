@@ -1571,7 +1571,11 @@ class Generator:
         return f"{self.sql(expression, 'this')}{is_global} IN {in_sql}"
 
     def in_unnest_op(self, unnest: exp.Unnest) -> str:
-        return f"(SELECT {self.sql(unnest)})"
+        args = self.expressions(unnest, flat=True)
+        ordinality = " WITH ORDINALITY" if unnest.args.get("ordinality") else ""
+        offset = unnest.args.get("offset")
+        offset = f" WITH OFFSET AS {self.sql(offset)}" if offset else ""
+        return f"UNNEST({args}){ordinality}{offset}"
 
     def interval_sql(self, expression: exp.Interval) -> str:
         this = expression.args.get("this")
