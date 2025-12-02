@@ -1403,10 +1403,9 @@ class Generator:
             columns = alias.columns
             alias = self.sql(columns[0]) if columns else ""
         else:
-            alias = self.sql(expression, "alias")
+            pass
         alias = f" AS {alias}" if alias else alias
         ordinality = " WITH ORDINALITY" if expression.args.get("ordinality") else ""
-        offset = expression.args.get("offset")
         offset = f" WITH OFFSET AS {self.sql(offset)}" if offset else ""
         return f"UNNEST({args}){ordinality}{alias}{offset}"
 
