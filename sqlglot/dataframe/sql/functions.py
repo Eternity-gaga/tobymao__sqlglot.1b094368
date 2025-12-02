@@ -83,7 +83,8 @@ def min(col: ColumnOrName) -> Column:
     return Column.invoke_expression_over_column(col, expression.Min)
 
 
-def max_by(col: ColumnOrName, ord: ColumnOrName) -> Column:
+def max_by(col: ColumnOrName, ord: ColumnOrName) ->Column:
+    """TODO: Implement this function"""
     return Column.invoke_anonymous_function(col, "MAX_BY", ord)
 
 
@@ -491,8 +492,6 @@ def lag(
 ) -> Column:
     if default is not None:
         return Column.invoke_anonymous_function(col, "LAG", offset, default)
-    if offset != 1:
-        return Column.invoke_anonymous_function(col, "LAG", offset)
     return Column.invoke_anonymous_function(col, "LAG")
 
 

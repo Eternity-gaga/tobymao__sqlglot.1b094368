@@ -2476,38 +2476,6 @@ class Select(Subqueryable):
             **opts,
         )
 
-    def having(self, *expressions, append=True, dialect=None, copy=True, **opts) -> Select:
-        """
-        Append to or set the HAVING expressions.
-
-        Example:
-            >>> Select().select("x", "COUNT(y)").from_("tbl").group_by("x").having("COUNT(y) > 3").sql()
-            'SELECT x, COUNT(y) FROM tbl GROUP BY x HAVING COUNT(y) > 3'
-
-        Args:
-            *expressions (str | Expression): the SQL code strings to parse.
-                If an `Expression` instance is passed, it will be used as-is.
-                Multiple expressions are combined with an AND operator.
-            append (bool): if `True`, AND the new expressions to any existing expression.
-                Otherwise, this resets the expression.
-            dialect (str): the dialect used to parse the input expressions.
-            copy (bool): if `False`, modify this expression instance in-place.
-            opts (kwargs): other options to use to parse the input expressions.
-
-        Returns:
-            Select: the modified expression.
-        """
-        return _apply_conjunction_builder(
-            *expressions,
-            instance=self,
-            arg="having",
-            append=append,
-            into=Having,
-            dialect=dialect,
-            copy=copy,
-            **opts,
-        )
-
     def window(self, *expressions, append=True, dialect=None, copy=True, **opts) -> Select:
         return _apply_list_builder(
             *expressions,
@@ -2530,62 +2498,6 @@ class Select(Subqueryable):
             dialect=dialect,
             copy=copy,
             **opts,
-        )
-
-    def distinct(self, distinct=True, copy=True) -> Select:
-        """
-        Set the OFFSET expression.
-
-        Example:
-            >>> Select().from_("tbl").select("x").distinct().sql()
-            'SELECT DISTINCT x FROM tbl'
-
-        Args:
-            distinct (bool): whether the Select should be distinct
-            copy (bool): if `False`, modify this expression instance in-place.
-
-        Returns:
-            Select: the modified expression.
-        """
-        instance = _maybe_copy(self, copy)
-        instance.set("distinct", Distinct() if distinct else None)
-        return instance
-
-    def ctas(self, table, properties=None, dialect=None, copy=True, **opts) -> Create:
-        """
-        Convert this expression to a CREATE TABLE AS statement.
-
-        Example:
-            >>> Select().select("*").from_("tbl").ctas("x").sql()
-            'CREATE TABLE x AS SELECT * FROM tbl'
-
-        Args:
-            table (str | Expression): the SQL code string to parse as the table name.
-                If another `Expression` instance is passed, it will be used as-is.
-            properties (dict): an optional mapping of table properties
-            dialect (str): the dialect used to parse the input table.
-            copy (bool): if `False`, modify this expression instance in-place.
-            opts (kwargs): other options to use to parse the input table.
-
-        Returns:
-            Create: the CREATE TABLE AS expression
-        """
-        instance = _maybe_copy(self, copy)
-        table_expression = maybe_parse(
-            table,
-            into=Table,
-            dialect=dialect,
-            **opts,
-        )
-        properties_expression = None
-        if properties:
-            properties_expression = Properties.from_dict(properties)
-
-        return Create(
-            this=table_expression,
-            kind="table",
-            expression=instance,
-            properties=properties_expression,
         )
 
     def lock(self, update: bool = True, copy: bool = True) -> Select:
@@ -2747,13 +2659,9 @@ class Boolean(Condition):
 
 
 class DataType(Expression):
-    arg_types = {
-        "this": True,
-        "expressions": False,
-        "nested": False,
-        "values": False,
-        "prefix": False,
-    }
+    arg_types = {'this': True, 'expressions': False, 'nested': False,
+        'values': False, 'prefix': False}
+
 
     class Type(AutoName):
         CHAR = auto()
@@ -2812,60 +2720,64 @@ class DataType(Expression):
         OBJECT = auto()
         INET = auto()
         NULL = auto()
-        UNKNOWN = auto()  # Sentinel value, useful for type annotation
-
-    TEXT_TYPES = {
-        Type.CHAR,
-        Type.NCHAR,
-        Type.VARCHAR,
-        Type.NVARCHAR,
-        Type.TEXT,
-    }
-
-    INTEGER_TYPES = {
-        Type.INT,
-        Type.TINYINT,
-        Type.SMALLINT,
-        Type.BIGINT,
-    }
-
-    FLOAT_TYPES = {
-        Type.FLOAT,
-        Type.DOUBLE,
-    }
-
+        UNKNOWN = auto()
+    TEXT_TYPES = {Type.CHAR, Type.NCHAR, Type.VARCHAR, Type.NVARCHAR, Type.TEXT
+        }
+    INTEGER_TYPES = {Type.INT, Type.TINYINT, Type.SMALLINT, Type.BIGINT}
+    FLOAT_TYPES = {Type.FLOAT, Type.DOUBLE}
     NUMERIC_TYPES = {*INTEGER_TYPES, *FLOAT_TYPES}
-
-    TEMPORAL_TYPES = {
-        Type.TIMESTAMP,
-        Type.TIMESTAMPTZ,
-        Type.TIMESTAMPLTZ,
-        Type.DATE,
-        Type.DATETIME,
-    }
+    TEMPORAL_TYPES = {Type.TIMESTAMP, Type.TIMESTAMPTZ, Type.TIMESTAMPLTZ,
+        Type.DATE, Type.DATETIME}
 
     @classmethod
-    def build(
-        cls, dtype: str | DataType | DataType.Type, dialect: DialectType = None, **kwargs
-    ) -> DataType:
-        from sqlglot import parse_one
-
+    def build(cls, dtype: (str | DataType | DataType.Type), dialect: DialectType=None, **kwargs) -> DataType:
+        """Build a DataType instance from various input types.
+        
+        Args:
+            dtype: The data type to build. Can be a string, DataType instance, or DataType.Type enum.
+            dialect: The dialect to use for parsing if dtype is a string.
+            **kwargs: Additional arguments to pass to the DataType constructor.
+            
+        Returns:
+            A DataType instance.
+        """
+        if isinstance(dtype, DataType):
+            return dtype.copy()
+            
+        if isinstance(dtype, cls.Type):
+            return cls(this=dtype.name, **kwargs)
+            
         if isinstance(dtype, str):
-            if dtype.upper() in cls.Type.__members__:
-                data_type_exp: t.Optional[Expression] = DataType(this=DataType.Type[dtype.upper()])
-            else:
-                data_type_exp = parse_one(dtype, read=dialect, into=DataType)
-            if data_type_exp is None:
-                raise ValueError(f"Unparsable data type value: {dtype}")
-        elif isinstance(dtype, DataType.Type):
-            data_type_exp = DataType(this=dtype)
-        elif isinstance(dtype, DataType):
-            return dtype
-        else:
-            raise ValueError(f"Invalid data type: {type(dtype)}. Expected str or DataType.Type")
-        return DataType(**{**data_type_exp.args, **kwargs})
+            try:
+                # Try to match against known type names
+                type_enum = cls.Type[dtype.upper()]
+                return cls(this=type_enum.name, **kwargs)
+            except KeyError:
+                # If not found, parse the string as a SQL expression
+                from sqlglot import parse_one
+                parsed = parse_one(dtype, into=cls, dialect=dialect)
+                if parsed:
+                    for k, v in kwargs.items():
+                        parsed.set(k, v)
+                    return parsed
+                return cls(this=dtype.upper(), **kwargs)
+                
+        raise ValueError(f"Invalid data type: {dtype}")
 
     def is_type(self, dtype: DataType.Type) -> bool:
+        """Check if this data type matches the given type enum.
+        
+        Args:
+            dtype: The DataType.Type enum to compare against.
+            
+        Returns:
+            True if this data type matches the given type, False otherwise.
+        """
+        if isinstance(self.this, str):
+            try:
+                return DataType.Type[self.this.upper()] == dtype
+            except KeyError:
+                return False
         return self.this == dtype
 
 

@@ -81,8 +81,9 @@ class DecimalType(DataType):
     def simpleString(self) -> str:
         return f"decimal({self.precision}, {self.scale})"
 
-    def jsonValue(self) -> str:
-        return f"decimal({self.precision}, {self.scale})"
+    def jsonValue(self) ->str:
+        """TODO: Implement this function"""
+        return f"decimal({self.precision},{self.scale})"
 
     def __repr__(self) -> str:
         return f"DecimalType({self.precision}, {self.scale})"
@@ -185,28 +186,28 @@ class StructField(DataType):
 
 
 class StructType(DataType):
-    def __init__(self, fields: t.Optional[t.List[StructField]] = None):
-        if not fields:
-            self.fields = []
-            self.names = []
-        else:
-            self.fields = fields
-            self.names = [f.name for f in fields]
 
-    def __iter__(self) -> t.Iterator[StructField]:
+    def __init__(self, fields: t.Optional[t.List[StructField]]=None):
+        self.fields = fields or []
+
+    def __iter__(self) ->t.Iterator[StructField]:
         return iter(self.fields)
 
-    def __len__(self) -> int:
+    def __len__(self) ->int:
         return len(self.fields)
 
-    def __repr__(self) -> str:
-        return f"StructType({', '.join(str(field) for field in self)})"
+    def __repr__(self) ->str:
+        return f"StructType({self.fields})"
 
-    def simpleString(self) -> str:
-        return f"struct<{', '.join(x.simpleString() for x in self)}>"
+    def simpleString(self) ->str:
+        fields_str = ",".join(field.simpleString() for field in self.fields)
+        return f"struct<{fields_str}>"
 
-    def jsonValue(self) -> t.Dict[str, t.Any]:
-        return {"type": self.typeName(), "fields": [x.jsonValue() for x in self]}
+    def jsonValue(self) ->t.Dict[str, t.Any]:
+        return {
+            "type": self.typeName(),
+            "fields": [field.jsonValue() for field in self.fields]
+        }
 
-    def fieldNames(self) -> t.List[str]:
-        return list(self.names)
+    def fieldNames(self) ->t.List[str]:
+        return [field.name for field in self.fields]

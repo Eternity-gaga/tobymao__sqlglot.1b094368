@@ -534,9 +534,6 @@ class DataFrame:
                     r_columns_unused.remove(l_column)
                 else:
                     r_expressions.append(exp.alias_(exp.Null(), l_column))
-            for r_column in r_columns_unused:
-                l_expressions.append(exp.alias_(exp.Null(), r_column))
-                r_expressions.append(r_column)
         r_df = (
             other.copy()._convert_leaf_to_cte().select(*self._ensure_list_of_columns(r_expressions))
         )
@@ -629,11 +626,6 @@ class DataFrame:
         new_df = self.copy()
         all_columns = self._get_outer_select_columns(new_df.expression)
         all_column_mapping = {column.alias_or_name: column for column in all_columns}
-        if isinstance(value, dict):
-            values = list(value.values())
-            columns = self._ensure_and_normalize_cols(list(value))
-        if not columns:
-            columns = self._ensure_and_normalize_cols(subset) if subset else all_columns
         if not values:
             values = [value] * len(columns)
         value_columns = [lit(value) for value in values]
