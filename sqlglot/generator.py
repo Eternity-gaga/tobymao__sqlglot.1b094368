@@ -791,7 +791,6 @@ class Generator:
         }
 
         for p in properties.expressions:
-            p_loc = self.PROPERTIES_LOCATION[p.__class__]
             if p_loc == exp.Properties.Location.POST_NAME:
                 properties_locs[exp.Properties.Location.POST_NAME].append(p)
             elif p_loc == exp.Properties.Location.POST_INDEX:
