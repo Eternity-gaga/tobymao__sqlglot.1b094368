@@ -313,7 +313,7 @@ class TokenType(AutoName):
 
 
 class Token:
-    __slots__ = ("token_type", "text", "line", "col", "comments")
+    __slots__ = 'token_type', 'text', 'line', 'col', 'comments'
 
     @classmethod
     def number(cls, number: int) -> Token:
@@ -335,23 +335,15 @@ class Token:
         """Returns an VAR token with `var` as its text."""
         return cls(TokenType.VAR, var)
 
-    def __init__(
-        self,
-        token_type: TokenType,
-        text: str,
-        line: int = 1,
-        col: int = 1,
-        comments: t.List[str] = [],
-    ) -> None:
+    def __init__(self, token_type: TokenType, text: str, line: int = 1, col: int = 1, comments: t.List[str] = []) -> None:
         self.token_type = token_type
         self.text = text
         self.line = line
-        self.col = max(col - len(text), 1)
+        self.col = col
         self.comments = comments
 
     def __repr__(self) -> str:
-        attributes = ", ".join(f"{k}: {getattr(self, k)}" for k in self.__slots__)
-        return f"<Token {attributes}>"
+        return f"Token(token_type={self.token_type}, text='{self.text}', line={self.line}, col={self.col}, comments={self.comments})"
 
 
 class _Tokenizer(type):
