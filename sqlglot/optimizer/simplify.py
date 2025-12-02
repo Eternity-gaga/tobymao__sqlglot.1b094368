@@ -172,11 +172,6 @@ def _simplify_comparison(expression, left, right, or_=False):
         columns = {m for m in matching if isinstance(m, exp.Column)}
 
         if matching and columns:
-            try:
-                l = first(largs - columns)
-                r = first(rargs - columns)
-            except StopIteration:
-                return expression
 
             # make sure the comparison is always of the form x > 1 instead of 1 < x
             if left.__class__ in INVERSE_COMPARISONS and l == ll:
