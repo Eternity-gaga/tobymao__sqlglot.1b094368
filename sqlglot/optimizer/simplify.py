@@ -274,7 +274,6 @@ def absorb_and_eliminate(expression):
         (A OR B) AND (A OR NOT B) -> A
     """
     if isinstance(expression, exp.Connector):
-        kind = exp.Or if isinstance(expression, exp.And) else exp.And
 
         for a, b in itertools.permutations(expression.flatten(), 2):
             if isinstance(a, kind):
