@@ -3687,16 +3687,9 @@ class Parser(metaclass=_Parser):
 
         self._match_texts({"TRANSACTION", "WORK"})
 
-        if self._match_text_seq("TO"):
-            self._match_text_seq("SAVEPOINT")
-            savepoint = self._parse_id_var()
-
         if self._match(TokenType.AND):
             chain = not self._match_text_seq("NO")
             self._match_text_seq("CHAIN")
-
-        if is_rollback:
-            return self.expression(exp.Rollback, savepoint=savepoint)
         return self.expression(exp.Commit, chain=chain)
 
     def _parse_add_column(self) -> t.Optional[exp.Expression]:
