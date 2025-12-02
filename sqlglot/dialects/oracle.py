@@ -124,27 +124,19 @@ class Oracle(Dialect):
         }
 
         def query_modifiers(self, expression: exp.Expression, *sqls: str) -> str:
-            return csv(
-                *sqls,
-                *[self.sql(sql) for sql in expression.args.get("joins") or []],
-                self.sql(expression, "match"),
-                *[self.sql(sql) for sql in expression.args.get("laterals") or []],
-                self.sql(expression, "where"),
-                self.sql(expression, "group"),
-                self.sql(expression, "having"),
-                self.sql(expression, "qualify"),
-                self.seg("WINDOW ") + self.expressions(expression, "windows", flat=True)
-                if expression.args.get("windows")
-                else "",
-                self.sql(expression, "distribute"),
-                self.sql(expression, "sort"),
-                self.sql(expression, "cluster"),
-                self.sql(expression, "order"),
-                self.sql(expression, "offset"),  # offset before limit in oracle
-                self.sql(expression, "limit"),
-                self.sql(expression, "lock"),
-                sep="",
-            )
+            """TODO: Implement this function"""
+            fetch = expression.args.get("fetch")
+            offset = expression.args.get("offset")
+    
+            sql = " ".join(sqls)
+    
+            if offset:
+                sql = f"{sql} {self.offset_sql(offset)}"
+    
+            if fetch:
+                sql = f"{sql} {self.fetch_sql(fetch)}"
+    
+            return sql
 
         def offset_sql(self, expression: exp.Offset) -> str:
             return f"{super().offset_sql(expression)} ROWS"
