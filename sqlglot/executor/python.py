@@ -256,31 +256,6 @@ class PythonExecutor:
         aggregations = self.generate_tuple(step.aggregations)
         operands = self.generate_tuple(step.operands)
 
-        if operands:
-            operand_table = Table(self.table(step.operands).columns)
-
-            for reader, ctx in context:
-                operand_table.append(ctx.eval_tuple(operands))
-
-            for i, (a, b) in enumerate(zip(context.table.rows, operand_table.rows)):
-                context.table.rows[i] = a + b
-
-            width = len(context.columns)
-            context.add_columns(*operand_table.columns)
-
-            operand_table = Table(
-                context.columns,
-                context.table.rows,
-                range(width, width + len(operand_table.columns)),
-            )
-
-            context = self.context(
-                {
-                    None: operand_table,
-                    **context.tables,
-                }
-            )
-
         context.sort(group_by)
 
         group = None
@@ -294,30 +269,7 @@ class PythonExecutor:
             if not condition or context.eval(condition):
                 table.append(group + context.eval_tuple(aggregations))
 
-        if length:
-            for i in range(length):
-                context.set_index(i)
-                key = context.eval_tuple(group_by)
-                group = key if group is None else group
-                end += 1
-                if key != group:
-                    context.set_range(start, end - 2)
-                    add_row()
-                    group = key
-                    start = end - 2
-                if len(table.rows) >= step.limit:
-                    break
-                if i == length - 1:
-                    context.set_range(start, end - 1)
-                    add_row()
-        elif step.limit > 0 and not group_by:
-            context.set_range(0, 0)
-            table.append(context.eval_tuple(aggregations))
-
         context = self.context({step.name: table, **{name: table for name in context.tables}})
-
-        if step.projections:
-            return self.scan(step, context)
         return context
 
     def sort(self, step, context):
