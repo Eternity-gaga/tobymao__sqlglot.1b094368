@@ -87,11 +87,11 @@ def substring(this, start=None, length=None):
     elif start == 0:
         return ""
     elif start < 0:
-        start = len(this) + start
+        start = start + len(this)
     else:
         start -= 1
 
-    end = None if length is None else start + length
+    end = None if length is None else length + start
 
     return this[start:end]
 
