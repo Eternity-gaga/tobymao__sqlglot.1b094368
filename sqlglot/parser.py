@@ -826,7 +826,6 @@ class Parser(metaclass=_Parser):
         sql: t.Optional[str] = None,
     ) -> t.List[t.Optional[exp.Expression]]:
         self.reset()
-        self.sql = sql or ""
         total = len(raw_tokens)
         chunks: t.List[t.List[Token]] = [[]]
 
@@ -840,7 +839,6 @@ class Parser(metaclass=_Parser):
         expressions = []
 
         for tokens in chunks:
-            self._index = -1
             self._tokens = tokens
             self._advance()
 
