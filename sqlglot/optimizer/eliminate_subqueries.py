@@ -56,8 +56,6 @@ def eliminate_subqueries(expression):
     # Map of Expression->alias
     # Existing CTES in the root expression. We'll use this for deduplication.
     existing_ctes = {}
-
-    with_ = root.expression.args.get("with")
     recursive = False
     if with_:
         recursive = with_.args.get("recursive")
@@ -83,7 +81,6 @@ def eliminate_subqueries(expression):
     # Now append the rest
     for scope in itertools.chain(root.union_scopes, root.subquery_scopes, root.table_scopes):
         for child_scope in scope.traverse():
-            new_cte = _eliminate(child_scope, existing_ctes, taken)
             if new_cte:
                 new_ctes.append(new_cte)
 
