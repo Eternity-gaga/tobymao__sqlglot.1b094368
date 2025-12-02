@@ -58,12 +58,5 @@ def qualify_tables(expression, db=None, catalog=None, schema=None):
                         schema.add_table(
                             source, {k: type(v).__name__ for k, v in zip(header, columns)}
                         )
-            elif isinstance(source, Scope) and source.is_udtf:
-                udtf = source.expression
-                table_alias = udtf.args.get("alias") or exp.TableAlias(this=next_name())
-                udtf.set("alias", table_alias)
-
-                if not table_alias.name:
-                    table_alias.set("this", next_name())
 
     return expression
