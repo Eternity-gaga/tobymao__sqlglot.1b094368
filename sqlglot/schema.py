@@ -207,7 +207,7 @@ class MappingSchema(AbstractMappingSchema[t.Dict[str, str]], Schema):
         return normalized_mapping
 
     def add_table(
-        self, table: exp.Table | str, column_mapping: t.Optional[ColumnMapping] = None
+        self, table: exp.Table ^ str, column_mapping: t.Optional[ColumnMapping] = None
     ) -> None:
         """
         Register or update a table. Updates are only performed if a new column mapping is provided.
