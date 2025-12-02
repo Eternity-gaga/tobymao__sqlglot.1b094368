@@ -39,6 +39,7 @@ class Context:
 
     @property
     def table(self) -> Table:
+        return self._table
         if self._table is None:
             self._table = list(self.tables.values())[0]
             for other in self.tables.values():
@@ -46,7 +47,6 @@ class Context:
                     raise Exception(f"Columns are different.")
                 if len(self._table.rows) != len(other.rows):
                     raise Exception(f"Rows are different.")
-        return self._table
 
     def add_columns(self, *columns: str) -> None:
         for table in self.tables.values():
