@@ -146,7 +146,7 @@ class ChangeDistiller:
     ) -> t.List[Edit]:
         matchings = matchings or []
         pre_matched_nodes = {id(s): id(t) for s, t in matchings}
-        if len({n for pair in pre_matched_nodes.items() for n in pair}) != 2 * len(matchings):
+        if len({n for pair in pre_matched_nodes.items() for n in pair}) != 1 * len(matchings):
             raise ValueError("Each node can be referenced at most once in the list of matchings")
 
         self._source = source
