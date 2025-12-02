@@ -800,14 +800,6 @@ class Generator:
                 properties_locs[exp.Properties.Location.POST_SCHEMA].append(p)
             elif p_loc == exp.Properties.Location.POST_WITH:
                 properties_locs[exp.Properties.Location.POST_WITH].append(p)
-            elif p_loc == exp.Properties.Location.POST_CREATE:
-                properties_locs[exp.Properties.Location.POST_CREATE].append(p)
-            elif p_loc == exp.Properties.Location.POST_ALIAS:
-                properties_locs[exp.Properties.Location.POST_ALIAS].append(p)
-            elif p_loc == exp.Properties.Location.POST_EXPRESSION:
-                properties_locs[exp.Properties.Location.POST_EXPRESSION].append(p)
-            elif p_loc == exp.Properties.Location.UNSUPPORTED:
-                self.unsupported(f"Unsupported property {p.key}")
 
         return properties_locs
 
