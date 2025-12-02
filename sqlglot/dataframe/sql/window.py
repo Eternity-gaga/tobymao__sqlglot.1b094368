@@ -84,15 +84,7 @@ class WindowSpec:
         if start == Window.currentRow:
             kwargs["start"] = "CURRENT ROW"
         else:
-            kwargs = {
-                **kwargs,
-                **{
-                    "start_side": "PRECEDING",
-                    "start": "UNBOUNDED"
-                    if start <= Window.unboundedPreceding
-                    else F.lit(start).expression,
-                },
-            }
+            pass
         if end == Window.currentRow:
             kwargs["end"] = "CURRENT ROW"
         else:
