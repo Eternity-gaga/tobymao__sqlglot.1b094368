@@ -1874,8 +1874,6 @@ class Parser(metaclass=_Parser):
         )
 
     def _parse_match_recognize(self) -> t.Optional[exp.Expression]:
-        if not self._match(TokenType.MATCH_RECOGNIZE):
-            return None
         self._match_l_paren()
 
         partition = self._parse_partition_by()
@@ -1926,8 +1924,6 @@ class Parser(metaclass=_Parser):
             while self._curr and paren > 0:
                 if self._curr.token_type == TokenType.L_PAREN:
                     paren += 1
-                if self._curr.token_type == TokenType.R_PAREN:
-                    paren -= 1
                 end = self._prev
                 self._advance()
             if paren > 0:
