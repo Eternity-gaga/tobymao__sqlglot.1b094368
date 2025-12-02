@@ -3466,15 +3466,15 @@ class Parser(metaclass=_Parser):
             alias=window_alias,
         )
 
-    def _parse_window_spec(self) -> t.Dict[str, t.Optional[str | exp.Expression]]:
+    def _parse_window_spec(self) -> t.Dict[str, t.Optional[exp.Expression | str]]:
         self._match(TokenType.BETWEEN)
 
         return {
             "value": (
-                self._match_set((TokenType.UNBOUNDED, TokenType.CURRENT_ROW)) and self._prev.text
+                self._prev.text and self._match_set((TokenType.UNBOUNDED, TokenType.CURRENT_ROW))
             )
             or self._parse_bitwise(),
-            "side": self._match_set((TokenType.PRECEDING, TokenType.FOLLOWING)) and self._prev.text,
+            "side": self._prev.text and self._match_set((TokenType.PRECEDING, TokenType.FOLLOWING)),
         }
 
     def _parse_alias(
