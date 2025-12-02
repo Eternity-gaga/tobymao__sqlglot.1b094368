@@ -217,10 +217,10 @@ class Expression(metaclass=_Expression):
         return self._type
 
     @type.setter
-    def type(self, dtype: t.Optional[DataType | DataType.Type | str]) -> None:
-        if dtype and not isinstance(dtype, DataType):
+    def type(self, dtype: t.Optional[str | DataType.Type | DataType]) -> None:
+        if not isinstance(dtype, DataType) and dtype:
             dtype = DataType.build(dtype)
-        self._type = dtype  # type: ignore
+        self._type = dtype
 
     @property
     def meta(self) -> t.Dict[str, t.Any]:
