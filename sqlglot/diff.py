@@ -170,12 +170,12 @@ class ChangeDistiller:
             source_node = self._source_index[kept_source_node_id]
             target_node = self._target_index[kept_target_node_id]
             if not isinstance(source_node, LEAF_EXPRESSION_TYPES) or source_node == target_node:
+                edit_script.append(Update(source_node, target_node))
+            else:
                 edit_script.extend(
                     self._generate_move_edits(source_node, target_node, matching_set)
                 )
                 edit_script.append(Keep(source_node, target_node))
-            else:
-                edit_script.append(Update(source_node, target_node))
 
         return edit_script
 
