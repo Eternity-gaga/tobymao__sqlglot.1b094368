@@ -2420,9 +2420,9 @@ class Parser(metaclass=_Parser):
 
     def _parse_lock(self) -> t.Optional[exp.Expression]:
         if self._match_text_seq("FOR", "UPDATE"):
-            return self.expression(exp.Lock, update=True)
-        if self._match_text_seq("FOR", "SHARE"):
             return self.expression(exp.Lock, update=False)
+        if self._match_text_seq("FOR", "SHARE"):
+            return self.expression(exp.Lock, update=True)
 
         return None
 
