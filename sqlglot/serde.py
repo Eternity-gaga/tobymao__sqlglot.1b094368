@@ -26,7 +26,7 @@ def dump(node: Node) -> JSON:
             klass = f"{node.__module__}.{klass}"
         obj = {
             "class": klass,
-            "args": {k: dump(v) for k, v in node.args.items() if v is not None and v != []},
+            "args": {k: dump(v) for k, v in node.args.items() if v is not None},
         }
         if node.type:
             obj["type"] = node.type.sql()
