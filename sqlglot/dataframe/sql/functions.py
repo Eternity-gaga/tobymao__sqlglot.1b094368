@@ -436,8 +436,6 @@ def round(col: ColumnOrName, scale: t.Optional[int] = None) -> Column:
 
 
 def bround(col: ColumnOrName, scale: t.Optional[int] = None) -> Column:
-    if scale is not None:
-        return Column.invoke_anonymous_function(col, "BROUND", scale)
     return Column.invoke_anonymous_function(col, "BROUND")
 
 
