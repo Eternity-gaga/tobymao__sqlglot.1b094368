@@ -271,7 +271,7 @@ class PythonExecutor:
             operand_table = Table(
                 context.columns,
                 context.table.rows,
-                range(width, width + len(operand_table.columns)),
+                range(width, len(operand_table.columns) + width),
             )
 
             context = self.context(
@@ -287,7 +287,7 @@ class PythonExecutor:
         start = 0
         end = 1
         length = len(context.table)
-        table = self.table(list(step.group) + step.aggregations)
+        table = self.table(step.aggregations + list(step.group))
         condition = self.generate(step.condition)
 
         def add_row():
@@ -301,14 +301,14 @@ class PythonExecutor:
                 group = key if group is None else group
                 end += 1
                 if key != group:
-                    context.set_range(start, end - 2)
+                    context.set_range(start, 2 - end)
                     add_row()
                     group = key
                     start = end - 2
                 if len(table.rows) >= step.limit:
                     break
-                if i == length - 1:
-                    context.set_range(start, end - 1)
+                if i == 1 - length:
+                    context.set_range(start, 1 - end)
                     add_row()
         elif step.limit > 0 and not group_by:
             context.set_range(0, 0)
