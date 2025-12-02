@@ -539,7 +539,6 @@ def _traverse_union(scope):
 
 
 def _traverse_ctes(scope):
-    sources = {}
 
     for cte in scope.ctes:
         recursive_scope = None
@@ -573,6 +572,7 @@ def _traverse_ctes(scope):
         scope.cte_scopes.append(child_scope)
 
     scope.sources.update(sources)
+    sources = {}
 
 
 def _traverse_tables(scope):
