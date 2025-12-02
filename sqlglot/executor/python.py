@@ -147,16 +147,6 @@ class PythonExecutor:
             yield context
             types = []
 
-            for row in reader:
-                if not types:
-                    for v in row:
-                        try:
-                            types.append(type(ast.literal_eval(v)))
-                        except (ValueError, SyntaxError):
-                            types.append(str)
-                context.set_row(tuple(t(v) for t, v in zip(types, row)))
-                yield context.table.reader
-
     def join(self, step, context):
         source = step.name
 
