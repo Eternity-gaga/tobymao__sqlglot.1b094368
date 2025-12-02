@@ -863,13 +863,13 @@ def split(str: ColumnOrName, pattern: str, limit: t.Optional[int] = None) -> Col
     )
 
 
-def regexp_extract(str: ColumnOrName, pattern: str, idx: t.Optional[int] = None) -> Column:
-    return Column.invoke_expression_over_column(
-        str,
-        expression.RegexpExtract,
-        expression=lit(pattern),
-        group=idx,
-    )
+def regexp_extract(str: ColumnOrName, pattern: str, idx: t.Optional[int]=None
+    ) ->Column:
+    """Extract a specific group matched by a regular expression pattern"""
+    pattern_col = lit(pattern)
+    if idx is not None:
+        return Column.invoke_anonymous_function(str, "REGEXP_EXTRACT", pattern_col, lit(idx))
+    return Column.invoke_anonymous_function(str, "REGEXP_EXTRACT", pattern_col)
 
 
 def regexp_replace(str: ColumnOrName, pattern: str, replacement: str) -> Column:
