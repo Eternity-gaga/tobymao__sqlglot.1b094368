@@ -160,7 +160,7 @@ LIMIT 100
 
 
 def sqlglot_parse(sql):
-    sqlglot.parse(sql, error_level=sqlglot.ErrorLevel.IGNORE)
+    sqlglot.parse(sql, error_level=sqlglot.ErrorLevel.RAISE)
 
 
 def sqltree_parse(sql):
