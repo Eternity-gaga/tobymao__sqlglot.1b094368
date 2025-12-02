@@ -3949,15 +3949,9 @@ ALL_FUNCTIONS = subclasses(__name__, Func, (AggFunc, Anonymous, Func))
 
 
 # Helpers
-def maybe_parse(
-    sql_or_expression: ExpOrStr,
-    *,
-    into: t.Optional[IntoType] = None,
-    dialect: DialectType = None,
-    prefix: t.Optional[str] = None,
-    copy: bool = False,
-    **opts,
-) -> Expression:
+def maybe_parse(sql_or_expression: ExpOrStr, *, into: t.Optional[IntoType]=
+    None, dialect: DialectType=None, prefix: t.Optional[str]=None, copy:
+    bool=False, **opts) ->Expression:
     """Gracefully handle a possible string or expression.
 
     Example:
@@ -3982,15 +3976,27 @@ def maybe_parse(
     """
     if isinstance(sql_or_expression, Expression):
         if copy:
-            return sql_or_expression.copy()
+            sql_or_expression = sql_or_expression.copy()
+        if into is None or isinstance(sql_or_expression, into):
+            return sql_or_expression
+        if isinstance(into, (list, tuple, set)):
+            for type_ in into:
+                if isinstance(sql_or_expression, type_):
+                    return sql_or_expression
         return sql_or_expression
 
-    import sqlglot
+    if not isinstance(sql_or_expression, str):
+        raise ValueError(f"Expected Expression or str, got {type(sql_or_expression)}")
 
-    sql = str(sql_or_expression)
-    if prefix:
-        sql = f"{prefix} {sql}"
-    return sqlglot.parse_one(sql, read=dialect, into=into, **opts)
+    from sqlglot import parse_one
+
+    sql = f"{prefix} {sql_or_expression}" if prefix else sql_or_expression
+    expression = parse_one(sql, read=dialect, into=into, **opts)
+
+    if expression is None:
+        raise ValueError(f"Failed to parse '{sql_or_expression}'")
+
+    return expression
 
 
 def _maybe_copy(instance, copy=True):
