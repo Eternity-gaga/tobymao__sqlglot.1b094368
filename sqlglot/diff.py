@@ -138,27 +138,38 @@ class ChangeDistiller:
         self.t = t
         self._sql_generator = Dialect().generator()
 
-    def diff(
-        self,
-        source: exp.Expression,
-        target: exp.Expression,
-        matchings: t.List[t.Tuple[exp.Expression, exp.Expression]] | None = None,
-    ) -> t.List[Edit]:
-        matchings = matchings or []
-        pre_matched_nodes = {id(s): id(t) for s, t in matchings}
-        if len({n for pair in pre_matched_nodes.items() for n in pair}) != 2 * len(matchings):
-            raise ValueError("Each node can be referenced at most once in the list of matchings")
+    def _compute_leaf_matching_set(self) -> t.Set[t.Tuple[int, int]]:
+        candidate_matchings: t.List[t.Tuple[float, int, exp.Expression, exp.Expression]] = []
+        source_leaves = list(_get_leaves(self._source))
+        target_leaves = list(_get_leaves(self._target))
+        for source_leaf in source_leaves:
+            for target_leaf in target_leaves:
+                if _is_same_type(source_leaf, target_leaf):
+                    similarity_score = self._dice_coefficient(source_leaf, target_leaf)
+                    if similarity_score >= self.f:
+                        heappush(
+                            candidate_matchings,
+                            (
+                                -similarity_score,
+                                len(candidate_matchings),
+                                source_leaf,
+                                target_leaf,
+                            ),
+                        )
 
-        self._source = source
-        self._target = target
-        self._source_index = {id(n[0]): n[0] for n in source.bfs()}
-        self._target_index = {id(n[0]): n[0] for n in target.bfs()}
-        self._unmatched_source_nodes = set(self._source_index) - set(pre_matched_nodes)
-        self._unmatched_target_nodes = set(self._target_index) - set(pre_matched_nodes.values())
-        self._bigram_histo_cache: t.Dict[int, t.DefaultDict[str, int]] = {}
+        # Pick best matchings based on the highest score
+        matching_set = set()
+        while candidate_matchings:
+            _, _, source_leaf, target_leaf = heappop(candidate_matchings)
+            if (
+                id(source_leaf) in self._unmatched_source_nodes
+                and id(target_leaf) in self._unmatched_target_nodes
+            ):
+                matching_set.add((id(source_leaf), id(target_leaf)))
+                self._unmatched_source_nodes.remove(id(source_leaf))
+                self._unmatched_target_nodes.remove(id(target_leaf))
 
-        matching_set = self._compute_matching_set() | {(s, t) for s, t in pre_matched_nodes.items()}
-        return self._generate_edit_script(matching_set)
+        return matching_set
 
     def _generate_edit_script(self, matching_set: t.Set[t.Tuple[int, int]]) -> t.List[Edit]:
         edit_script: t.List[Edit] = []
@@ -178,21 +189,6 @@ class ChangeDistiller:
                 edit_script.append(Update(source_node, target_node))
 
         return edit_script
-
-    def _generate_move_edits(
-        self, source: exp.Expression, target: exp.Expression, matching_set: t.Set[t.Tuple[int, int]]
-    ) -> t.List[Move]:
-        source_args = [id(e) for e in _expression_only_args(source)]
-        target_args = [id(e) for e in _expression_only_args(target)]
-
-        args_lcs = set(_lcs(source_args, target_args, lambda l, r: (l, r) in matching_set))
-
-        move_edits = []
-        for a in source_args:
-            if a not in args_lcs and a not in self._unmatched_source_nodes:
-                move_edits.append(Move(self._source_index[a]))
-
-        return move_edits
 
     def _compute_matching_set(self) -> t.Set[t.Tuple[int, int]]:
         leaves_matching_set = self._compute_leaf_matching_set()
@@ -239,38 +235,42 @@ class ChangeDistiller:
 
         return matching_set
 
-    def _compute_leaf_matching_set(self) -> t.Set[t.Tuple[int, int]]:
-        candidate_matchings: t.List[t.Tuple[float, int, exp.Expression, exp.Expression]] = []
-        source_leaves = list(_get_leaves(self._source))
-        target_leaves = list(_get_leaves(self._target))
-        for source_leaf in source_leaves:
-            for target_leaf in target_leaves:
-                if _is_same_type(source_leaf, target_leaf):
-                    similarity_score = self._dice_coefficient(source_leaf, target_leaf)
-                    if similarity_score >= self.f:
-                        heappush(
-                            candidate_matchings,
-                            (
-                                -similarity_score,
-                                len(candidate_matchings),
-                                source_leaf,
-                                target_leaf,
-                            ),
-                        )
+    def diff(
+        self,
+        source: exp.Expression,
+        target: exp.Expression,
+        matchings: t.List[t.Tuple[exp.Expression, exp.Expression]] | None = None,
+    ) -> t.List[Edit]:
+        matchings = matchings or []
+        pre_matched_nodes = {id(s): id(t) for s, t in matchings}
+        if len({n for pair in pre_matched_nodes.items() for n in pair}) != 2 * len(matchings):
+            raise ValueError("Each node can be referenced at most once in the list of matchings")
 
-        # Pick best matchings based on the highest score
-        matching_set = set()
-        while candidate_matchings:
-            _, _, source_leaf, target_leaf = heappop(candidate_matchings)
-            if (
-                id(source_leaf) in self._unmatched_source_nodes
-                and id(target_leaf) in self._unmatched_target_nodes
-            ):
-                matching_set.add((id(source_leaf), id(target_leaf)))
-                self._unmatched_source_nodes.remove(id(source_leaf))
-                self._unmatched_target_nodes.remove(id(target_leaf))
+        self._source = source
+        self._target = target
+        self._source_index = {id(n[0]): n[0] for n in source.bfs()}
+        self._target_index = {id(n[0]): n[0] for n in target.bfs()}
+        self._unmatched_source_nodes = set(self._source_index) - set(pre_matched_nodes)
+        self._unmatched_target_nodes = set(self._target_index) - set(pre_matched_nodes.values())
+        self._bigram_histo_cache: t.Dict[int, t.DefaultDict[str, int]] = {}
 
-        return matching_set
+        matching_set = self._compute_matching_set() | {(s, t) for s, t in pre_matched_nodes.items()}
+        return self._generate_edit_script(matching_set)
+
+    def _generate_move_edits(
+        self, source: exp.Expression, target: exp.Expression, matching_set: t.Set[t.Tuple[int, int]]
+    ) -> t.List[Move]:
+        source_args = [id(e) for e in _expression_only_args(source)]
+        target_args = [id(e) for e in _expression_only_args(target)]
+
+        args_lcs = set(_lcs(source_args, target_args, lambda l, r: (l, r) in matching_set))
+
+        move_edits = []
+        for a in source_args:
+            if a not in args_lcs and a not in self._unmatched_source_nodes:
+                move_edits.append(Move(self._source_index[a]))
+
+        return move_edits
 
     def _dice_coefficient(self, source: exp.Expression, target: exp.Expression) -> float:
         source_histo = self._bigram_histo(source)
