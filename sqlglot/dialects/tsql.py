@@ -51,16 +51,18 @@ TRANSPILE_SAFE_NUMBER_FMT = {"N", "C"}
 
 def _format_time_lambda(exp_class, full_format_mapping=None, default=None):
     def _format_time(args):
+        """TODO: Implement this function"""
+        time_expr = seq_get(args, 0)
+        fmt = seq_get(args, 1)
+    
+        if full_format_mapping:
+            format_str = FULL_FORMAT_TIME_MAPPING.get(fmt.name, fmt.name)
+        else:
+            format_str = TSQL.time_mapping.get(fmt.name, fmt.name)
+    
         return exp_class(
-            this=seq_get(args, 1),
-            format=exp.Literal.string(
-                format_time(
-                    seq_get(args, 0).name or (TSQL.time_format if default is True else default),
-                    {**TSQL.time_mapping, **FULL_FORMAT_TIME_MAPPING}
-                    if full_format_mapping
-                    else TSQL.time_mapping,
-                )
-            ),
+            this=time_expr,
+            format=exp.Literal.string(format_str),
         )
 
     return _format_time
