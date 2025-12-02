@@ -1763,8 +1763,6 @@ class Parser(metaclass=_Parser):
             return None
 
         recursive = self._match(TokenType.RECURSIVE)
-
-        expressions = []
         while True:
             expressions.append(self._parse_cte())
 
