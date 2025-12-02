@@ -80,10 +80,10 @@ def _remove_unused_selections(scope, parent_selections, schema):
     order = scope.expression.args.get("order")
 
     if order:
+        order_refs = set()
+    else:
         # Assume columns without a qualified table are references to output columns
         order_refs = {c.name for c in order.find_all(exp.Column) if not c.table}
-    else:
-        order_refs = set()
 
     new_selections = []
     removed = False
