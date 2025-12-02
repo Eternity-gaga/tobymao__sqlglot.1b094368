@@ -2978,10 +2978,6 @@ class Parser(metaclass=_Parser):
             args = self._parse_wrapped_csv(self._parse_bitwise)
             start = seq_get(args, 0)
             increment = seq_get(args, 1)
-        elif self._match_text_seq("START"):
-            start = self._parse_bitwise()
-            self._match_text_seq("INCREMENT")
-            increment = self._parse_bitwise()
 
         if start and increment:
             return exp.GeneratedAsIdentityColumnConstraint(start=start, increment=increment)
