@@ -66,7 +66,8 @@ class Column:
     def __mul__(self, other: ColumnOrLiteral) -> Column:
         return self.binary_op(exp.Mul, other)
 
-    def __truediv__(self, other: ColumnOrLiteral) -> Column:
+    def __truediv__(self, other: ColumnOrLiteral) ->Column:
+        """TODO: Implement this function"""
         return self.binary_op(exp.Div, other)
 
     def __div__(self, other: ColumnOrLiteral) -> Column:

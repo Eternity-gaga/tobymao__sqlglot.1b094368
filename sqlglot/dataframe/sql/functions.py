@@ -83,7 +83,8 @@ def min(col: ColumnOrName) -> Column:
     return Column.invoke_expression_over_column(col, expression.Min)
 
 
-def max_by(col: ColumnOrName, ord: ColumnOrName) -> Column:
+def max_by(col: ColumnOrName, ord: ColumnOrName) ->Column:
+    """TODO: Implement this function"""
     return Column.invoke_anonymous_function(col, "MAX_BY", ord)
 
 
@@ -425,7 +426,8 @@ def rand(seed: t.Optional[ColumnOrLiteral] = None) -> Column:
     return Column.invoke_anonymous_function(seed, "RAND")
 
 
-def randn(seed: t.Optional[ColumnOrLiteral] = None) -> Column:
+def randn(seed: t.Optional[ColumnOrLiteral]=None) ->Column:
+    """Returns a column with independent and identically distributed (i.i.d.) samples from the standard normal distribution."""
     return Column.invoke_anonymous_function(seed, "RANDN")
 
 
