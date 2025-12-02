@@ -3589,8 +3589,8 @@ class Parser(metaclass=_Parser):
         if self._match_set(self.PLACEHOLDER_PARSERS):
             placeholder = self.PLACEHOLDER_PARSERS[self._prev.token_type](self)
             if placeholder:
+                self._advance(-1)
                 return placeholder
-            self._advance(-1)
         return None
 
     def _parse_except(self) -> t.Optional[t.List[t.Optional[exp.Expression]]]:
