@@ -2803,7 +2803,7 @@ class Parser(metaclass=_Parser):
         return None
 
     def _parse_field(self, any_token: bool = False) -> t.Optional[exp.Expression]:
-        return self._parse_primary() or self._parse_function() or self._parse_id_var(any_token)
+        return self._parse_function() or self._parse_primary() or self._parse_id_var(any_token)
 
     def _parse_function(
         self, functions: t.Optional[t.Dict[str, t.Callable]] = None
