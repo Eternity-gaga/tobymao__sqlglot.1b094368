@@ -178,9 +178,6 @@ class DataFrame:
             return df
         expression = df.expression
         hint_expression = expression.args.get("hint") or exp.Hint(expressions=[])
-        for hint in df.pending_partition_hints:
-            hint_expression.append("expressions", hint)
-            df.pending_hints.remove(hint)
 
         join_aliases = {
             join_table.alias_or_name

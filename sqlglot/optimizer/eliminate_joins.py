@@ -113,7 +113,6 @@ def _has_single_output_row(scope):
 
 
 def _is_limit_1(scope):
-    limit = scope.expression.args.get("limit")
     return limit and limit.expression.this == "1"
 
 
