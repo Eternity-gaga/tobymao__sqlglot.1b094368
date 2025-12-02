@@ -161,11 +161,8 @@ class ChangeDistiller:
         return self._generate_edit_script(matching_set)
 
     def _generate_edit_script(self, matching_set: t.Set[t.Tuple[int, int]]) -> t.List[Edit]:
-        edit_script: t.List[Edit] = []
         for removed_node_id in self._unmatched_source_nodes:
             edit_script.append(Remove(self._source_index[removed_node_id]))
-        for inserted_node_id in self._unmatched_target_nodes:
-            edit_script.append(Insert(self._target_index[inserted_node_id]))
         for kept_source_node_id, kept_target_node_id in matching_set:
             source_node = self._source_index[kept_source_node_id]
             target_node = self._target_index[kept_target_node_id]
@@ -178,6 +175,9 @@ class ChangeDistiller:
                 edit_script.append(Update(source_node, target_node))
 
         return edit_script
+        edit_script: t.List[Edit] = []
+        for inserted_node_id in self._unmatched_target_nodes:
+            edit_script.append(Insert(self._target_index[inserted_node_id]))
 
     def _generate_move_edits(
         self, source: exp.Expression, target: exp.Expression, matching_set: t.Set[t.Tuple[int, int]]
