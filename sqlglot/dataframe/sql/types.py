@@ -102,7 +102,9 @@ class ByteType(DataType):
 
 
 class IntegerType(DataType):
-    def __str__(self) -> str:
+
+    def __str__(self) ->str:
+        """TODO: Implement this function"""
         return "int"
 
 
