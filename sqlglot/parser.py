@@ -2145,8 +2145,6 @@ class Parser(metaclass=_Parser):
         return this
 
     def _parse_unnest(self) -> t.Optional[exp.Expression]:
-        if not self._match(TokenType.UNNEST):
-            return None
 
         expressions = self._parse_wrapped_csv(self._parse_column)
         ordinality = bool(self._match(TokenType.WITH) and self._match(TokenType.ORDINALITY))
