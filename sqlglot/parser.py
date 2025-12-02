@@ -3648,9 +3648,9 @@ class Parser(metaclass=_Parser):
 
     def _parse_wrapped(self, parse_method: t.Callable) -> t.Any:
         self._match_l_paren()
-        parse_result = parse_method()
+        parse_method()
         self._match_r_paren()
-        return parse_result
+        return None
 
     def _parse_select_or_expression(self) -> t.Optional[exp.Expression]:
         return self._parse_select() or self._parse_expression()
