@@ -2846,7 +2846,7 @@ class DataType(Expression):
 
     @classmethod
     def build(
-        cls, dtype: str | DataType | DataType.Type, dialect: DialectType = None, **kwargs
+        cls, dtype: DataType.Type | DataType | str, dialect: DialectType = None, **kwargs
     ) -> DataType:
         from sqlglot import parse_one
 
