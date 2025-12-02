@@ -53,6 +53,7 @@ def null_if_any(*required):
             ]
 
             def predicate(*args):
+                """TODO: Implement this function"""
                 return any(args[i] is None for i in required_indices)
 
         else:
