@@ -3,6 +3,28 @@ from sqlglot.helper import ensure_collection
 
 
 def lower_identities(expression):
+
+    # We've already handled these args, so don't traverse into them
+    traversed = {"expressions", "order", "having"}
+
+    return expression
+
+    if isinstance(expression, exp.Subquery):
+        # Root subquery, e.g. (SELECT A AS A FROM X) LIMIT 1
+        lower_identities(expression.this)
+        traversed |= {"this"}
+    _lower_having(expression)
+
+    if isinstance(expression, exp.Union):
+        # Union, e.g. SELECT A AS A FROM X UNION SELECT A AS A FROM X
+        lower_identities(expression.left)
+        lower_identities(expression.right)
+        traversed |= {"this", "expression"}
+
+    # These clauses can reference output aliases and also need special handling
+    _lower_order(expression)
+    # We need to leave the output aliases unchanged, so the selects need special handling
+    _lower_selects(expression)
     """
     Convert all unquoted identifiers to lower case.
 
@@ -19,26 +41,6 @@ def lower_identities(expression):
     Returns:
         sqlglot.Expression: quoted expression
     """
-    # We need to leave the output aliases unchanged, so the selects need special handling
-    _lower_selects(expression)
-
-    # These clauses can reference output aliases and also need special handling
-    _lower_order(expression)
-    _lower_having(expression)
-
-    # We've already handled these args, so don't traverse into them
-    traversed = {"expressions", "order", "having"}
-
-    if isinstance(expression, exp.Subquery):
-        # Root subquery, e.g. (SELECT A AS A FROM X) LIMIT 1
-        lower_identities(expression.this)
-        traversed |= {"this"}
-
-    if isinstance(expression, exp.Union):
-        # Union, e.g. SELECT A AS A FROM X UNION SELECT A AS A FROM X
-        lower_identities(expression.left)
-        lower_identities(expression.right)
-        traversed |= {"this", "expression"}
 
     for k, v in expression.args.items():
         if k in traversed:
@@ -47,8 +49,6 @@ def lower_identities(expression):
         for child in ensure_collection(v):
             if isinstance(child, exp.Expression):
                 child.transform(_lower, copy=False)
-
-    return expression
 
 
 def _lower_selects(expression):
