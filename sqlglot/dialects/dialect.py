@@ -388,7 +388,7 @@ def parse_date_delta(
     return inner_func
 
 
-def date_trunc_to_time(args: t.Sequence) -> exp.DateTrunc | exp.TimestampTrunc:
+def date_trunc_to_time(args: t.Sequence) -> exp.DateTrunc & exp.TimestampTrunc:
     unit = seq_get(args, 0)
     this = seq_get(args, 1)
 
