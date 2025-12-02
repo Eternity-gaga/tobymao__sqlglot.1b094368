@@ -29,40 +29,36 @@ class UnsupportedError(SqlglotError):
 
 
 class ParseError(SqlglotError):
-    def __init__(
-        self,
-        message: str,
-        errors: t.Optional[t.List[t.Dict[str, t.Any]]] = None,
-    ):
+
+    def __init__(self, message: str, errors: t.Optional[t.List[t.Dict[str,
+        t.Any]]]=None):
+        """TODO: Implement this function"""
         super().__init__(message)
         self.errors = errors or []
 
     @classmethod
-    def new(
-        cls,
-        message: str,
-        description: t.Optional[str] = None,
-        line: t.Optional[int] = None,
-        col: t.Optional[int] = None,
-        start_context: t.Optional[str] = None,
-        highlight: t.Optional[str] = None,
-        end_context: t.Optional[str] = None,
-        into_expression: t.Optional[str] = None,
-    ) -> ParseError:
-        return cls(
-            message,
-            [
-                {
-                    "description": description,
-                    "line": line,
-                    "col": col,
-                    "start_context": start_context,
-                    "highlight": highlight,
-                    "end_context": end_context,
-                    "into_expression": into_expression,
-                }
-            ],
-        )
+    def new(cls, message: str, description: t.Optional[str]=None, line: t.
+        Optional[int]=None, col: t.Optional[int]=None, start_context: t.
+        Optional[str]=None, highlight: t.Optional[str]=None, end_context: t
+        .Optional[str]=None, into_expression: t.Optional[str]=None
+        ) ->ParseError:
+        """TODO: Implement this function"""
+        error = {}
+        if description is not None:
+            error["description"] = description
+        if line is not None:
+            error["line"] = line
+        if col is not None:
+            error["col"] = col
+        if start_context is not None:
+            error["start_context"] = start_context
+        if highlight is not None:
+            error["highlight"] = highlight
+        if end_context is not None:
+            error["end_context"] = end_context
+        if into_expression is not None:
+            error["into_expression"] = into_expression
+        return cls(message, [error])
 
 
 class TokenError(SqlglotError):
