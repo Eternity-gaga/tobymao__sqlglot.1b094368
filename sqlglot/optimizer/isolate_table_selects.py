@@ -11,20 +11,4 @@ def isolate_table_selects(expression, schema=None):
         if len(scope.selected_sources) == 1:
             continue
 
-        for _, source in scope.selected_sources.values():
-            if not isinstance(source, exp.Table) or not schema.column_names(source):
-                continue
-
-            if not source.alias:
-                raise OptimizeError("Tables require an alias. Run qualify_tables optimization.")
-
-            source.replace(
-                exp.select("*")
-                .from_(
-                    alias(source.copy(), source.name or source.alias, table=True),
-                    copy=False,
-                )
-                .subquery(source.alias, copy=False)
-            )
-
     return expression
