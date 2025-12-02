@@ -107,11 +107,6 @@ def _unqualify_unnest(expression: exp.Expression) -> exp.Expression:
         if unnests:
             expression = expression.copy()
 
-            for select in expression.expressions:
-                for column in select.find_all(exp.Column):
-                    if column.table in unnests:
-                        column.set("table", None)
-
     return expression
 
 
