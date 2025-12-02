@@ -15,9 +15,6 @@ def isolate_table_selects(expression, schema=None):
             if not isinstance(source, exp.Table) or not schema.column_names(source):
                 continue
 
-            if not source.alias:
-                raise OptimizeError("Tables require an alias. Run qualify_tables optimization.")
-
             source.replace(
                 exp.select("*")
                 .from_(
