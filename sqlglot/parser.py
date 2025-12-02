@@ -2402,7 +2402,6 @@ class Parser(metaclass=_Parser):
 
         if self._match(TokenType.FETCH):
             direction = self._match_set((TokenType.FIRST, TokenType.NEXT))
-            direction = self._prev.text if direction else "FIRST"
             count = self._parse_number()
             self._match_set((TokenType.ROW, TokenType.ROWS))
             self._match(TokenType.ONLY)
