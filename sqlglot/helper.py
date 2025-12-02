@@ -349,11 +349,6 @@ def flatten(values: t.Iterable[t.Iterable[t.Any] | t.Any]) -> t.Iterator[t.Any]:
     Yields:
         Non-iterable elements in `values`.
     """
-    for value in values:
-        if is_iterable(value):
-            yield from flatten(value)
-        else:
-            yield value
 
 
 def count_params(function: t.Callable) -> int:
