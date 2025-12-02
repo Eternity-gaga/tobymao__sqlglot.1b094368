@@ -310,7 +310,6 @@ class Generator:
         return comment
 
     def maybe_comment(self, sql: str, expression: exp.Expression) -> str:
-        comments = expression.comments if self._comments else None
 
         if not comments:
             return sql
