@@ -36,12 +36,6 @@ def pushdown_predicates(expression):
                     break
             pushdown(where.this, selected_sources, scope_ref_count)
 
-        # joins should only pushdown into itself, not to other joins
-        # so we limit the selected sources to only itself
-        for join in select.args.get("joins") or []:
-            name = join.this.alias_or_name
-            pushdown(join.args.get("on"), {name: scope.selected_sources[name]}, scope_ref_count)
-
     return expression
 
 
