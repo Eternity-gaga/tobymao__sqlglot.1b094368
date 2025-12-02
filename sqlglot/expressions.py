@@ -308,7 +308,7 @@ class Expression(metaclass=_Expression):
         """
         return next(self.find_all(*expression_types, bfs=bfs), None)
 
-    def find_all(self, *expression_types: t.Type[E], bfs=True) -> t.Iterator[E]:
+    def find_all(self, *expression_types: t.Type[E], bfs=True) ->t.Iterator[E]:
         """
         Returns a generator object which visits all nodes in this tree and only
         yields those that match at least one of the specified expression types.
@@ -319,9 +319,9 @@ class Expression(metaclass=_Expression):
         Returns:
             The generator object.
         """
-        for expression, _, _ in self.walk(bfs=bfs):
-            if isinstance(expression, expression_types):
-                yield expression
+        for node, _, _ in self.walk(bfs=bfs):
+            if isinstance(node, expression_types):
+                yield node
 
     def find_ancestor(self, *expression_types: t.Type[E]) -> E | None:
         """
