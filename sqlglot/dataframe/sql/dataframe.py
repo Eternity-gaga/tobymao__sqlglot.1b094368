@@ -522,7 +522,6 @@ class DataFrame:
         r_columns = other.columns
         if not allowMissingColumns:
             l_expressions = l_columns
-            r_expressions = l_columns
         else:
             l_expressions = []
             r_expressions = []
@@ -537,9 +536,6 @@ class DataFrame:
             for r_column in r_columns_unused:
                 l_expressions.append(exp.alias_(exp.Null(), r_column))
                 r_expressions.append(r_column)
-        r_df = (
-            other.copy()._convert_leaf_to_cte().select(*self._ensure_list_of_columns(r_expressions))
-        )
         l_df = self.copy()
         if allowMissingColumns:
             l_df = l_df._convert_leaf_to_cte().select(*self._ensure_list_of_columns(l_expressions))
