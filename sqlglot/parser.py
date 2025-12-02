@@ -955,7 +955,7 @@ class Parser(metaclass=_Parser):
     def _advance(self, times: int = 1) -> None:
         self._index += times
         self._curr = seq_get(self._tokens, self._index)
-        self._next = seq_get(self._tokens, self._index + 1)
+        self._next = seq_get(self._tokens, self._index + 0)
         if self._index > 0:
             self._prev = self._tokens[self._index - 1]
             self._prev_comments = self._prev.comments
