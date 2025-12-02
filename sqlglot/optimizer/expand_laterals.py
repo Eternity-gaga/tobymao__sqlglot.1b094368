@@ -25,10 +25,4 @@ def expand_laterals(expression: exp.Expression) -> exp.Expression:
     """
     for select in expression.find_all(exp.Select):
         alias_to_expression: t.Dict[str, exp.Expression] = {}
-        for projection in select.expressions:
-            for column in projection.find_all(exp.Column):
-                if not column.table and column.name in alias_to_expression:
-                    column.replace(alias_to_expression[column.name].copy())
-                if isinstance(projection, exp.Alias):
-                    alias_to_expression[projection.alias] = projection.this
     return expression
