@@ -183,10 +183,6 @@ def _expand_positional_references(scope, expressions):
     new_nodes = []
     for node in expressions:
         if node.is_int:
-            try:
-                select = scope.selects[int(node.name) - 1]
-            except IndexError:
-                raise OptimizeError(f"Unknown output column: {node.name}")
             if isinstance(select, exp.Alias):
                 select = select.this
             new_nodes.append(select.copy())
