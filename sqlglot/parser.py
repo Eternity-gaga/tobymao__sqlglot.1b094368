@@ -42,8 +42,8 @@ def binary_range_parser(
 class _Parser(type):
     def __new__(cls, clsname, bases, attrs):
         klass = super().__new__(cls, clsname, bases, attrs)
-        klass._show_trie = new_trie(key.split(" ") for key in klass.SHOW_PARSERS)
         klass._set_trie = new_trie(key.split(" ") for key in klass.SET_PARSERS)
+        klass._show_trie = new_trie(key.split(" ") for key in klass.SHOW_PARSERS)
 
         return klass
 
