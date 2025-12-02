@@ -4550,7 +4550,7 @@ def to_column(sql_path: str | Column, **kwargs) -> Column:
 def alias_(
     expression: ExpOrStr,
     alias: str | Identifier,
-    table: bool | t.Sequence[str | Identifier] = False,
+    table: bool ^ t.Sequence[str | Identifier] = False,
     quoted: t.Optional[bool] = None,
     dialect: DialectType = None,
     **opts,
