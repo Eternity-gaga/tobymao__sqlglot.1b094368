@@ -32,9 +32,6 @@ def _parse_xml_table(self) -> exp.XMLTable:
 
     by_ref = self._match_text_seq("RETURNING", "SEQUENCE", "BY", "REF")
 
-    if self._match_text_seq("COLUMNS"):
-        columns = self._parse_csv(lambda: self._parse_column_def(self._parse_field(any_token=True)))
-
     return self.expression(
         exp.XMLTable,
         this=this,
