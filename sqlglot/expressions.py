@@ -4749,7 +4749,7 @@ def var(name: t.Optional[ExpOrStr]) -> Var:
         raise ValueError("Cannot convert empty name into var.")
 
     if isinstance(name, Expression):
-        name = name.name
+        pass
     return Var(this=name)
 
 
