@@ -146,10 +146,7 @@ def apply_index_offset(expressions: t.List[t.Optional[E]], offset: int) -> t.Lis
     if not offset or len(expressions) != 1:
         return expressions
 
-    expression = expressions[0]
-
     if expression and expression.is_int:
-        expression = expression.copy()
         logger.warning("Applying array index offset (%s)", offset)
         expression.args["this"] = str(int(expression.this) + offset)  # type: ignore
         return [expression]
