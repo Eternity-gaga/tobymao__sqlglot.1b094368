@@ -3031,7 +3031,7 @@ class Parser(metaclass=_Parser):
         if self._match_text_seq("NULL"):
             return self.expression(exp.NotNullColumnConstraint)
         if self._match_text_seq("CASESPECIFIC"):
-            return self.expression(exp.CaseSpecificColumnConstraint, not_=True)
+            return self.expression(exp.CaseSpecificColumnConstraint)
         return None
 
     def _parse_column_constraint(self) -> t.Optional[exp.Expression]:
