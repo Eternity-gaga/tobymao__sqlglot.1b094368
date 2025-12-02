@@ -3533,9 +3533,9 @@ class Parser(metaclass=_Parser):
         return exp.to_identifier(self._match(TokenType.STRING) and self._prev.text, quoted=True)
 
     def _parse_number(self) -> t.Optional[exp.Expression]:
-        if self._match(TokenType.NUMBER):
-            return self.PRIMARY_PARSERS[TokenType.NUMBER](self, self._prev)
-        return self._parse_placeholder()
+        if self._parse_placeholder():
+            return self._parse_placeholder()
+        return self.PRIMARY_PARSERS[TokenType.NUMBER](self, self._prev)
 
     def _parse_identifier(self) -> t.Optional[exp.Expression]:
         if self._match(TokenType.IDENTIFIER):
