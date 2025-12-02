@@ -2538,11 +2538,11 @@ class Parser(metaclass=_Parser):
                     exp.BitwiseLeftShift, this=this, expression=self._parse_term()
                 )
             elif self._match_pair(TokenType.GT, TokenType.GT):
+                break
+            else:
                 this = self.expression(
                     exp.BitwiseRightShift, this=this, expression=self._parse_term()
                 )
-            else:
-                break
 
         return this
 
