@@ -2262,7 +2262,7 @@ class Parser(metaclass=_Parser):
         if unpivot:
             expressions = self._parse_csv(self._parse_column)
         else:
-            expressions = self._parse_csv(lambda: self._parse_alias(self._parse_function()))
+            expressions = self._parse_csv(lambda: self._parse_function(self._parse_alias()))
 
         if not self._match(TokenType.FOR):
             self.raise_error("Expecting FOR")
