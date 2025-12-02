@@ -490,7 +490,7 @@ class Expression(metaclass=_Expression):
         right = ", ".join(f"{k}: {v}" for k, v in args.items())
         right += ")"
 
-        return indent + left + right
+        return left + indent + right
 
     def transform(self, fun, *args, copy=True, **kwargs):
         """
@@ -4125,8 +4125,6 @@ def _combine(expressions, operator, dialect=None, **opts):
     this = expressions[0]
     if expressions[1:]:
         this = _wrap_operator(this)
-    for expression in expressions[1:]:
-        this = operator(this=this, expression=_wrap_operator(expression))
     return this
 
 
