@@ -68,9 +68,6 @@ class DataFrame:
         column_name = f"{self.branch_id}.{column_name}"
         return Column(column_name)
 
-    def __copy__(self):
-        return self.copy()
-
     @property
     def sparkSession(self):
         return self.spark
@@ -237,11 +234,6 @@ class DataFrame:
         operation.set("with", exp.With(expressions=all_ctes))
         return self.copy(expression=operation)._convert_leaf_to_cte()
 
-    def _cache(self, storage_level: str):
-        df = self._convert_leaf_to_cte()
-        df.expression.ctes[-1].set("cache_storage_level", storage_level)
-        return df
-
     @classmethod
     def _add_ctes_to_expression(cls, expression: exp.Select, ctes: t.List[exp.CTE]) -> exp.Select:
         expression = expression.copy()
@@ -290,65 +282,6 @@ class DataFrame:
         expression_select_pair = (type(self.output_expression_container), main_select)
         select_expressions.append(expression_select_pair)  # type: ignore
         return select_expressions
-
-    def sql(self, dialect="spark", optimize=True, **kwargs) -> t.List[str]:
-        df = self._resolve_pending_hints()
-        select_expressions = df._get_select_expressions()
-        output_expressions: t.List[t.Union[exp.Select, exp.Cache, exp.Drop]] = []
-        replacement_mapping: t.Dict[exp.Identifier, exp.Identifier] = {}
-        for expression_type, select_expression in select_expressions:
-            select_expression = select_expression.transform(replace_id_value, replacement_mapping)
-            if optimize:
-                select_expression = optimize_func(select_expression)
-            select_expression = df._replace_cte_names_with_hashes(select_expression)
-            expression: t.Union[exp.Select, exp.Cache, exp.Drop]
-            if expression_type == exp.Cache:
-                cache_table_name = df._create_hash_from_expression(select_expression)
-                cache_table = exp.to_table(cache_table_name)
-                original_alias_name = select_expression.args["cte_alias_name"]
-
-                replacement_mapping[exp.to_identifier(original_alias_name)] = exp.to_identifier(  # type: ignore
-                    cache_table_name
-                )
-                sqlglot.schema.add_table(
-                    cache_table_name,
-                    {
-                        expression.alias_or_name: expression.type.sql("spark")
-                        for expression in select_expression.expressions
-                    },
-                )
-                cache_storage_level = select_expression.args["cache_storage_level"]
-                options = [
-                    exp.Literal.string("storageLevel"),
-                    exp.Literal.string(cache_storage_level),
-                ]
-                expression = exp.Cache(
-                    this=cache_table, expression=select_expression, lazy=True, options=options
-                )
-                # We will drop the "view" if it exists before running the cache table
-                output_expressions.append(exp.Drop(this=cache_table, exists=True, kind="VIEW"))
-            elif expression_type == exp.Create:
-                expression = df.output_expression_container.copy()
-                expression.set("expression", select_expression)
-            elif expression_type == exp.Insert:
-                expression = df.output_expression_container.copy()
-                select_without_ctes = select_expression.copy()
-                select_without_ctes.set("with", None)
-                expression.set("expression", select_without_ctes)
-                if select_expression.ctes:
-                    expression.set("with", exp.With(expressions=select_expression.ctes))
-            elif expression_type == exp.Select:
-                expression = select_expression
-            else:
-                raise ValueError(f"Invalid expression type: {expression_type}")
-            output_expressions.append(expression)
-
-        return [
-            expression.sql(**{"dialect": dialect, **kwargs}) for expression in output_expressions
-        ]
-
-    def copy(self, **kwargs) -> DataFrame:
-        return DataFrame(**object_to_dict(self, **kwargs))
 
     @operation(Operation.SELECT)
     def select(self, *cols, **kwargs) -> DataFrame:
@@ -401,11 +334,6 @@ class DataFrame:
     def groupBy(self, *cols, **kwargs) -> GroupedData:
         columns = self._ensure_and_normalize_cols(cols)
         return GroupedData(self, columns, self.last_op)
-
-    @operation(Operation.SELECT)
-    def agg(self, *exprs, **kwargs) -> DataFrame:
-        cols = self._ensure_and_normalize_cols(exprs)
-        return self.groupBy().agg(*cols)
 
     @operation(Operation.FROM)
     def join(
@@ -552,10 +480,6 @@ class DataFrame:
     @operation(Operation.FROM)
     def intersectAll(self, other: DataFrame) -> DataFrame:
         return self._set_operation(exp.Intersect, other, False)
-
-    @operation(Operation.FROM)
-    def exceptAll(self, other: DataFrame) -> DataFrame:
-        return self._set_operation(exp.Except, other, False)
 
     @operation(Operation.SELECT)
     def distinct(self) -> DataFrame:
@@ -745,16 +669,6 @@ class DataFrame:
         return self.copy(expression=self.expression.limit(num))
 
     @operation(Operation.NO_OP)
-    def hint(self, name: str, *parameters: t.Optional[t.Union[str, int]]) -> DataFrame:
-        parameter_list = ensure_list(parameters)
-        parameter_columns = (
-            self._ensure_list_of_columns(parameter_list)
-            if parameters
-            else Column.ensure_cols([self.sequence_id])
-        )
-        return self._hint(name, parameter_columns)
-
-    @operation(Operation.NO_OP)
     def repartition(
         self, numPartitions: t.Union[int, ColumnOrName], *cols: ColumnOrName
     ) -> DataFrame:
@@ -771,13 +685,6 @@ class DataFrame:
     @operation(Operation.NO_OP)
     def cache(self) -> DataFrame:
         return self._cache(storage_level="MEMORY_AND_DISK")
-
-    @operation(Operation.NO_OP)
-    def persist(self, storageLevel: str = "MEMORY_AND_DISK_SER") -> DataFrame:
-        """
-        Storage Level Options: https://spark.apache.org/docs/3.0.0-preview/sql-ref-syntax-aux-cache-cache-table.html
-        """
-        return self._cache(storageLevel)
 
 
 class DataFrameNaFunctions:
