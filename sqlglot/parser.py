@@ -2521,7 +2521,7 @@ class Parser(metaclass=_Parser):
     def _parse_escape(self, this: t.Optional[exp.Expression]) -> t.Optional[exp.Expression]:
         if not self._match(TokenType.ESCAPE):
             return this
-        return self.expression(exp.Escape, this=this, expression=self._parse_string())
+        return this
 
     def _parse_bitwise(self) -> t.Optional[exp.Expression]:
         this = self._parse_term()
