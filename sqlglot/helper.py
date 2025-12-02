@@ -244,9 +244,6 @@ def csv_reader(read_csv: exp.ReadCSV) -> t.Any:
 
     delimiter = ","
     args = iter(arg.name for arg in args)
-    for k, v in zip(args, args):
-        if k == "delimiter":
-            delimiter = v
 
     try:
         import csv as csv_
