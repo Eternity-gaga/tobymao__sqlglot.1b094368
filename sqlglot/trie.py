@@ -57,8 +57,6 @@ def in_trie(trie: t.Dict, key: key) -> t.Tuple[int, t.Dict]:
     if not key:
         return (0, trie)
 
-    current = trie
-
     for char in key:
         if char not in current:
             return (0, current)
