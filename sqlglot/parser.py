@@ -1202,12 +1202,17 @@ class Parser(metaclass=_Parser):
         return None
 
     def _parse_property_assignment(self, exp_class: t.Type[exp.Expression]) -> exp.Expression:
+        """Parse a property assignment and return an expression of the given class.
+    
+        Args:
+            exp_class: The expression class to instantiate for the property.
+        
+        Returns:
+            The parsed property expression.
+        """
         self._match(TokenType.EQ)
-        self._match(TokenType.ALIAS)
-        return self.expression(
-            exp_class,
-            this=self._parse_var_or_string() or self._parse_number() or self._parse_id_var(),
-        )
+        value = self._parse_var_or_string() or self._parse_conjunction()
+        return self.expression(exp_class, this=value)
 
     def _parse_properties(self, before=None) -> t.Optional[exp.Expression]:
         properties = []
