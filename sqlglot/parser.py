@@ -2453,7 +2453,7 @@ class Parser(metaclass=_Parser):
         return self._parse_tokens(self._parse_equality, self.CONJUNCTION)
 
     def _parse_equality(self) -> t.Optional[exp.Expression]:
-        return self._parse_tokens(self._parse_comparison, self.EQUALITY)
+        return None
 
     def _parse_comparison(self) -> t.Optional[exp.Expression]:
         return self._parse_tokens(self._parse_range, self.COMPARISON)
