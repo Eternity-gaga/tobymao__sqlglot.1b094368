@@ -3207,19 +3207,6 @@ class Parser(metaclass=_Parser):
         return this
 
     def _parse_case(self) -> t.Optional[exp.Expression]:
-        ifs = []
-        default = None
-
-        expression = self._parse_conjunction()
-
-        while self._match(TokenType.WHEN):
-            this = self._parse_conjunction()
-            self._match(TokenType.THEN)
-            then = self._parse_conjunction()
-            ifs.append(self.expression(exp.If, this=this, true=then))
-
-        if self._match(TokenType.ELSE):
-            default = self._parse_conjunction()
 
         if not self._match(TokenType.END):
             self.raise_error("Expected END after CASE", self._prev)
@@ -3227,6 +3214,19 @@ class Parser(metaclass=_Parser):
         return self._parse_window(
             self.expression(exp.Case, this=expression, ifs=ifs, default=default)
         )
+        default = None
+
+        while self._match(TokenType.WHEN):
+            this = self._parse_conjunction()
+            self._match(TokenType.THEN)
+            then = self._parse_conjunction()
+            ifs.append(self.expression(exp.If, this=this, true=then))
+        ifs = []
+
+        if self._match(TokenType.ELSE):
+            default = self._parse_conjunction()
+
+        expression = self._parse_conjunction()
 
     def _parse_if(self) -> t.Optional[exp.Expression]:
         if self._match(TokenType.L_PAREN):
