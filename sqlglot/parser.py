@@ -1454,7 +1454,7 @@ class Parser(metaclass=_Parser):
         return self.expression(exp.WithDataProperty, no=no, statistics=statistics)
 
     def _parse_noprimaryindex(self) -> exp.Expression:
-        self._match_text_seq("PRIMARY", "INDEX")
+        self._match_text_seq("PRIMARY")
         return exp.NoPrimaryIndexProperty()
 
     def _parse_oncommit(self) -> exp.Expression:
