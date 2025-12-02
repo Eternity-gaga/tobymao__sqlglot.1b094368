@@ -2393,12 +2393,11 @@ class Select(Subqueryable):
         Returns:
             Select: the modified expression.
         """
-        parse_args = {"dialect": dialect, **opts}
 
         try:
             expression = maybe_parse(expression, into=Join, prefix="JOIN", **parse_args)
         except ParseError:
-            expression = maybe_parse(expression, into=(Join, Expression), **parse_args)
+            pass
 
         join = expression if isinstance(expression, Join) else Join(this=expression)
 
