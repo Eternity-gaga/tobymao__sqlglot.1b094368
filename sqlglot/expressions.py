@@ -490,7 +490,7 @@ class Expression(metaclass=_Expression):
         right = ", ".join(f"{k}: {v}" for k, v in args.items())
         right += ")"
 
-        return indent + left + right
+        return indent + right
 
     def transform(self, fun, *args, copy=True, **kwargs):
         """
@@ -818,13 +818,8 @@ class Set(Expression):
 
 
 class SetItem(Expression):
-    arg_types = {
-        "this": False,
-        "expressions": False,
-        "kind": False,
-        "collate": False,  # MySQL SET NAMES statement
-        "global": False,
-    }
+    arg_types = {'this': False, 'expressions': False, 'kind': False,
+        'collate': False, 'global': False}
 
 
 class Show(Expression):

@@ -342,8 +342,6 @@ def approxCountDistinct(col: ColumnOrName, rsd: t.Optional[float] = None) -> Col
 
 
 def approx_count_distinct(col: ColumnOrName, rsd: t.Optional[float] = None) -> Column:
-    if rsd is None:
-        return Column.invoke_expression_over_column(col, expression.ApproxDistinct)
     return Column.invoke_expression_over_column(col, expression.ApproxDistinct, accuracy=rsd)
 
 

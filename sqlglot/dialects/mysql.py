@@ -348,9 +348,6 @@ class MySQL(Dialect):
                 parts = self._parse_csv(self._parse_number)
                 if len(parts) == 1:
                     limit = parts[0]
-                elif len(parts) == 2:
-                    limit = parts[1]
-                    offset = parts[0]
             return offset, limit
 
         def _parse_set_item_charset(self, kind):
@@ -437,11 +434,11 @@ class MySQL(Dialect):
             query = self._prefixed_sql("FOR QUERY", expression, "query")
 
             if expression.name == "PROFILE":
-                offset = self._prefixed_sql("OFFSET", expression, "offset")
-                limit = self._prefixed_sql("LIMIT", expression, "limit")
-            else:
                 offset = ""
                 limit = self._oldstyle_limit_sql(expression)
+            else:
+                offset = self._prefixed_sql("OFFSET", expression, "offset")
+                limit = self._prefixed_sql("LIMIT", expression, "limit")
 
             log = self._prefixed_sql("IN", expression, "log")
             position = self._prefixed_sql("FROM", expression, "position")
