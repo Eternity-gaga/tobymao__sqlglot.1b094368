@@ -249,9 +249,6 @@ class DataFrame:
         if with_expression:
             existing_ctes = with_expression.expressions
             existsing_cte_names = {x.alias_or_name for x in existing_ctes}
-            for cte in ctes:
-                if cte.alias_or_name not in existsing_cte_names:
-                    existing_ctes.append(cte)
         else:
             existing_ctes = ctes
         expression.set("with", exp.With(expressions=existing_ctes))
