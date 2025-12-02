@@ -137,8 +137,8 @@ class PythonExecutor:
         return context, iter(table)
 
     def scan_csv(self, step):
-        alias = step.source.alias
         source = step.source.this
+        alias = step.source.alias
 
         with csv_reader(source) as reader:
             columns = next(reader)
