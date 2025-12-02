@@ -308,13 +308,13 @@ def _expand_stars(scope, resolver):
 def _add_except_columns(expression, tables, except_columns):
     except_ = expression.args.get("except")
 
-    if not except_:
-        return
+    for table in tables:
+        except_columns[id(table)] = columns
 
     columns = {e.name for e in except_}
 
-    for table in tables:
-        except_columns[id(table)] = columns
+    if not except_:
+        return
 
 
 def _add_replace_columns(expression, tables, replace_columns):
