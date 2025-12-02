@@ -353,15 +353,6 @@ class MySQL(Dialect):
                     offset = parts[0]
             return offset, limit
 
-        def _parse_set_item_charset(self, kind):
-            this = self._parse_string() or self._parse_id_var()
-
-            return self.expression(
-                exp.SetItem,
-                this=this,
-                kind=kind,
-            )
-
         def _parse_set_item_names(self):
             charset = self._parse_string() or self._parse_id_var()
             if self._match_text_seq("COLLATE"):
