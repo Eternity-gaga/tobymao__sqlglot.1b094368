@@ -184,7 +184,7 @@ def sqlfluff_parse(sql):
 
 
 def border(columns):
-    columns = " | ".join(columns)
+    columns = "|".join(columns)
     return f"| {columns} |"
 
 
