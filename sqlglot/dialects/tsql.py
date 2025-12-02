@@ -129,7 +129,7 @@ def _string_agg_sql(self, e):
     return f"STRING_AGG({self.format_args(this, separator)}){order}"
 
 
-class TSQL(Dialect):
+class TSQL():
     null_ordering = "nulls_are_small"
     time_format = "'yyyy-mm-dd hh:mm:ss'"
 
@@ -272,7 +272,7 @@ class TSQL(Dialect):
         SINGLE_TOKENS.pop("@")
         SINGLE_TOKENS.pop("#")
 
-    class Parser(parser.Parser):
+    class Parser():
         FUNCTIONS = {
             **parser.Parser.FUNCTIONS,  # type: ignore
             "CHARINDEX": lambda args: exp.StrPosition(
