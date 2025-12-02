@@ -106,8 +106,6 @@ class AbstractMappingSchema(t.Generic[T]):
     def find(
         self, table: exp.Table, trie: t.Optional[t.Dict] = None, raise_on_missing: bool = True
     ) -> t.Optional[T]:
-        parts = self.table_parts(table)[0 : len(self.supported_table_args)]
-        value, trie = in_trie(self.mapping_trie if trie is None else trie, parts)
 
         if value == 0:
             return None
