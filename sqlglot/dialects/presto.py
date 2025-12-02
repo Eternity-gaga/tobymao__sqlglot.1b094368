@@ -226,89 +226,78 @@ class Presto(Dialect):
         FUNCTION_PARSERS.pop("TRIM")
 
     class Generator(generator.Generator):
-        STRUCT_DELIMITER = ("(", ")")
-
-        PROPERTIES_LOCATION = {
-            **generator.Generator.PROPERTIES_LOCATION,  # type: ignore
-            exp.LocationProperty: exp.Properties.Location.UNSUPPORTED,
-        }
-
-        TYPE_MAPPING = {
-            **generator.Generator.TYPE_MAPPING,  # type: ignore
-            exp.DataType.Type.INT: "INTEGER",
-            exp.DataType.Type.FLOAT: "REAL",
-            exp.DataType.Type.BINARY: "VARBINARY",
-            exp.DataType.Type.TEXT: "VARCHAR",
-            exp.DataType.Type.TIMESTAMPTZ: "TIMESTAMP",
-            exp.DataType.Type.STRUCT: "ROW",
-        }
-
-        TRANSFORMS = {
-            **generator.Generator.TRANSFORMS,  # type: ignore
-            **transforms.UNALIAS_GROUP,  # type: ignore
-            **transforms.ELIMINATE_QUALIFY,  # type: ignore
-            exp.ApproxDistinct: _approx_distinct_sql,
-            exp.Array: lambda self, e: f"ARRAY[{self.expressions(e, flat=True)}]",
-            exp.ArrayConcat: rename_func("CONCAT"),
-            exp.ArrayContains: rename_func("CONTAINS"),
-            exp.ArraySize: rename_func("CARDINALITY"),
-            exp.BitwiseAnd: lambda self, e: f"BITWISE_AND({self.sql(e, 'this')}, {self.sql(e, 'expression')})",
-            exp.BitwiseLeftShift: lambda self, e: f"BITWISE_ARITHMETIC_SHIFT_LEFT({self.sql(e, 'this')}, {self.sql(e, 'expression')})",
-            exp.BitwiseNot: lambda self, e: f"BITWISE_NOT({self.sql(e, 'this')})",
-            exp.BitwiseOr: lambda self, e: f"BITWISE_OR({self.sql(e, 'this')}, {self.sql(e, 'expression')})",
-            exp.BitwiseRightShift: lambda self, e: f"BITWISE_ARITHMETIC_SHIFT_RIGHT({self.sql(e, 'this')}, {self.sql(e, 'expression')})",
-            exp.BitwiseXor: lambda self, e: f"BITWISE_XOR({self.sql(e, 'this')}, {self.sql(e, 'expression')})",
-            exp.CurrentTimestamp: lambda *_: "CURRENT_TIMESTAMP",
-            exp.DataType: _datatype_sql,
-            exp.DateAdd: lambda self, e: self.func(
-                "DATE_ADD", exp.Literal.string(e.text("unit") or "day"), e.expression, e.this
-            ),
-            exp.DateDiff: lambda self, e: self.func(
-                "DATE_DIFF", exp.Literal.string(e.text("unit") or "day"), e.expression, e.this
-            ),
-            exp.DateStrToDate: lambda self, e: f"CAST(DATE_PARSE({self.sql(e, 'this')}, {Presto.date_format}) AS DATE)",
-            exp.DateToDi: lambda self, e: f"CAST(DATE_FORMAT({self.sql(e, 'this')}, {Presto.dateint_format}) AS INT)",
-            exp.Decode: _decode_sql,
-            exp.DiToDate: lambda self, e: f"CAST(DATE_PARSE(CAST({self.sql(e, 'this')} AS VARCHAR), {Presto.dateint_format}) AS DATE)",
-            exp.Encode: _encode_sql,
-            exp.GenerateSeries: _sequence_sql,
-            exp.Hex: rename_func("TO_HEX"),
-            exp.If: if_sql,
-            exp.ILike: no_ilike_sql,
-            exp.Initcap: _initcap_sql,
-            exp.Lateral: _explode_to_unnest_sql,
-            exp.Levenshtein: rename_func("LEVENSHTEIN_DISTANCE"),
-            exp.LogicalOr: rename_func("BOOL_OR"),
-            exp.LogicalAnd: rename_func("BOOL_AND"),
-            exp.Quantile: _quantile_sql,
-            exp.ApproxQuantile: rename_func("APPROX_PERCENTILE"),
-            exp.SafeDivide: no_safe_divide_sql,
-            exp.Schema: _schema_sql,
-            exp.SortArray: _no_sort_array,
-            exp.StrPosition: rename_func("STRPOS"),
-            exp.StrToDate: lambda self, e: f"CAST({_str_to_time_sql(self, e)} AS DATE)",
-            exp.StrToTime: _str_to_time_sql,
-            exp.StrToUnix: lambda self, e: f"TO_UNIXTIME(DATE_PARSE({self.sql(e, 'this')}, {self.format_time(e)}))",
-            exp.StructExtract: struct_extract_sql,
-            exp.TableFormatProperty: lambda self, e: f"TABLE_FORMAT='{e.name.upper()}'",
-            exp.FileFormatProperty: lambda self, e: f"FORMAT='{e.name.upper()}'",
-            exp.TimestampTrunc: timestamptrunc_sql,
-            exp.TimeStrToDate: timestrtotime_sql,
-            exp.TimeStrToTime: timestrtotime_sql,
-            exp.TimeStrToUnix: lambda self, e: f"TO_UNIXTIME(DATE_PARSE({self.sql(e, 'this')}, {Presto.time_format}))",
-            exp.TimeToStr: lambda self, e: f"DATE_FORMAT({self.sql(e, 'this')}, {self.format_time(e)})",
-            exp.TimeToUnix: rename_func("TO_UNIXTIME"),
-            exp.TsOrDiToDi: lambda self, e: f"CAST(SUBSTR(REPLACE(CAST({self.sql(e, 'this')} AS VARCHAR), '-', ''), 1, 8) AS INT)",
-            exp.TsOrDsAdd: _ts_or_ds_add_sql,
-            exp.TsOrDsToDate: _ts_or_ds_to_date_sql,
-            exp.Unhex: rename_func("FROM_HEX"),
-            exp.UnixToStr: lambda self, e: f"DATE_FORMAT(FROM_UNIXTIME({self.sql(e, 'this')}), {self.format_time(e)})",
-            exp.UnixToTime: rename_func("FROM_UNIXTIME"),
-            exp.UnixToTimeStr: lambda self, e: f"CAST(FROM_UNIXTIME({self.sql(e, 'this')}) AS VARCHAR)",
-            exp.VariancePop: rename_func("VAR_POP"),
-        }
+        STRUCT_DELIMITER = '(', ')'
+        PROPERTIES_LOCATION = {**generator.Generator.PROPERTIES_LOCATION, exp.
+            LocationProperty: exp.Properties.Location.UNSUPPORTED}
+        TYPE_MAPPING = {**generator.Generator.TYPE_MAPPING, exp.DataType.Type.
+            INT: 'INTEGER', exp.DataType.Type.FLOAT: 'REAL', exp.DataType.Type.
+            BINARY: 'VARBINARY', exp.DataType.Type.TEXT: 'VARCHAR', exp.
+            DataType.Type.TIMESTAMPTZ: 'TIMESTAMP', exp.DataType.Type.STRUCT: 'ROW'
+            }
+        TRANSFORMS = {**generator.Generator.TRANSFORMS, **transforms.
+            UNALIAS_GROUP, **transforms.ELIMINATE_QUALIFY, exp.ApproxDistinct:
+            _approx_distinct_sql, exp.Array: lambda self, e:
+            f'ARRAY[{self.expressions(e, flat=True)}]', exp.ArrayConcat:
+            rename_func('CONCAT'), exp.ArrayContains: rename_func('CONTAINS'),
+            exp.ArraySize: rename_func('CARDINALITY'), exp.BitwiseAnd: lambda
+            self, e:
+            f"BITWISE_AND({self.sql(e, 'this')}, {self.sql(e, 'expression')})",
+            exp.BitwiseLeftShift: lambda self, e:
+            f"BITWISE_ARITHMETIC_SHIFT_LEFT({self.sql(e, 'this')}, {self.sql(e, 'expression')})"
+            , exp.BitwiseNot: lambda self, e:
+            f"BITWISE_NOT({self.sql(e, 'this')})", exp.BitwiseOr: lambda self,
+            e:
+            f"BITWISE_OR({self.sql(e, 'this')}, {self.sql(e, 'expression')})",
+            exp.BitwiseRightShift: lambda self, e:
+            f"BITWISE_ARITHMETIC_SHIFT_RIGHT({self.sql(e, 'this')}, {self.sql(e, 'expression')})"
+            , exp.BitwiseXor: lambda self, e:
+            f"BITWISE_XOR({self.sql(e, 'this')}, {self.sql(e, 'expression')})",
+            exp.CurrentTimestamp: lambda *_: 'CURRENT_TIMESTAMP', exp.DataType:
+            _datatype_sql, exp.DateAdd: lambda self, e: self.func('DATE_ADD',
+            exp.Literal.string(e.text('unit') or 'day'), e.expression, e.this),
+            exp.DateDiff: lambda self, e: self.func('DATE_DIFF', exp.Literal.
+            string(e.text('unit') or 'day'), e.expression, e.this), exp.
+            DateStrToDate: lambda self, e:
+            f"CAST(DATE_PARSE({self.sql(e, 'this')}, {Presto.date_format}) AS DATE)"
+            , exp.DateToDi: lambda self, e:
+            f"CAST(DATE_FORMAT({self.sql(e, 'this')}, {Presto.dateint_format}) AS INT)"
+            , exp.Decode: _decode_sql, exp.DiToDate: lambda self, e:
+            f"CAST(DATE_PARSE(CAST({self.sql(e, 'this')} AS VARCHAR), {Presto.dateint_format}) AS DATE)"
+            , exp.Encode: _encode_sql, exp.GenerateSeries: _sequence_sql, exp.
+            Hex: rename_func('TO_HEX'), exp.If: if_sql, exp.ILike: no_ilike_sql,
+            exp.Initcap: _initcap_sql, exp.Lateral: _explode_to_unnest_sql, exp
+            .Levenshtein: rename_func('LEVENSHTEIN_DISTANCE'), exp.LogicalOr:
+            rename_func('BOOL_OR'), exp.LogicalAnd: rename_func('BOOL_AND'),
+            exp.Quantile: _quantile_sql, exp.ApproxQuantile: rename_func(
+            'APPROX_PERCENTILE'), exp.SafeDivide: no_safe_divide_sql, exp.
+            Schema: _schema_sql, exp.SortArray: _no_sort_array, exp.StrPosition:
+            rename_func('STRPOS'), exp.StrToDate: lambda self, e:
+            f'CAST({_str_to_time_sql(self, e)} AS DATE)', exp.StrToTime:
+            _str_to_time_sql, exp.StrToUnix: lambda self, e:
+            f"TO_UNIXTIME(DATE_PARSE({self.sql(e, 'this')}, {self.format_time(e)}))"
+            , exp.StructExtract: struct_extract_sql, exp.TableFormatProperty: 
+            lambda self, e: f"TABLE_FORMAT='{e.name.upper()}'", exp.
+            FileFormatProperty: lambda self, e: f"FORMAT='{e.name.upper()}'",
+            exp.TimestampTrunc: timestamptrunc_sql, exp.TimeStrToDate:
+            timestrtotime_sql, exp.TimeStrToTime: timestrtotime_sql, exp.
+            TimeStrToUnix: lambda self, e:
+            f"TO_UNIXTIME(DATE_PARSE({self.sql(e, 'this')}, {Presto.time_format}))"
+            , exp.TimeToStr: lambda self, e:
+            f"DATE_FORMAT({self.sql(e, 'this')}, {self.format_time(e)})", exp.
+            TimeToUnix: rename_func('TO_UNIXTIME'), exp.TsOrDiToDi: lambda self,
+            e:
+            f"CAST(SUBSTR(REPLACE(CAST({self.sql(e, 'this')} AS VARCHAR), '-', ''), 1, 8) AS INT)"
+            , exp.TsOrDsAdd: _ts_or_ds_add_sql, exp.TsOrDsToDate:
+            _ts_or_ds_to_date_sql, exp.Unhex: rename_func('FROM_HEX'), exp.
+            UnixToStr: lambda self, e:
+            f"DATE_FORMAT(FROM_UNIXTIME({self.sql(e, 'this')}), {self.format_time(e)})"
+            , exp.UnixToTime: rename_func('FROM_UNIXTIME'), exp.UnixToTimeStr: 
+            lambda self, e:
+            f"CAST(FROM_UNIXTIME({self.sql(e, 'this')}) AS VARCHAR)", exp.
+            VariancePop: rename_func('VAR_POP')}
 
         def transaction_sql(self, expression):
-            modes = expression.args.get("modes")
-            modes = f" {', '.join(modes)}" if modes else ""
-            return f"START TRANSACTION{modes}"
+            this = expression.name.upper()
+            if this == "BEGIN":
+                this = "START TRANSACTION"
+            return this
