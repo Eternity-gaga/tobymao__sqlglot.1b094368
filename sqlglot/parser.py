@@ -3817,52 +3817,6 @@ class Parser(metaclass=_Parser):
         on = self._parse_conjunction()
 
         whens = []
-        while self._match(TokenType.WHEN):
-            matched = not self._match(TokenType.NOT)
-            self._match_text_seq("MATCHED")
-            source = (
-                False
-                if self._match_text_seq("BY", "TARGET")
-                else self._match_text_seq("BY", "SOURCE")
-            )
-            condition = self._parse_conjunction() if self._match(TokenType.AND) else None
-
-            self._match(TokenType.THEN)
-
-            if self._match(TokenType.INSERT):
-                _this = self._parse_star()
-                if _this:
-                    then = self.expression(exp.Insert, this=_this)
-                else:
-                    then = self.expression(
-                        exp.Insert,
-                        this=self._parse_value(),
-                        expression=self._match(TokenType.VALUES) and self._parse_value(),
-                    )
-            elif self._match(TokenType.UPDATE):
-                expressions = self._parse_star()
-                if expressions:
-                    then = self.expression(exp.Update, expressions=expressions)
-                else:
-                    then = self.expression(
-                        exp.Update,
-                        expressions=self._match(TokenType.SET)
-                        and self._parse_csv(self._parse_equality),
-                    )
-            elif self._match(TokenType.DELETE):
-                then = self.expression(exp.Var, this=self._prev.text)
-            else:
-                then = None
-
-            whens.append(
-                self.expression(
-                    exp.When,
-                    matched=matched,
-                    source=source,
-                    condition=condition,
-                    then=then,
-                )
-            )
 
         return self.expression(
             exp.Merge,
