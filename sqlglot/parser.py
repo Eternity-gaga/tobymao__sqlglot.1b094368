@@ -3920,7 +3920,14 @@ class Parser(metaclass=_Parser):
 
     def _parse_set_item(self) -> t.Optional[exp.Expression]:
         parser = self._find_parser(self.SET_PARSERS, self._set_trie)  # type: ignore
-        return parser(self) if parser else self._parse_set_item_assignment(kind=None)
+        if parser:
+            return parser(self)
+    
+        assignment = self._parse_set_item_assignment()
+        if assignment:
+            return assignment
+        
+        return None
 
     def _parse_set(self) -> exp.Expression:
         index = self._index
