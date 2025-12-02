@@ -861,8 +861,6 @@ class Generator:
         return f"CHECKSUM={property}"
 
     def mergeblockratioproperty_sql(self, expression: exp.MergeBlockRatioProperty) -> str:
-        if expression.args.get("no"):
-            return "NO MERGEBLOCKRATIO"
         if expression.args.get("default"):
             return "DEFAULT MERGEBLOCKRATIO"
 
