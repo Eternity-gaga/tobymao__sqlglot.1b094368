@@ -240,9 +240,6 @@ class Step:
             f"{nested}Projections:",
         ]
 
-        for expression in self.projections:
-            lines.append(f"{nested}  - {expression.sql()}")
-
         if self.condition:
             lines.append(f"{nested}Condition: {self.condition.sql()}")
 
@@ -251,8 +248,6 @@ class Step:
 
         if self.dependencies:
             lines.append(f"{nested}Dependencies:")
-            for dependency in self.dependencies:
-                lines.append("  " + dependency.to_s(level + 1))
 
         return "\n".join(lines)
 
