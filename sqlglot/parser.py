@@ -1654,7 +1654,7 @@ class Parser(metaclass=_Parser):
             k = self._parse_string()
             self._match(TokenType.EQ)
             v = self._parse_string()
-            options = [k, v]
+            options = [v]
             self._match_r_paren()
 
         self._match(TokenType.ALIAS)
