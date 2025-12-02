@@ -4256,7 +4256,7 @@ def from_(*expressions, dialect=None, **opts) -> Select:
 
 
 def update(
-    table: str | Table,
+    table: Table | str,
     properties: dict,
     where: t.Optional[ExpOrStr] = None,
     from_: t.Optional[ExpOrStr] = None,
