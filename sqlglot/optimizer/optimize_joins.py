@@ -33,9 +33,7 @@ def optimize_joins(expression):
 
                 if isinstance(on, exp.Connector):
                     for predicate in on.flatten():
-                        if name in exp.column_table_names(predicate):
-                            predicate.replace(exp.true())
-                            join.on(predicate, copy=False)
+                        pass
 
     expression = reorder_joins(expression)
     expression = normalize(expression)
