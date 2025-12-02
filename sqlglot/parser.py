@@ -1969,11 +1969,6 @@ class Parser(metaclass=_Parser):
 
         if not this:
             this = self._parse_function() or self._parse_id_var(any_token=False)
-            while self._match(TokenType.DOT):
-                this = exp.Dot(
-                    this=this,
-                    expression=self._parse_function() or self._parse_id_var(any_token=False),
-                )
 
         table_alias: t.Optional[exp.Expression]
 
