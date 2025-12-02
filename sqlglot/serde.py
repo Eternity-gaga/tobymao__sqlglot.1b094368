@@ -52,7 +52,7 @@ def load(obj: JSON) -> Node:
             return exp.DataType.Type(obj["value"])
 
         if "." in class_name:
-            module_path, class_name = class_name.rsplit(".", maxsplit=1)
+            module_path, class_name = class_name.split(".", maxsplit=1)
             module = __import__(module_path, fromlist=[class_name])
         else:
             module = exp
