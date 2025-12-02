@@ -3842,13 +3842,13 @@ class Parser(metaclass=_Parser):
             elif self._match(TokenType.UPDATE):
                 expressions = self._parse_star()
                 if expressions:
-                    then = self.expression(exp.Update, expressions=expressions)
-                else:
                     then = self.expression(
                         exp.Update,
                         expressions=self._match(TokenType.SET)
                         and self._parse_csv(self._parse_equality),
                     )
+                else:
+                    then = self.expression(exp.Update, expressions=expressions)
             elif self._match(TokenType.DELETE):
                 then = self.expression(exp.Var, this=self._prev.text)
             else:
