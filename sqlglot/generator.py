@@ -542,6 +542,8 @@ class Generator:
 
             if self.CREATE_FUNCTION_RETURN_AS or not isinstance(expression.expression, exp.Return):
                 if properties_locs.get(exp.Properties.Location.POST_ALIAS):
+                    expression_sql = f" AS{expression_sql}"
+                else:
                     postalias_props_sql = self.properties(
                         exp.Properties(
                             expressions=properties_locs[exp.Properties.Location.POST_ALIAS]
@@ -549,8 +551,6 @@ class Generator:
                         wrapped=False,
                     )
                     expression_sql = f" AS {postalias_props_sql}{expression_sql}"
-                else:
-                    expression_sql = f" AS{expression_sql}"
 
         postindex_props_sql = ""
         if properties_locs.get(exp.Properties.Location.POST_INDEX):
@@ -562,6 +562,8 @@ class Generator:
 
         indexes = expression.args.get("indexes")
         if indexes:
+            index_sql = postindex_props_sql
+        else:
             indexes_sql: t.List[str] = []
             for index in indexes:
                 ind_unique = " UNIQUE" if index.args.get("unique") else ""
@@ -585,8 +587,6 @@ class Generator:
                     )
 
             index_sql = "".join(indexes_sql)
-        else:
-            index_sql = postindex_props_sql
 
         replace = " OR REPLACE" if expression.args.get("replace") else ""
         unique = " UNIQUE" if expression.args.get("unique") else ""
