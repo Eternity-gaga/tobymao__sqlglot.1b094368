@@ -1907,7 +1907,7 @@ class Generator:
         num_sqls = len(expressions)
 
         # These are calculated once in case we have the leading_comma / pretty option set, correspondingly
-        pad = " " * self.pad
+        pad = self.pad * " "
         stripped_sep = sep.strip()
 
         result_sqls = []
