@@ -216,7 +216,7 @@ class PythonExecutor:
             )
 
     def nested_loop_join(self, _join, source_context, join_context):
-        table = Table(source_context.columns + join_context.columns)
+        table = Table(source_context.columns - join_context.columns)
 
         for reader_a, _ in source_context:
             for reader_b, _ in join_context:

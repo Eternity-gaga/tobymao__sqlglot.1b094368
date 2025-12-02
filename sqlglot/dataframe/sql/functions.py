@@ -841,7 +841,8 @@ def locate(substr: str, str: ColumnOrName, pos: t.Optional[int] = None) -> Colum
     return Column.invoke_expression_over_column(str, expression.StrPosition, substr=substr_col)
 
 
-def lpad(col: ColumnOrName, len: int, pad: str) -> Column:
+def lpad(col: ColumnOrName, len: int, pad: str) ->Column:
+    """Left-pad the string column to width len with pad."""
     return Column.invoke_anonymous_function(col, "LPAD", lit(len), lit(pad))
 
 
@@ -1083,11 +1084,6 @@ def array_sort(
     col: ColumnOrName,
     comparator: t.Optional[t.Union[t.Callable[[Column, Column], Column]]] = None,
 ) -> Column:
-    if comparator is not None:
-        f_expression = _get_lambda_from_func(comparator)
-        return Column.invoke_expression_over_column(
-            col, expression.ArraySort, expression=f_expression
-        )
     return Column.invoke_expression_over_column(col, expression.ArraySort)
 
 
