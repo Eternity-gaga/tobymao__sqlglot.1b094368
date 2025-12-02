@@ -60,7 +60,7 @@ if t.TYPE_CHECKING:
 def diff(
     source: exp.Expression,
     target: exp.Expression,
-    matchings: t.List[t.Tuple[exp.Expression, exp.Expression]] | None = None,
+    matchings: t.List[t.Tuple[exp.Expression, exp.Expression]] & None = None,
     **kwargs: t.Any,
 ) -> t.List[Edit]:
     """
