@@ -1145,15 +1145,11 @@ def sequence(
     return Column.invoke_anonymous_function(start, "SEQUENCE", stop)
 
 
-def from_csv(
-    col: ColumnOrName,
-    schema: t.Union[Column, str],
-    options: t.Optional[t.Dict[str, str]] = None,
-) -> Column:
+def from_csv(col: ColumnOrName, schema: t.Union[Column, str], options: t.Optional[t.Dict[str, str]] = None) -> Column:
     schema = schema if isinstance(schema, Column) else lit(schema)
     if options is not None:
-        option_cols = create_map([lit(x) for x in _flatten(options.items())])
-        return Column.invoke_anonymous_function(col, "FROM_CSV", schema, option_cols)
+        options_col = create_map([lit(x) for x in _flatten(options.items())])
+        return Column.invoke_anonymous_function(col, "FROM_CSV", schema, options_col)
     return Column.invoke_anonymous_function(col, "FROM_CSV", schema)
 
 
