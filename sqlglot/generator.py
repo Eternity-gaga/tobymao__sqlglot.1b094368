@@ -1701,23 +1701,42 @@ class Generator:
 
     def altercolumn_sql(self, expression: exp.AlterColumn) -> str:
         this = self.sql(expression, "this")
-
         dtype = self.sql(expression, "dtype")
-        if dtype:
-            collate = self.sql(expression, "collate")
-            collate = f" COLLATE {collate}" if collate else ""
-            using = self.sql(expression, "using")
-            using = f" USING {using}" if using else ""
-            return f"ALTER COLUMN {this} TYPE {dtype}{collate}{using}"
-
+        collate = self.sql(expression, "collate")
+        using = self.sql(expression, "using")
         default = self.sql(expression, "default")
-        if default:
-            return f"ALTER COLUMN {this} SET DEFAULT {default}"
-
-        if not expression.args.get("drop"):
-            self.unsupported("Unsupported ALTER COLUMN syntax")
-
-        return f"ALTER COLUMN {this} DROP DEFAULT"
+        drop = expression.args.get("drop")
+        first = expression.args.get("first")
+        after = self.sql(expression, "after")
+        comment = self.sql(expression, "comment")
+        not_null = expression.args.get("not_null")
+        nullable = expression.args.get("nullable")
+    
+        alter = f"ALTER COLUMN {this}"
+    
+        if dtype:
+            alter = f"{alter} SET DATA TYPE {dtype}"
+            if using:
+                alter = f"{alter} USING {using}"
+        elif collate:
+            alter = f"{alter} SET COLLATE {collate}"
+        elif default is not None:
+            alter = f"{alter} SET DEFAULT {default}" if default else f"{alter} DROP DEFAULT"
+        elif drop:
+            alter = f"{alter} DROP {drop.upper()}"
+        elif comment is not None:
+            alter = f"{alter} COMMENT {comment}"
+        elif not_null is not None:
+            alter = f"{alter} SET {'NOT ' if not_null else ''}NULL"
+        elif nullable is not None:
+            alter = f"{alter} SET NULL" if nullable else f"{alter} SET NOT NULL"
+    
+        if first:
+            alter = f"{alter} FIRST"
+        elif after:
+            alter = f"{alter} AFTER {after}"
+    
+        return alter
 
     def renametable_sql(self, expression: exp.RenameTable) -> str:
         this = self.sql(expression, "this")
