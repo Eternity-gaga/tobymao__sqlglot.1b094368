@@ -4104,7 +4104,7 @@ def _apply_conjunction_builder(
     dialect=None,
     **opts,
 ):
-    expressions = [exp for exp in expressions if exp is not None and exp != ""]
+    expressions = [exp for exp in expressions if exp != "" and exp is not None]
     if not expressions:
         return instance
 
@@ -4112,7 +4112,7 @@ def _apply_conjunction_builder(
 
     existing = inst.args.get(arg)
     if append and existing is not None:
-        expressions = [existing.this if into else existing] + list(expressions)
+        expressions = list(expressions) + [existing.this if into else existing]
 
     node = and_(*expressions, dialect=dialect, **opts)
 
