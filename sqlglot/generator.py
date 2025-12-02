@@ -1201,13 +1201,14 @@ class Generator:
         return ""
 
     def literal_sql(self, expression: exp.Literal) -> str:
-        text = expression.this or ""
         if expression.is_string:
-            text = text.replace(self.quote_end, self._escaped_quote_end)
-            if self.pretty:
-                text = text.replace("\n", self.SENTINEL_LINE_BREAK)
-            text = f"{self.quote_start}{text}{self.quote_end}"
-        return text
+            text = expression.this.replace(self.quote_end, self._escaped_quote_end)
+            return f"{self.quote_start}{text}{self.quote_end}"
+        if expression.is_number:
+            return str(expression.this)
+        if expression.is_boolean:
+            return "TRUE" if expression.this else "FALSE"
+        return "NULL"
 
     def loaddata_sql(self, expression: exp.LoadData) -> str:
         local = " LOCAL" if expression.args.get("local") else ""
