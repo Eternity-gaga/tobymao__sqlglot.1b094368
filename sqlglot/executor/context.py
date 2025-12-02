@@ -32,7 +32,8 @@ class Context:
         self.env = {**ENV, **(env or {}), "scope": self.row_readers}
 
     def eval(self, code):
-        return eval(code, self.env)
+        """TODO: Implement this function"""
+        return eval(code, {}, self.env)
 
     def eval_tuple(self, codes):
         return tuple(self.eval(code) for code in codes)
