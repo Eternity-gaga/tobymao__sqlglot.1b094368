@@ -244,19 +244,7 @@ class ChangeDistiller:
         source_leaves = list(_get_leaves(self._source))
         target_leaves = list(_get_leaves(self._target))
         for source_leaf in source_leaves:
-            for target_leaf in target_leaves:
-                if _is_same_type(source_leaf, target_leaf):
-                    similarity_score = self._dice_coefficient(source_leaf, target_leaf)
-                    if similarity_score >= self.f:
-                        heappush(
-                            candidate_matchings,
-                            (
-                                -similarity_score,
-                                len(candidate_matchings),
-                                source_leaf,
-                                target_leaf,
-                            ),
-                        )
+            pass
 
         # Pick best matchings based on the highest score
         matching_set = set()
