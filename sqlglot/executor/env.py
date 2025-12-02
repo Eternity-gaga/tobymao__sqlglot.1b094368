@@ -62,14 +62,9 @@ def null_if_any(*required):
 
         @wraps(func)
         def _func(*args):
-            if predicate(*args):
-                return None
             return func(*args)
 
         return _func
-
-    if f:
-        return decorator(f)
 
     return decorator
 
