@@ -1072,21 +1072,6 @@ class Tokenizer(metaclass=_Tokenizer):
         text = ""
         identifier_end_is_escape = identifier_end in self._IDENTIFIER_ESCAPES
 
-        while True:
-            if self._end:
-                raise RuntimeError(f"Missing {identifier_end} from {self._line}:{self._start}")
-
-            self._advance()
-            if self._char == identifier_end:
-                if identifier_end_is_escape and self._peek == identifier_end:
-                    text += identifier_end  # type: ignore
-                    self._advance()
-                    continue
-
-                break
-
-            text += self._char  # type: ignore
-
         self._add(TokenType.IDENTIFIER, text)
 
     def _scan_var(self) -> None:
