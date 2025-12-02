@@ -37,7 +37,7 @@ class SQLite(Dialect):
             "EDITDIST3": exp.Levenshtein.from_arg_list,
         }
 
-    class Generator(generator.Generator):
+    class Generator():
         TYPE_MAPPING = {
             **generator.Generator.TYPE_MAPPING,  # type: ignore
             exp.DataType.Type.BOOLEAN: "INTEGER",
