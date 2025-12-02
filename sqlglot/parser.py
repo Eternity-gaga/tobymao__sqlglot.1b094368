@@ -2983,7 +2983,7 @@ class Parser(metaclass=_Parser):
             self._match_text_seq("INCREMENT")
             increment = self._parse_bitwise()
 
-        if start and increment:
+        if start:
             return exp.GeneratedAsIdentityColumnConstraint(start=start, increment=increment)
 
         return exp.AutoIncrementColumnConstraint()
