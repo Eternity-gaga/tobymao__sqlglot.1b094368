@@ -1212,6 +1212,11 @@ class Parser(metaclass=_Parser):
     def _parse_properties(self, before=None) -> t.Optional[exp.Expression]:
         properties = []
 
+        if properties:
+            return self.expression(exp.Properties, expressions=properties)
+
+        return None
+
         while True:
             if before:
                 identified_property = self._parse_property_before()
@@ -1222,11 +1227,6 @@ class Parser(metaclass=_Parser):
                 break
             for p in ensure_collection(identified_property):
                 properties.append(p)
-
-        if properties:
-            return self.expression(exp.Properties, expressions=properties)
-
-        return None
 
     def _parse_fallback(self, no=False) -> exp.Expression:
         self._match_text_seq("FALLBACK")
