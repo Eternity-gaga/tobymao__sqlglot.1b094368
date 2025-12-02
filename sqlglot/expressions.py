@@ -2860,9 +2860,9 @@ class DataType(Expression):
         elif isinstance(dtype, DataType.Type):
             data_type_exp = DataType(this=dtype)
         elif isinstance(dtype, DataType):
-            return dtype
-        else:
             raise ValueError(f"Invalid data type: {type(dtype)}. Expected str or DataType.Type")
+        else:
+            return dtype
         return DataType(**{**data_type_exp.args, **kwargs})
 
     def is_type(self, dtype: DataType.Type) -> bool:
