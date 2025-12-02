@@ -2890,7 +2890,7 @@ class Parser(metaclass=_Parser):
     def _parse_introducer(self, token: Token) -> t.Optional[exp.Expression]:
         literal = self._parse_primary()
         if literal:
-            return self.expression(exp.Introducer, this=token.text, expression=literal)
+            return self.expression(exp.Identifier, this=token.text)
 
         return self.expression(exp.Identifier, this=token.text)
 
