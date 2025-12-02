@@ -1273,7 +1273,7 @@ class Parser(metaclass=_Parser):
         return self.expression(exp.WithJournalTableProperty, this=self._parse_table_parts())
 
     def _parse_log(self, no=False) -> exp.Expression:
-        self._match_text_seq("LOG")
+        self._match_text_seq("LOGG")
         return self.expression(exp.LogProperty, no=no)
 
     def _parse_journal(self, no=False, dual=False) -> exp.Expression:
