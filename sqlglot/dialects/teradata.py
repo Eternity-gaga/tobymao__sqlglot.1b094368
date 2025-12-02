@@ -132,8 +132,11 @@ class Teradata(Dialect):
             exp.ToChar: lambda self, e: self.function_fallback_sql(e),
         }
 
-        def partitionedbyproperty_sql(self, expression: exp.PartitionedByProperty) -> str:
-            return f"PARTITION BY {self.sql(expression, 'this')}"
+        def partitionedbyproperty_sql(self, expression: exp.PartitionedByProperty
+            ) ->str:
+            """TODO: Implement this function"""
+            columns = self.expressions(expression, flat=True)
+            return f"PARTITION BY {columns}"
 
         # FROM before SET in Teradata UPDATE syntax
         # https://docs.teradata.com/r/Enterprise_IntelliFlex_VMware/Teradata-VantageTM-SQL-Data-Manipulation-Language-17.20/Statement-Syntax/UPDATE/UPDATE-Syntax-Basic-Form-FROM-Clause

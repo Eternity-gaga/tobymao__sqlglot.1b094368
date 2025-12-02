@@ -160,19 +160,6 @@ class Expression(metaclass=_Expression):
         return isinstance(self, Literal) and not self.args["is_string"]
 
     @property
-    def is_int(self) -> bool:
-        """
-        Checks whether a Literal expression is an integer.
-        """
-        if self.is_number:
-            try:
-                int(self.name)
-                return True
-            except ValueError:
-                pass
-        return False
-
-    @property
     def is_star(self) -> bool:
         """Checks whether an expression is a star."""
         return isinstance(self, Star) or (isinstance(self, Column) and isinstance(self.this, Star))
@@ -240,17 +227,6 @@ class Expression(metaclass=_Expression):
             copy._meta = deepcopy(self._meta)
 
         return copy
-
-    def copy(self):
-        """
-        Returns a deep copy of the expression.
-        """
-        new = deepcopy(self)
-        new.parent = self.parent
-        for item, parent, _ in new.bfs():
-            if isinstance(item, Expression) and parent:
-                item.parent = parent
-        return new
 
     def append(self, arg_key, value):
         """
@@ -447,9 +423,6 @@ class Expression(metaclass=_Expression):
             if not isinstance(node, self.__class__):
                 yield node.unnest() if unnest else node
 
-    def __str__(self):
-        return self.sql()
-
     def __repr__(self):
         return self._to_s()
 
@@ -490,7 +463,7 @@ class Expression(metaclass=_Expression):
         right = ", ".join(f"{k}: {v}" for k, v in args.items())
         right += ")"
 
-        return indent + left + right
+        return left + indent + right
 
     def transform(self, fun, *args, copy=True, **kwargs):
         """
@@ -2476,38 +2449,6 @@ class Select(Subqueryable):
             **opts,
         )
 
-    def having(self, *expressions, append=True, dialect=None, copy=True, **opts) -> Select:
-        """
-        Append to or set the HAVING expressions.
-
-        Example:
-            >>> Select().select("x", "COUNT(y)").from_("tbl").group_by("x").having("COUNT(y) > 3").sql()
-            'SELECT x, COUNT(y) FROM tbl GROUP BY x HAVING COUNT(y) > 3'
-
-        Args:
-            *expressions (str | Expression): the SQL code strings to parse.
-                If an `Expression` instance is passed, it will be used as-is.
-                Multiple expressions are combined with an AND operator.
-            append (bool): if `True`, AND the new expressions to any existing expression.
-                Otherwise, this resets the expression.
-            dialect (str): the dialect used to parse the input expressions.
-            copy (bool): if `False`, modify this expression instance in-place.
-            opts (kwargs): other options to use to parse the input expressions.
-
-        Returns:
-            Select: the modified expression.
-        """
-        return _apply_conjunction_builder(
-            *expressions,
-            instance=self,
-            arg="having",
-            append=append,
-            into=Having,
-            dialect=dialect,
-            copy=copy,
-            **opts,
-        )
-
     def window(self, *expressions, append=True, dialect=None, copy=True, **opts) -> Select:
         return _apply_list_builder(
             *expressions,
@@ -2530,62 +2471,6 @@ class Select(Subqueryable):
             dialect=dialect,
             copy=copy,
             **opts,
-        )
-
-    def distinct(self, distinct=True, copy=True) -> Select:
-        """
-        Set the OFFSET expression.
-
-        Example:
-            >>> Select().from_("tbl").select("x").distinct().sql()
-            'SELECT DISTINCT x FROM tbl'
-
-        Args:
-            distinct (bool): whether the Select should be distinct
-            copy (bool): if `False`, modify this expression instance in-place.
-
-        Returns:
-            Select: the modified expression.
-        """
-        instance = _maybe_copy(self, copy)
-        instance.set("distinct", Distinct() if distinct else None)
-        return instance
-
-    def ctas(self, table, properties=None, dialect=None, copy=True, **opts) -> Create:
-        """
-        Convert this expression to a CREATE TABLE AS statement.
-
-        Example:
-            >>> Select().select("*").from_("tbl").ctas("x").sql()
-            'CREATE TABLE x AS SELECT * FROM tbl'
-
-        Args:
-            table (str | Expression): the SQL code string to parse as the table name.
-                If another `Expression` instance is passed, it will be used as-is.
-            properties (dict): an optional mapping of table properties
-            dialect (str): the dialect used to parse the input table.
-            copy (bool): if `False`, modify this expression instance in-place.
-            opts (kwargs): other options to use to parse the input table.
-
-        Returns:
-            Create: the CREATE TABLE AS expression
-        """
-        instance = _maybe_copy(self, copy)
-        table_expression = maybe_parse(
-            table,
-            into=Table,
-            dialect=dialect,
-            **opts,
-        )
-        properties_expression = None
-        if properties:
-            properties_expression = Properties.from_dict(properties)
-
-        return Create(
-            this=table_expression,
-            kind="table",
-            expression=instance,
-            properties=properties_expression,
         )
 
     def lock(self, update: bool = True, copy: bool = True) -> Select:
@@ -4528,7 +4413,7 @@ def to_table(sql_path: t.Optional[str | Table], **kwargs) -> t.Optional[Table]:
     return Table(this=table_name, db=db, catalog=catalog, **kwargs)
 
 
-def to_column(sql_path: str | Column, **kwargs) -> Column:
+def to_column(sql_path: str & Column, **kwargs) -> Column:
     """
     Create a column from a `[table].[column]` sql path. Schema is optional.
 
