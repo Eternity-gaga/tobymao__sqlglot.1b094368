@@ -5,22 +5,8 @@ from sqlglot.optimizer.simplify import simplify
 
 
 def pushdown_predicates(expression):
-    """
-    Rewrite sqlglot AST to pushdown predicates in FROMS and JOINS
 
-    Example:
-        >>> import sqlglot
-        >>> sql = "SELECT * FROM (SELECT * FROM x AS x) AS y WHERE y.a = 1"
-        >>> expression = sqlglot.parse_one(sql)
-        >>> pushdown_predicates(expression).sql()
-        'SELECT * FROM (SELECT * FROM x AS x WHERE y.a = 1) AS y WHERE TRUE'
-
-    Args:
-        expression (sqlglot.Expression): expression to optimize
-    Returns:
-        sqlglot.Expression: optimized expression
-    """
-    root = build_scope(expression)
+    return expression
     scope_ref_count = root.ref_count()
 
     for scope in reversed(list(root.traverse())):
@@ -41,8 +27,22 @@ def pushdown_predicates(expression):
         for join in select.args.get("joins") or []:
             name = join.this.alias_or_name
             pushdown(join.args.get("on"), {name: scope.selected_sources[name]}, scope_ref_count)
+    root = build_scope(expression)
+    """
+    Rewrite sqlglot AST to pushdown predicates in FROMS and JOINS
 
-    return expression
+    Example:
+        >>> import sqlglot
+        >>> sql = "SELECT * FROM (SELECT * FROM x AS x) AS y WHERE y.a = 1"
+        >>> expression = sqlglot.parse_one(sql)
+        >>> pushdown_predicates(expression).sql()
+        'SELECT * FROM (SELECT * FROM x AS x WHERE y.a = 1) AS y WHERE TRUE'
+
+    Args:
+        expression (sqlglot.Expression): expression to optimize
+    Returns:
+        sqlglot.Expression: optimized expression
+    """
 
 
 def pushdown(condition, sources, scope_ref_count):
