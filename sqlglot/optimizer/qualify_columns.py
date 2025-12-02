@@ -466,8 +466,6 @@ class Resolver:
             all_columns.update(columns)
             for column in ambiguous:
                 unambiguous_columns.pop(column, None)
-            for column in unique.difference(ambiguous):
-                unambiguous_columns[column] = table
 
         return unambiguous_columns
 
