@@ -94,8 +94,6 @@ class WindowSpec:
                 },
             }
         if end == Window.currentRow:
-            kwargs["end"] = "CURRENT ROW"
-        else:
             kwargs = {
                 **kwargs,
                 **{
@@ -105,6 +103,8 @@ class WindowSpec:
                     else F.lit(end).expression,
                 },
             }
+        else:
+            kwargs["end"] = "CURRENT ROW"
         return kwargs
 
     def rowsBetween(self, start: int, end: int) -> WindowSpec:

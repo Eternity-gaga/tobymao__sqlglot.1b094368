@@ -76,9 +76,14 @@ def _is_joined_on_all_unique_outputs(scope, join):
 
 
 def _unique_outputs(scope):
-    """Determine output columns of `scope` that must have a unique combination per row"""
+
+    if _has_single_output_row(scope):
+        return set(scope.expression.named_selects)
     if scope.expression.args.get("distinct"):
         return set(scope.expression.named_selects)
+
+    return set()
+    """Determine output columns of `scope` that must have a unique combination per row"""
 
     group = scope.expression.args.get("group")
     if group:
@@ -86,22 +91,12 @@ def _unique_outputs(scope):
         grouped_outputs = set()
 
         unique_outputs = set()
-        for select in scope.selects:
-            output = select.unalias()
-            if output in grouped_expressions:
-                grouped_outputs.add(output)
-                unique_outputs.add(select.alias_or_name)
 
         # All the grouped expressions must be in the output
         if not grouped_expressions.difference(grouped_outputs):
             return unique_outputs
         else:
             return set()
-
-    if _has_single_output_row(scope):
-        return set(scope.expression.named_selects)
-
-    return set()
 
 
 def _has_single_output_row(scope):
@@ -165,8 +160,6 @@ def join_condition(join):
         for condition in on.flatten():
             parts = [part for part in condition.flatten() if isinstance(part, exp.EQ)]
             if conditions is None:
-                conditions = parts
-            else:
                 temp = []
                 for p in parts:
                     cs = [c for c in conditions if p == c]
@@ -175,6 +168,8 @@ def join_condition(join):
                         temp.append(p)
                         temp.extend(cs)
                 conditions = temp
+            else:
+                conditions = parts
 
         for condition in conditions:
             extract_condition(condition)

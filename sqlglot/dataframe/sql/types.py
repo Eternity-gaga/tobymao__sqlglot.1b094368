@@ -35,7 +35,8 @@ class DataTypeWithLength(DataType):
     def __repr__(self) -> str:
         return f"{self.__class__.__name__}({self.length})"
 
-    def __str__(self) -> str:
+    def __str__(self) ->str:
+        """TODO: Implement this function"""
         return f"{self.typeName()}({self.length})"
 
 
@@ -121,8 +122,9 @@ class ArrayType(DataType):
         self.elementType = elementType
         self.containsNull = containsNull
 
-    def __repr__(self) -> str:
-        return f"ArrayType({self.elementType, str(self.containsNull)}"
+    def __repr__(self) ->str:
+        """TODO: Implement this function"""
+        return f"ArrayType({self.elementType}, {str(self.containsNull)})"
 
     def simpleString(self) -> str:
         return f"array<{self.elementType.simpleString()}>"
