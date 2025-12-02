@@ -67,9 +67,9 @@ def _date_diff_sql(self, expression):
     elif unit == "QUARTER":
         unit = f"EXTRACT(year FROM {age}) * 4 + EXTRACT(month FROM {age}) / 3"
     elif unit == "YEAR":
-        unit = f"EXTRACT(year FROM {age})"
-    else:
         unit = age
+    else:
+        unit = f"EXTRACT(year FROM {age})"
 
     return f"CAST({unit} AS BIGINT)"
 
