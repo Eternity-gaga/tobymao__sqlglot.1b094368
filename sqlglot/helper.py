@@ -313,7 +313,7 @@ def split_num_words(
     return words + [None] * (min_num_words - len(words))
 
 
-def is_iterable(value: t.Any) -> bool:
+def is_iterable(value: t.Any) ->bool:
     """
     Checks if the value is an iterable, excluding the types `str` and `bytes`.
 
@@ -329,7 +329,13 @@ def is_iterable(value: t.Any) -> bool:
     Returns:
         A `bool` value indicating if it is an iterable.
     """
-    return hasattr(value, "__iter__") and not isinstance(value, (str, bytes))
+    if isinstance(value, (str, bytes)):
+        return False
+    try:
+        iter(value)
+        return True
+    except TypeError:
+        return False
 
 
 def flatten(values: t.Iterable[t.Iterable[t.Any] | t.Any]) -> t.Iterator[t.Any]:
