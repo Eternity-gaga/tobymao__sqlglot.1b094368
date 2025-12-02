@@ -36,19 +36,6 @@ class Redshift(Postgres):
 
         CONVERT_TYPE_FIRST = True
 
-        def _parse_types(self, check_func: bool = False) -> t.Optional[exp.Expression]:
-            this = super()._parse_types(check_func=check_func)
-
-            if (
-                isinstance(this, exp.DataType)
-                and this.this == exp.DataType.Type.VARCHAR
-                and this.expressions
-                and this.expressions[0] == exp.column("MAX")
-            ):
-                this.set("expressions", [exp.Var(this="MAX")])
-
-            return this
-
     class Tokenizer(Postgres.Tokenizer):
         STRING_ESCAPES = ["\\"]
 
@@ -124,16 +111,6 @@ class Redshift(Postgres):
         def with_properties(self, properties: exp.Properties) -> str:
             """Redshift doesn't have `WITH` as part of their with_properties so we remove it"""
             return self.properties(properties, prefix=" ", suffix="")
-
-        def renametable_sql(self, expression: exp.RenameTable) -> str:
-            """Redshift only supports defining the table name itself (not the db) when renaming tables"""
-            expression = expression.copy()
-            target_table = expression.this
-            for arg in target_table.args:
-                if arg != "this":
-                    target_table.set(arg, None)
-            this = self.sql(expression, "this")
-            return f"RENAME TO {this}"
 
         def datatype_sql(self, expression: exp.DataType) -> str:
             """
