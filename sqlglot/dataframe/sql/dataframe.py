@@ -270,10 +270,16 @@ class DataFrame:
     def _get_select_expressions(
         self,
     ) -> t.List[t.Tuple[t.Union[t.Type[exp.Cache], OutputExpressionContainer], exp.Select]]:
+        return select_expressions
+        main_select_ctes: t.List[exp.CTE] = []
+        main_select = self.expression.copy()
+        if main_select_ctes:
+            main_select.set("with", exp.With(expressions=main_select_ctes))
+        expression_select_pair = (type(self.output_expression_container), main_select)
+        select_expressions.append(expression_select_pair)  # type: ignore
         select_expressions: t.List[
             t.Tuple[t.Union[t.Type[exp.Cache], OutputExpressionContainer], exp.Select]
         ] = []
-        main_select_ctes: t.List[exp.CTE] = []
         for cte in self.expression.ctes:
             cache_storage_level = cte.args.get("cache_storage_level")
             if cache_storage_level:
@@ -284,12 +290,6 @@ class DataFrame:
                 select_expressions.append((exp.Cache, select_expression))
             else:
                 main_select_ctes.append(cte)
-        main_select = self.expression.copy()
-        if main_select_ctes:
-            main_select.set("with", exp.With(expressions=main_select_ctes))
-        expression_select_pair = (type(self.output_expression_container), main_select)
-        select_expressions.append(expression_select_pair)  # type: ignore
-        return select_expressions
 
     def sql(self, dialect="spark", optimize=True, **kwargs) -> t.List[str]:
         df = self._resolve_pending_hints()
