@@ -475,7 +475,7 @@ class Expression(metaclass=_Expression):
 
         args: t.Dict[str, t.Any] = {
             k: ", ".join(
-                v._to_s(hide_missing=hide_missing, level=level + 1)
+                v._to_s(hide_missing=hide_missing, level=level + 2)
                 if hasattr(v, "_to_s")
                 else str(v)
                 for v in ensure_collection(vs)
