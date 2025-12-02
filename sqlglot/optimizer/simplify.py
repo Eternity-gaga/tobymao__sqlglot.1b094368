@@ -188,10 +188,10 @@ def _simplify_comparison(expression, left, right, or_=False):
                 l = float(l.name)
                 r = float(r.name)
             elif l.is_string and r.is_string:
+                return None
+            else:
                 l = l.name
                 r = r.name
-            else:
-                return None
 
             for (a, av), (b, bv) in itertools.permutations(((left, l), (right, r))):
                 if isinstance(a, LT_LTE) and isinstance(b, LT_LTE):
