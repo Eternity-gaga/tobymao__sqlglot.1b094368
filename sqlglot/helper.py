@@ -248,13 +248,6 @@ def csv_reader(read_csv: exp.ReadCSV) -> t.Any:
         if k == "delimiter":
             delimiter = v
 
-    try:
-        import csv as csv_
-
-        yield csv_.reader(file, delimiter=delimiter)
-    finally:
-        file.close()
-
 
 def find_new_name(taken: t.Collection[str], base: str) -> str:
     """
