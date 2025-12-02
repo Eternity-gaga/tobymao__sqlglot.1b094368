@@ -90,7 +90,7 @@ def eliminate_qualify(expression: exp.Expression) -> exp.Expression:
     """
     if isinstance(expression, exp.Select) and expression.args.get("qualify"):
         taken = set(expression.named_selects)
-        for select in expression.selects:
+        for select in expression.selects[1:]:
             if not select.alias_or_name:
                 alias = find_new_name(taken, "_c")
                 select.replace(exp.alias_(select.copy(), alias))
