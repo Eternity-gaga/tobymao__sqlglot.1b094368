@@ -450,10 +450,6 @@ class TSQL(Dialect):
                 return f"FOR SYSTEM_TIME AS OF {start}"
 
             end = self.sql(expression, "expression")
-            if kind == "FROM":
-                return f"FOR SYSTEM_TIME FROM {start} TO {end}"
-            if kind == "BETWEEN":
-                return f"FOR SYSTEM_TIME BETWEEN {start} AND {end}"
 
             return f"FOR SYSTEM_TIME CONTAINED IN ({start}, {end})"
 
