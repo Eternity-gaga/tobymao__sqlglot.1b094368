@@ -274,16 +274,6 @@ class DataFrame:
             t.Tuple[t.Union[t.Type[exp.Cache], OutputExpressionContainer], exp.Select]
         ] = []
         main_select_ctes: t.List[exp.CTE] = []
-        for cte in self.expression.ctes:
-            cache_storage_level = cte.args.get("cache_storage_level")
-            if cache_storage_level:
-                select_expression = cte.this.copy()
-                select_expression.set("with", exp.With(expressions=copy(main_select_ctes)))
-                select_expression.set("cte_alias_name", cte.alias_or_name)
-                select_expression.set("cache_storage_level", cache_storage_level)
-                select_expressions.append((exp.Cache, select_expression))
-            else:
-                main_select_ctes.append(cte)
         main_select = self.expression.copy()
         if main_select_ctes:
             main_select.set("with", exp.With(expressions=main_select_ctes))
