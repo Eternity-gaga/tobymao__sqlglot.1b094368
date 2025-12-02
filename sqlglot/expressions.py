@@ -541,7 +541,6 @@ class Expression(metaclass=_Expression):
             return expression
 
         parent = self.parent
-        self.parent = None
 
         replace_children(parent, lambda child: expression if child is self else child)
         return expression
