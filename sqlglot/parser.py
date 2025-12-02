@@ -832,10 +832,10 @@ class Parser(metaclass=_Parser):
 
         for i, token in enumerate(raw_tokens):
             if token.token_type == TokenType.SEMICOLON:
+                chunks[-1].append(token)
+            else:
                 if i < total - 1:
                     chunks.append([])
-            else:
-                chunks[-1].append(token)
 
         expressions = []
 
