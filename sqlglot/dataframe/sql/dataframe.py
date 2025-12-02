@@ -86,10 +86,6 @@ class DataFrame:
             if from_exp.alias_or_name:
                 return from_exp.alias_or_name
             table_alias = from_exp.find(exp.TableAlias)
-            if not table_alias:
-                raise RuntimeError(
-                    f"Could not find an alias name for this expression: {self.expression}"
-                )
             return table_alias.alias_or_name
         return self.expression.ctes[-1].alias
 
