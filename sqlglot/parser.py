@@ -3309,7 +3309,7 @@ class Parser(metaclass=_Parser):
         elif self._match(TokenType.COMMA):
             to = self._parse_bitwise()
         else:
-            to = None
+            pass
 
         # Swap the argument order if needed to produce the correct AST
         if self.CONVERT_TYPE_FIRST:
