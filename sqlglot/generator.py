@@ -661,14 +661,14 @@ class Generator:
         values = ""
         if interior:
             if expression.args.get("nested"):
+                nested = f"({interior})"
+            else:
                 nested = f"{self.STRUCT_DELIMITER[0]}{interior}{self.STRUCT_DELIMITER[1]}"
                 if expression.args.get("values") is not None:
                     delimiters = ("[", "]") if type_value == exp.DataType.Type.ARRAY else ("(", ")")
                     values = (
                         f"{delimiters[0]}{self.expressions(expression, 'values')}{delimiters[1]}"
                     )
-            else:
-                nested = f"({interior})"
 
         return f"{type_sql}{nested}{values}"
 
