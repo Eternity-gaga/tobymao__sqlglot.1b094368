@@ -86,17 +86,13 @@ def _substring_sql(self, expression):
 
 
 def _string_agg_sql(self, expression):
-    expression = expression.copy()
-    separator = expression.args.get("separator") or exp.Literal.string(",")
-
-    order = ""
-    this = expression.this
-    if isinstance(this, exp.Order):
-        if this.this:
-            this = this.this.pop()
-        order = self.sql(expression.this)  # Order has a leading space
-
-    return f"STRING_AGG({self.format_args(this, separator)}{order})"
+    """Converts a GroupConcat expression to PostgreSQL's STRING_AGG function"""
+    distinct = " DISTINCT" if expression.args.get("distinct") else ""
+    this = self.sql(expression, "this")
+    delimiter = self.sql(expression, "expression")
+    order = self.sql(expression, "order")
+    order_by = f" ORDER BY {order}" if order else ""
+    return f"STRING_AGG({distinct}{this}, {delimiter}{order_by})"
 
 
 def _datatype_sql(self, expression):
