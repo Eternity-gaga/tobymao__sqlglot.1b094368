@@ -42,8 +42,6 @@ def _date_add_sql(kind: str) -> t.Callable[[generator.Generator, exp.DateAdd | e
 def _str_to_date(self: generator.Generator, expression: exp.StrToDate) -> str:
     this = self.sql(expression, "this")
     time_format = self.format_time(expression)
-    if time_format == Drill.date_format:
-        return f"CAST({this} AS DATE)"
     return f"TO_DATE({this}, {time_format})"
 
 
