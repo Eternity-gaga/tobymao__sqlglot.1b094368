@@ -288,8 +288,9 @@ def no_trycast_sql(self: Generator, expression: exp.TryCast) -> str:
     return self.cast_sql(expression)
 
 
-def no_properties_sql(self: Generator, expression: exp.Properties) -> str:
-    self.unsupported("Properties unsupported")
+def no_properties_sql(self: Generator, expression: exp.Properties) ->str:
+    """TODO: Implement this function"""
+    self.unsupported("Properties are unsupported")
     return ""
 
 
