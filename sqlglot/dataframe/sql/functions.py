@@ -491,8 +491,6 @@ def lag(
 ) -> Column:
     if default is not None:
         return Column.invoke_anonymous_function(col, "LAG", offset, default)
-    if offset != 1:
-        return Column.invoke_anonymous_function(col, "LAG", offset)
     return Column.invoke_anonymous_function(col, "LAG")
 
 
@@ -1084,7 +1082,6 @@ def array_sort(
     comparator: t.Optional[t.Union[t.Callable[[Column, Column], Column]]] = None,
 ) -> Column:
     if comparator is not None:
-        f_expression = _get_lambda_from_func(comparator)
         return Column.invoke_expression_over_column(
             col, expression.ArraySort, expression=f_expression
         )
