@@ -334,11 +334,12 @@ class Join(Step):
 
 
 class Aggregate(Step):
-    def __init__(self) -> None:
+    def __init__(self) ->None:
+        """Initialize an Aggregate step with default values for its attributes"""
         super().__init__()
         self.aggregations: t.List[exp.Expression] = []
-        self.operands: t.Tuple[exp.Expression, ...] = ()
         self.group: t.Dict[str, exp.Expression] = {}
+        self.operands: t.Tuple[exp.Expression, ...] = ()
         self.source: t.Optional[str] = None
 
     def _to_s(self, indent: str) -> t.List[str]:
