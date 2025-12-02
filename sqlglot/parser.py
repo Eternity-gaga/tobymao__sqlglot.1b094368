@@ -3058,12 +3058,6 @@ class Parser(metaclass=_Parser):
         this = self._parse_id_var()
         expressions = []
 
-        while True:
-            constraint = self._parse_unnamed_constraint() or self._parse_function()
-            if not constraint:
-                break
-            expressions.append(constraint)
-
         return self.expression(exp.Constraint, this=this, expressions=expressions)
 
     def _parse_unnamed_constraint(
