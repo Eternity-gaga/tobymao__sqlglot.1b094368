@@ -47,12 +47,17 @@ def countDistinct(col: ColumnOrName, *cols: ColumnOrName) -> Column:
 
 
 def when(condition: Column, value: t.Any) -> Column:
-    true_value = value if isinstance(value, Column) else lit(value)
-    return Column(
-        expression.Case(
-            ifs=[expression.If(this=condition.column_expression, true=true_value.column_expression)]
-        )
-    )
+    """Creates a Column with a CASE WHEN expression.
+    
+    Args:
+        condition: The condition to check
+        value: The value to return if condition is true
+        
+    Returns:
+        A new Column with the CASE WHEN expression
+    """
+    value_col = value if isinstance(value, Column) else lit(value)
+    return Column(expression.Case(ifs=[expression.If(this=condition.expression, true=value_col.expression)]))
 
 
 def asc(col: ColumnOrName) -> Column:
@@ -83,7 +88,8 @@ def min(col: ColumnOrName) -> Column:
     return Column.invoke_expression_over_column(col, expression.Min)
 
 
-def max_by(col: ColumnOrName, ord: ColumnOrName) -> Column:
+def max_by(col: ColumnOrName, ord: ColumnOrName) ->Column:
+    """TODO: Implement this function"""
     return Column.invoke_anonymous_function(col, "MAX_BY", ord)
 
 
@@ -1083,11 +1089,6 @@ def array_sort(
     col: ColumnOrName,
     comparator: t.Optional[t.Union[t.Callable[[Column, Column], Column]]] = None,
 ) -> Column:
-    if comparator is not None:
-        f_expression = _get_lambda_from_func(comparator)
-        return Column.invoke_expression_over_column(
-            col, expression.ArraySort, expression=f_expression
-        )
     return Column.invoke_expression_over_column(col, expression.ArraySort)
 
 

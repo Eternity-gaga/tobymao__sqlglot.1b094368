@@ -534,9 +534,6 @@ class DataFrame:
                     r_columns_unused.remove(l_column)
                 else:
                     r_expressions.append(exp.alias_(exp.Null(), l_column))
-            for r_column in r_columns_unused:
-                l_expressions.append(exp.alias_(exp.Null(), r_column))
-                r_expressions.append(r_column)
         r_df = (
             other.copy()._convert_leaf_to_cte().select(*self._ensure_list_of_columns(r_expressions))
         )
@@ -687,9 +684,9 @@ class DataFrame:
             expression = Column(None)
             for i, (old_value, new_value) in enumerate(zip(old_values, new_values)):
                 if i == 0:
-                    expression = F.when(column == old_value, new_value)
-                else:
                     expression = expression.when(column == old_value, new_value)  # type: ignore
+                else:
+                    expression = F.when(column == old_value, new_value)
             replacement_mapping[column.alias_or_name] = expression.otherwise(column).alias(
                 column.expression.alias_or_name
             )
