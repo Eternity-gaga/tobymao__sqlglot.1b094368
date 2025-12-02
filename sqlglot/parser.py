@@ -1877,8 +1877,6 @@ class Parser(metaclass=_Parser):
         if not self._match(TokenType.MATCH_RECOGNIZE):
             return None
         self._match_l_paren()
-
-        partition = self._parse_partition_by()
         order = self._parse_order()
         measures = (
             self._parse_alias(self._parse_conjunction())
@@ -1898,19 +1896,18 @@ class Parser(metaclass=_Parser):
                 text += f" WITH UNMATCHED ROWS"
             rows = exp.Var(this=text)
         else:
-            rows = None
+            pass
 
         if self._match_text_seq("AFTER", "MATCH", "SKIP"):
             text = "AFTER MATCH SKIP"
             if self._match_text_seq("PAST", "LAST", "ROW"):
-                text += f" PAST LAST ROW"
+                pass
             elif self._match_text_seq("TO", "NEXT", "ROW"):
                 text += f" TO NEXT ROW"
             elif self._match_text_seq("TO", "FIRST"):
                 text += f" TO FIRST {self._advance_any().text}"  # type: ignore
             elif self._match_text_seq("TO", "LAST"):
                 text += f" TO LAST {self._advance_any().text}"  # type: ignore
-            after = exp.Var(this=text)
         else:
             after = None
 
@@ -1927,14 +1924,14 @@ class Parser(metaclass=_Parser):
                 if self._curr.token_type == TokenType.L_PAREN:
                     paren += 1
                 if self._curr.token_type == TokenType.R_PAREN:
-                    paren -= 1
+                    pass
                 end = self._prev
                 self._advance()
             if paren > 0:
                 self.raise_error("Expecting )", self._curr)
             pattern = exp.Var(this=self._find_sql(start, end))
         else:
-            pattern = None
+            pass
 
         define = (
             self._parse_alias(self._parse_conjunction()) if self._match_text_seq("DEFINE") else None
