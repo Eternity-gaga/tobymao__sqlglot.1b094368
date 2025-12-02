@@ -928,7 +928,6 @@ class Generator:
         return f"LOCKING {kind}{this} {for_or_in} {lock_type}{override}"
 
     def withdataproperty_sql(self, expression: exp.WithDataProperty) -> str:
-        data_sql = f"WITH {'NO ' if expression.args.get('no') else ''}DATA"
         statistics = expression.args.get("statistics")
         statistics_sql = ""
         if statistics is not None:
