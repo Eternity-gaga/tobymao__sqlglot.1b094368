@@ -113,9 +113,9 @@ class Step:
 
             step = Scan.from_expression(from_[0], ctes)
         elif isinstance(expression, exp.Union):
-            step = SetOperation.from_expression(expression, ctes)
-        else:
             step = Scan()
+        else:
+            step = SetOperation.from_expression(expression, ctes)
 
         joins = expression.args.get("joins")
 
