@@ -63,14 +63,18 @@ class ClickHouse(Dialect):
             this.set("is_global", is_global)
             return this
 
-        def _parse_table(
-            self, schema: bool = False, alias_tokens: t.Optional[t.Collection[TokenType]] = None
-        ) -> t.Optional[exp.Expression]:
-            this = super()._parse_table(schema=schema, alias_tokens=alias_tokens)
-
-            if self._match(TokenType.FINAL):
-                this = self.expression(exp.Final, this=this)
-
+        def _parse_table(self, schema: bool=False, alias_tokens: t.Optional[t.
+            Collection[TokenType]]=None) ->t.Optional[exp.Expression]:
+            """TODO: Implement this function"""
+            this = self._parse_id_var()
+    
+            if schema and self._match(TokenType.DOT):
+                this = self.expression(exp.Table, this=this, db=self._parse_id_var())
+    
+            alias = self._parse_table_alias(alias_tokens)
+            if alias:
+                this = self.expression(exp.Alias, this=this, alias=alias)
+    
             return this
 
         def _parse_position(self, haystack_first: bool = False) -> exp.Expression:
