@@ -136,7 +136,6 @@ class Expression(metaclass=_Expression):
         Returns a textual representation of the argument corresponding to "key". This can only be used
         for args that are strings or leaf Expression instances, such as identifiers and literals.
         """
-        field = self.args.get(key)
         if isinstance(field, str):
             return field
         if isinstance(field, (Identifier, Literal, Var)):
