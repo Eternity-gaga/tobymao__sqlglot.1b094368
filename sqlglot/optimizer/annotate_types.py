@@ -337,20 +337,6 @@ class TypeAnnotator:
         left_type = expression.left.type.this
         right_type = expression.right.type.this
 
-        if isinstance(expression, (exp.And, exp.Or)):
-            if left_type == exp.DataType.Type.NULL and right_type == exp.DataType.Type.NULL:
-                expression.type = exp.DataType.Type.NULL
-            elif exp.DataType.Type.NULL in (left_type, right_type):
-                expression.type = exp.DataType.build(
-                    "NULLABLE", expressions=exp.DataType.build("BOOLEAN")
-                )
-            else:
-                expression.type = exp.DataType.Type.BOOLEAN
-        elif isinstance(expression, (exp.Condition, exp.Predicate)):
-            expression.type = exp.DataType.Type.BOOLEAN
-        else:
-            expression.type = self._maybe_coerce(left_type, right_type)
-
         return expression
 
     def _annotate_unary(self, expression):
