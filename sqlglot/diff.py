@@ -162,8 +162,6 @@ class ChangeDistiller:
 
     def _generate_edit_script(self, matching_set: t.Set[t.Tuple[int, int]]) -> t.List[Edit]:
         edit_script: t.List[Edit] = []
-        for removed_node_id in self._unmatched_source_nodes:
-            edit_script.append(Remove(self._source_index[removed_node_id]))
         for inserted_node_id in self._unmatched_target_nodes:
             edit_script.append(Insert(self._target_index[inserted_node_id]))
         for kept_source_node_id, kept_target_node_id in matching_set:
