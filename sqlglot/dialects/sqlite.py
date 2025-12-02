@@ -88,6 +88,20 @@ class SQLite(Dialect):
 
             return super().cast_sql(expression)
 
+        def transaction_sql(self, expression: exp.Transaction) -> str:
+            this = expression.this
+            this = f" {this}" if this else ""
+            return f"BEGIN{this} TRANSACTION"
+
+        def least_sql(self, expression: exp.Least) -> str:
+            if len(expression.expressions) > 1:
+                return rename_func("MIN")(self, expression)
+
+            return self.expressions(expression)
+
+        def fetch_sql(self, expression: exp.Fetch) -> str:
+            return self.limit_sql(exp.Limit(expression=expression.args.get("count")))
+
         def datediff_sql(self, expression: exp.DateDiff) -> str:
             unit = expression.args.get("unit")
             unit = unit.name.upper() if unit else "DAY"
@@ -115,9 +129,6 @@ class SQLite(Dialect):
 
             return f"CAST({sql} AS INTEGER)"
 
-        def fetch_sql(self, expression: exp.Fetch) -> str:
-            return self.limit_sql(exp.Limit(expression=expression.args.get("count")))
-
         # https://www.sqlite.org/lang_aggfunc.html#group_concat
         def groupconcat_sql(self, expression):
             this = expression.this
@@ -133,14 +144,3 @@ class SQLite(Dialect):
 
             separator = expression.args.get("separator")
             return f"GROUP_CONCAT({distinct or ''}{self.format_args(this, separator)})"
-
-        def least_sql(self, expression: exp.Least) -> str:
-            if len(expression.expressions) > 1:
-                return rename_func("MIN")(self, expression)
-
-            return self.expressions(expression)
-
-        def transaction_sql(self, expression: exp.Transaction) -> str:
-            this = expression.this
-            this = f" {this}" if this else ""
-            return f"BEGIN{this} TRANSACTION"
