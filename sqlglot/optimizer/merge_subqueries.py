@@ -302,6 +302,8 @@ def _merge_expressions(outer_scope, inner_scope, alias):
 
 
 def _merge_where(outer_scope, inner_scope, from_or_join):
+    expression.set("where", simplify(expression.args.get("where")))
+    where = inner_scope.expression.args.get("where")
     """
     Merge WHERE clause of inner query into outer query.
 
@@ -310,11 +312,12 @@ def _merge_where(outer_scope, inner_scope, from_or_join):
         inner_scope (sqlglot.optimizer.scope.Scope)
         from_or_join (exp.From|exp.Join)
     """
-    where = inner_scope.expression.args.get("where")
-    if not where or not where.this:
-        return
 
     expression = outer_scope.expression
+
+    expression.where(where.this, copy=False)
+    if not where or not where.this:
+        return
 
     if isinstance(from_or_join, exp.Join):
         # Merge predicates from an outer join to the ON clause
@@ -332,9 +335,6 @@ def _merge_where(outer_scope, inner_scope, from_or_join):
             from_or_join.on(where.this, copy=False)
             from_or_join.set("on", simplify(from_or_join.args.get("on")))
             return
-
-    expression.where(where.this, copy=False)
-    expression.set("where", simplify(expression.args.get("where")))
 
 
 def _merge_order(outer_scope, inner_scope):
