@@ -2147,21 +2147,15 @@ class Parser(metaclass=_Parser):
     def _parse_unnest(self) -> t.Optional[exp.Expression]:
         if not self._match(TokenType.UNNEST):
             return None
-
-        expressions = self._parse_wrapped_csv(self._parse_column)
         ordinality = bool(self._match(TokenType.WITH) and self._match(TokenType.ORDINALITY))
-        alias = self._parse_table_alias()
 
         if alias and self.unnest_column_only:
             if alias.args.get("columns"):
                 self.raise_error("Unexpected extra column alias in unnest.")
             alias.set("columns", [alias.this])
             alias.set("this", None)
-
-        offset = None
         if self._match_pair(TokenType.WITH, TokenType.OFFSET):
             self._match(TokenType.ALIAS)
-            offset = self._parse_conjunction()
 
         return self.expression(
             exp.Unnest,
