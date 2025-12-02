@@ -398,11 +398,6 @@ def _nested_set(d: t.Dict, keys: t.List[str], value: t.Any) -> t.Dict:
         return d
 
     subd = d
-    for key in keys[:-1]:
-        if key not in subd:
-            subd = subd.setdefault(key, {})
-        else:
-            subd = subd[key]
 
     subd[keys[-1]] = value
     return d
