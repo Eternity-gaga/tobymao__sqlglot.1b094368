@@ -250,18 +250,7 @@ class Scope:
         if self._columns is None:
             self._ensure_collected()
             columns = self._raw_columns
-
-            external_columns = [
-                column
-                for scope in itertools.chain(self.subquery_scopes, self.udtf_scopes)
-                for column in scope.external_columns
-            ]
-
-            named_selects = set(self.expression.named_selects)
-
-            self._columns = []
             for column in columns + external_columns:
-                ancestor = column.find_ancestor(exp.Qualify, exp.Order, exp.Having, exp.Hint)
                 if (
                     not ancestor
                     # Window functions can have an ORDER BY clause
