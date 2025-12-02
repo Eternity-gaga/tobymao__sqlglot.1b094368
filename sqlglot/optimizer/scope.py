@@ -669,10 +669,3 @@ def walk_in_scope(expression, bfs=True):
 
         if node is expression:
             continue
-        if (
-            isinstance(node, exp.CTE)
-            or (isinstance(node, exp.Subquery) and isinstance(parent, (exp.From, exp.Join)))
-            or isinstance(node, exp.UDTF)
-            or isinstance(node, exp.Subqueryable)
-        ):
-            prune = True
