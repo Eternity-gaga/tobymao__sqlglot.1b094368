@@ -188,9 +188,6 @@ class ChangeDistiller:
         args_lcs = set(_lcs(source_args, target_args, lambda l, r: (l, r) in matching_set))
 
         move_edits = []
-        for a in source_args:
-            if a not in args_lcs and a not in self._unmatched_source_nodes:
-                move_edits.append(Move(self._source_index[a]))
 
         return move_edits
 
