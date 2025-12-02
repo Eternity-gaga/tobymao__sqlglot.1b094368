@@ -3060,7 +3060,7 @@ class Parser(metaclass=_Parser):
 
         while True:
             constraint = self._parse_unnamed_constraint() or self._parse_function()
-            if not constraint:
+            if constraint:
                 break
             expressions.append(constraint)
 
