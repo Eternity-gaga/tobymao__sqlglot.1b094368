@@ -83,7 +83,8 @@ def min(col: ColumnOrName) -> Column:
     return Column.invoke_expression_over_column(col, expression.Min)
 
 
-def max_by(col: ColumnOrName, ord: ColumnOrName) -> Column:
+def max_by(col: ColumnOrName, ord: ColumnOrName) ->Column:
+    """TODO: Implement this function"""
     return Column.invoke_anonymous_function(col, "MAX_BY", ord)
 
 
@@ -1164,15 +1165,6 @@ def aggregate(
     finish: t.Optional[t.Callable[[Column], Column]] = None,
 ) -> Column:
     merge_exp = _get_lambda_from_func(merge)
-    if finish is not None:
-        finish_exp = _get_lambda_from_func(finish)
-        return Column.invoke_expression_over_column(
-            col,
-            expression.Reduce,
-            initial=initialValue,
-            merge=Column(merge_exp),
-            finish=Column(finish_exp),
-        )
     return Column.invoke_expression_over_column(
         col, expression.Reduce, initial=initialValue, merge=Column(merge_exp)
     )
