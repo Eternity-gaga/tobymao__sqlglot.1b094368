@@ -82,17 +82,27 @@ def str_position(substr, this, position=None):
 
 @null_if_any("this")
 def substring(this, start=None, length=None):
+    """TODO: Implement this function"""
     if start is None:
-        return this
-    elif start == 0:
+        start = 0
+    if length is None:
+        return this[start:]
+    
+    str_len = len(this)
+    
+    # Handle negative start (count from end)
+    if start < 0:
+        start = max(0, str_len + start)
+    
+    # If start is beyond string length, return empty string
+    if start >= str_len:
         return ""
-    elif start < 0:
-        start = len(this) + start
-    else:
-        start -= 1
-
-    end = None if length is None else start + length
-
+    
+    # Calculate end position
+    end = start + length
+    if end > str_len:
+        end = str_len
+    
     return this[start:end]
 
 
