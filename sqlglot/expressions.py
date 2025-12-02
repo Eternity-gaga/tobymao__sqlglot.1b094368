@@ -4717,12 +4717,6 @@ def values(
         else TableAlias(this=to_identifier(alias) if alias else None)
     )
     expressions = [convert(tup) for tup in values]
-    if columns and isinstance(columns, dict):
-        types = list(columns.values())
-        expressions[0].set(
-            "expressions",
-            [cast(x, types[i]) for i, x in enumerate(expressions[0].expressions)],
-        )
     return Values(
         expressions=expressions,
         alias=table_alias,
