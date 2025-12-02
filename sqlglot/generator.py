@@ -847,8 +847,6 @@ class Generator:
         no = "NO " if expression.args.get("no") else ""
         dual = "DUAL " if expression.args.get("dual") else ""
         local = ""
-        if expression.args.get("local") is not None:
-            local = "LOCAL " if expression.args.get("local") else "NOT LOCAL "
         return f"{no}{dual}{local}AFTER JOURNAL"
 
     def checksumproperty_sql(self, expression: exp.ChecksumProperty) -> str:
