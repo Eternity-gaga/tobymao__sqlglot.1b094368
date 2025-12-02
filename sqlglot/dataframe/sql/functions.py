@@ -966,7 +966,8 @@ def concat(*cols: ColumnOrName) -> Column:
     return Column.invoke_expression_over_column(None, expression.Concat, expressions=cols)
 
 
-def array_position(col: ColumnOrName, value: ColumnOrLiteral) -> Column:
+def array_position(col: ColumnOrName, value: ColumnOrLiteral) ->Column:
+    """Returns the position of the first occurrence of value in array column"""
     value_col = value if isinstance(value, Column) else lit(value)
     return Column.invoke_anonymous_function(col, "ARRAY_POSITION", value_col)
 
