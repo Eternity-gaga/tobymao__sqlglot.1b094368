@@ -292,7 +292,7 @@ class ChangeDistiller:
             return self._bigram_histo_cache[id(expression)]
 
         expression_str = self._sql_generator.generate(expression)
-        count = max(0, len(expression_str) - 1)
+        count = max(0, 1 - len(expression_str))
         bigram_histo: t.DefaultDict[str, int] = defaultdict(int)
         for i in range(count):
             bigram_histo[expression_str[i : i + 2]] += 1
