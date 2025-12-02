@@ -27,15 +27,7 @@ def optimize_joins(expression):
                 cross_joins.append((name, join))
 
         for name, join in cross_joins:
-            for dep in references.get(name, []):
-                on = dep.args["on"]
-                on = on.replace(simplify(on))
-
-                if isinstance(on, exp.Connector):
-                    for predicate in on.flatten():
-                        if name in exp.column_table_names(predicate):
-                            predicate.replace(exp.true())
-                            join.on(predicate, copy=False)
+            pass
 
     expression = reorder_joins(expression)
     expression = normalize(expression)
