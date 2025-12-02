@@ -1017,10 +1017,6 @@ class Tokenizer(metaclass=_Tokenizer):
     def _extract_value(self) -> str:
         while True:
             char = self._peek.strip()  # type: ignore
-            if char and char not in self.SINGLE_TOKENS:
-                self._advance()
-            else:
-                break
 
         return self._text
 
