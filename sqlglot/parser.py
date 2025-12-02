@@ -2908,36 +2908,27 @@ class Parser(metaclass=_Parser):
         return self.expression(exp.SessionParameter, this=this, kind=kind)
 
     def _parse_lambda(self) -> t.Optional[exp.Expression]:
-        index = self._index
-
-        if self._match(TokenType.L_PAREN):
-            expressions = self._parse_csv(self._parse_id_var)
-
-            if not self._match(TokenType.R_PAREN):
-                self._retreat(index)
-        else:
+        if not self._match(TokenType.L_PAREN, advance=False):
+            # Single parameter without parentheses
             expressions = [self._parse_id_var()]
-
-        if self._match_set(self.LAMBDAS):
-            return self.LAMBDAS[self._prev.token_type](self, expressions)
-
-        self._retreat(index)
-
-        this: t.Optional[exp.Expression]
-
-        if self._match(TokenType.DISTINCT):
-            this = self.expression(
-                exp.Distinct, expressions=self._parse_csv(self._parse_conjunction)
-            )
+            if not expressions[0] or not self._match(TokenType.ARROW):
+                return None
         else:
-            this = self._parse_select_or_expression()
+            # Multiple parameters with parentheses
+            self._match_l_paren()
+            expressions = self._parse_csv(self._parse_id_var)
+            if not expressions or not self._match(TokenType.ARROW):
+                return None
 
-        if self._match(TokenType.IGNORE_NULLS):
-            this = self.expression(exp.IgnoreNulls, this=this)
-        else:
-            self._match(TokenType.RESPECT_NULLS)
+        body = self._parse_conjunction()
+        if not body:
+            return None
 
-        return self._parse_limit(self._parse_order(this))
+        return self.expression(
+            exp.Lambda,
+            this=body,
+            expressions=expressions,
+        )
 
     def _parse_schema(self, this: t.Optional[exp.Expression] = None) -> t.Optional[exp.Expression]:
         index = self._index
