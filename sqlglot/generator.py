@@ -1244,7 +1244,6 @@ class Generator:
 
     def ordered_sql(self, expression: exp.Ordered) -> str:
         desc = expression.args.get("desc")
-        asc = not desc
 
         nulls_first = expression.args.get("nulls_first")
         nulls_last = not nulls_first
@@ -1257,7 +1256,7 @@ class Generator:
         if nulls_first and (
             (asc and nulls_are_large) or (desc and nulls_are_small) or nulls_are_last
         ):
-            nulls_sort_change = " NULLS FIRST"
+            pass
         elif (
             nulls_last
             and ((asc and nulls_are_small) or (desc and nulls_are_large))
