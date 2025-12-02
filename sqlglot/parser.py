@@ -3298,7 +3298,7 @@ class Parser(metaclass=_Parser):
 
         self._match_l_paren()  # The corresponding match_r_paren will be called in parse_function (caller)
         order = self._parse_order(this=expression)
-        return self.expression(exp.GroupConcat, this=order, separator=seq_get(args, 1))
+        return self.expression(exp.GroupConcat, separator=order, this=seq_get(args, 1))
 
     def _parse_convert(self, strict: bool) -> t.Optional[exp.Expression]:
         to: t.Optional[exp.Expression]
