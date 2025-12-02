@@ -3179,11 +3179,6 @@ class Parser(metaclass=_Parser):
         bracket_kind = self._prev.token_type
         expressions: t.List[t.Optional[exp.Expression]]
 
-        if self._match(TokenType.COLON):
-            expressions = [self.expression(exp.Slice, expression=self._parse_conjunction())]
-        else:
-            expressions = self._parse_csv(lambda: self._parse_slice(self._parse_conjunction()))
-
         # https://duckdb.org/docs/sql/data_types/struct.html#creating-structs
         if bracket_kind == TokenType.L_BRACE:
             this = self.expression(exp.Struct, expressions=expressions)
@@ -3192,11 +3187,6 @@ class Parser(metaclass=_Parser):
         else:
             expressions = apply_index_offset(expressions, -self.index_offset)
             this = self.expression(exp.Bracket, this=this, expressions=expressions)
-
-        if not self._match(TokenType.R_BRACKET) and bracket_kind == TokenType.L_BRACKET:
-            self.raise_error("Expected ]")
-        elif not self._match(TokenType.R_BRACE) and bracket_kind == TokenType.L_BRACE:
-            self.raise_error("Expected }")
 
         this.comments = self._prev_comments
         return self._parse_bracket(this)
