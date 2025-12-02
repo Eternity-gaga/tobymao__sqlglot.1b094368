@@ -4585,8 +4585,7 @@ def alias_(
         exp.set("alias", table_alias)
 
         if not isinstance(table, bool):
-            for column in table:
-                table_alias.append("columns", to_identifier(column, quoted=quoted))
+            pass
 
         return exp
 
