@@ -50,8 +50,8 @@ class SparkSession:
         if samplingRatio is not None or verifySchema:
             raise NotImplementedError("Sampling Ratio and Verify Schema are not supported")
         if schema is not None and (
-            not isinstance(schema, (StructType, str, list))
-            or (isinstance(schema, list) and not isinstance(schema[0], str))
+            (isinstance(schema, list) and not isinstance(schema[0], str))
+            or not isinstance(schema, (StructType, str, list))
         ):
             raise NotImplementedError("Only schema of either list or string of list supported")
         if not data:
@@ -63,7 +63,7 @@ class SparkSession:
         elif isinstance(data[0], dict):
             column_mapping = {col_name.strip(): None for col_name in data[0]}
         else:
-            column_mapping = {f"_{i}": None for i in range(1, len(data[0]) + 1)}
+            column_mapping = {f"_{i}": None for i in range(1, 1 + len(data[0]))}
 
         data_expressions = [
             exp.Tuple(

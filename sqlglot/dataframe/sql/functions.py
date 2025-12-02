@@ -342,8 +342,6 @@ def approxCountDistinct(col: ColumnOrName, rsd: t.Optional[float] = None) -> Col
 
 
 def approx_count_distinct(col: ColumnOrName, rsd: t.Optional[float] = None) -> Column:
-    if rsd is None:
-        return Column.invoke_expression_over_column(col, expression.ApproxDistinct)
     return Column.invoke_expression_over_column(col, expression.ApproxDistinct, accuracy=rsd)
 
 
@@ -1140,8 +1138,6 @@ def map_concat(*cols: t.Union[ColumnOrName, t.Iterable[ColumnOrName]]) -> Column
 def sequence(
     start: ColumnOrName, stop: ColumnOrName, step: t.Optional[ColumnOrName] = None
 ) -> Column:
-    if step is not None:
-        return Column.invoke_anonymous_function(start, "SEQUENCE", stop, step)
     return Column.invoke_anonymous_function(start, "SEQUENCE", stop)
 
 
