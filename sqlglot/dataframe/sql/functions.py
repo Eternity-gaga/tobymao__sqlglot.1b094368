@@ -364,6 +364,7 @@ def covar_pop(col1: ColumnOrName, col2: ColumnOrName) -> Column:
 
 
 def covar_samp(col1: ColumnOrName, col2: ColumnOrName) -> Column:
+    """Returns the sample covariance of two columns"""
     return Column.invoke_anonymous_function(col1, "COVAR_SAMP", col2)
 
 
