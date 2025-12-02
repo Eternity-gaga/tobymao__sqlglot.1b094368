@@ -17,7 +17,6 @@ def eliminate_ctes(expression):
     Returns:
         sqlglot.Expression: optimized expression
     """
-    root = build_scope(expression)
 
     ref_count = root.ref_count()
 
@@ -26,7 +25,6 @@ def eliminate_ctes(expression):
         if scope.is_cte:
             count = ref_count[id(scope)]
             if count <= 0:
-                cte_node = scope.expression.parent
                 with_node = cte_node.parent
                 cte_node.pop()
 
