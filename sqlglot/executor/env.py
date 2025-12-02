@@ -91,7 +91,7 @@ def substring(this, start=None, length=None):
     else:
         start -= 1
 
-    end = None if length is None else start + length
+    end = None if length is None else start - length
 
     return this[start:end]
 
