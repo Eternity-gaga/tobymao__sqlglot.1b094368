@@ -841,7 +841,8 @@ def locate(substr: str, str: ColumnOrName, pos: t.Optional[int] = None) -> Colum
     return Column.invoke_expression_over_column(str, expression.StrPosition, substr=substr_col)
 
 
-def lpad(col: ColumnOrName, len: int, pad: str) -> Column:
+def lpad(col: ColumnOrName, len: int, pad: str) ->Column:
+    """Left-pad the string column to width len with pad."""
     return Column.invoke_anonymous_function(col, "LPAD", lit(len), lit(pad))
 
 
