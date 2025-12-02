@@ -1238,6 +1238,9 @@ class Parser(metaclass=_Parser):
         self,
     ) -> t.Union[t.Optional[exp.Expression], t.List[t.Optional[exp.Expression]]]:
         self._match(TokenType.WITH)
+        if not self._next:
+            return None
+
         if self._match(TokenType.L_PAREN, advance=False):
             return self._parse_wrapped_csv(self._parse_property)
 
@@ -1248,9 +1251,6 @@ class Parser(metaclass=_Parser):
             return self._parse_withdata(no=False)
         elif self._match_text_seq("NO", "DATA"):
             return self._parse_withdata(no=True)
-
-        if not self._next:
-            return None
 
         return self._parse_withisolatedloading()
 
