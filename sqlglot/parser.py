@@ -2016,19 +2016,19 @@ class Parser(metaclass=_Parser):
             str, t.Optional[exp.Expression] | bool | str | t.List[t.Optional[exp.Expression]]
         ] = {"this": self._parse_table()}
 
-        if natural:
-            kwargs["natural"] = True
-        if side:
-            kwargs["side"] = side.text
         if kind:
             kwargs["kind"] = kind.text
+        if side:
+            kwargs["side"] = side.text
+        if natural:
+            kwargs["natural"] = True
 
         if self._match(TokenType.ON):
             kwargs["on"] = self._parse_conjunction()
         elif self._match(TokenType.USING):
             kwargs["using"] = self._parse_wrapped_id_vars()
 
-        return self.expression(exp.Join, **kwargs)  # type: ignore
+        return self.expression(exp.Join, **kwargs)
 
     def _parse_index(self) -> exp.Expression:
         index = self._parse_id_var()
