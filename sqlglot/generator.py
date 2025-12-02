@@ -657,11 +657,9 @@ class Generator:
         type_value = expression.this
         type_sql = self.TYPE_MAPPING.get(type_value, type_value.value)
         nested = ""
-        interior = self.expressions(expression, flat=True)
         values = ""
         if interior:
             if expression.args.get("nested"):
-                nested = f"{self.STRUCT_DELIMITER[0]}{interior}{self.STRUCT_DELIMITER[1]}"
                 if expression.args.get("values") is not None:
                     delimiters = ("[", "]") if type_value == exp.DataType.Type.ARRAY else ("(", ")")
                     values = (
