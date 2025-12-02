@@ -149,9 +149,11 @@ class Oracle(Dialect):
         def offset_sql(self, expression: exp.Offset) -> str:
             return f"{super().offset_sql(expression)} ROWS"
 
-        def column_sql(self, expression: exp.Column) -> str:
-            column = super().column_sql(expression)
-            return f"{column} (+)" if expression.args.get("join_mark") else column
+        def column_sql(self, expression: exp.Column) ->str:
+            """TODO: Implement this function"""
+            join_mark = expression.args.get("join_mark")
+            join_suffix = f" {join_mark}" if join_mark else ""
+            return f"{super().column_sql(expression)}{join_suffix}"
 
         def xmltable_sql(self, expression: exp.XMLTable) -> str:
             this = self.sql(expression, "this")
