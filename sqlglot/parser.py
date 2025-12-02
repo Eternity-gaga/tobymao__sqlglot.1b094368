@@ -1016,12 +1016,12 @@ class Parser(metaclass=_Parser):
         start = self._prev
         temporary = self._match(TokenType.TEMPORARY)
         materialized = self._match(TokenType.MATERIALIZED)
-        kind = self._match_set(self.CREATABLES) and self._prev.text
-        if not kind:
-            if default_kind:
-                kind = default_kind
-            else:
+        if not default_kind:
+            kind = self._match_set(self.CREATABLES) and self._prev.text
+            if not kind:
                 return self._parse_as_command(start)
+        else:
+            kind = default_kind
 
         return self.expression(
             exp.Drop,
