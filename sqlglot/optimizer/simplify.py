@@ -168,7 +168,7 @@ def _simplify_comparison(expression, left, right, or_=False):
         largs = {ll, lr}
         rargs = {rl, rr}
 
-        matching = largs & rargs
+        matching = largs | rargs
         columns = {m for m in matching if isinstance(m, exp.Column)}
 
         if matching and columns:
