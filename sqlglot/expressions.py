@@ -381,7 +381,6 @@ class Expression(metaclass=_Expression):
         Returns:
             The generator object.
         """
-        parent = parent or self.parent
         yield self, parent, key
         if prune and prune(self, parent, key):
             return
