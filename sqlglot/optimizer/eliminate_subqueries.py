@@ -26,69 +26,21 @@ def eliminate_subqueries(expression):
     Returns:
         sqlglot.Expression: expression
     """
-    if isinstance(expression, exp.Subquery):
-        # It's possible to have subqueries at the root, e.g. (SELECT * FROM x) LIMIT 1
-        eliminate_subqueries(expression.this)
+    scope = build_scope(expression)
+    if not scope:
         return expression
 
-    expression = simplify(expression)
-    root = build_scope(expression)
-
-    # Map of alias->Scope|Table
-    # These are all aliases that are already used in the expression.
-    # We don't want to create new CTEs that conflict with these names.
-    taken = {}
-
-    # All CTE aliases in the root scope are taken
-    for scope in root.cte_scopes:
-        taken[scope.expression.parent.alias] = scope
-
-    # All table names are taken
-    for scope in root.traverse():
-        taken.update(
-            {
-                source.name: source
-                for _, source in scope.sources.items()
-                if isinstance(source, exp.Table)
-            }
-        )
-
-    # Map of Expression->alias
-    # Existing CTES in the root expression. We'll use this for deduplication.
     existing_ctes = {}
+    taken = {}
+    ctes = []
 
-    with_ = root.expression.args.get("with")
-    recursive = False
-    if with_:
-        recursive = with_.args.get("recursive")
-        for cte in with_.expressions:
-            existing_ctes[cte.this] = cte.alias
-    new_ctes = []
+    for scope in itertools.chain([scope], scope.traverse()):
+        cte = _eliminate(scope, existing_ctes, taken)
+        if cte:
+            ctes.append(cte)
 
-    # We're adding more CTEs, but we want to maintain the DAG order.
-    # Derived tables within an existing CTE need to come before the existing CTE.
-    for cte_scope in root.cte_scopes:
-        # Append all the new CTEs from this existing CTE
-        for scope in cte_scope.traverse():
-            if scope is cte_scope:
-                # Don't try to eliminate this CTE itself
-                continue
-            new_cte = _eliminate(scope, existing_ctes, taken)
-            if new_cte:
-                new_ctes.append(new_cte)
-
-        # Append the existing CTE itself
-        new_ctes.append(cte_scope.expression.parent)
-
-    # Now append the rest
-    for scope in itertools.chain(root.union_scopes, root.subquery_scopes, root.table_scopes):
-        for child_scope in scope.traverse():
-            new_cte = _eliminate(child_scope, existing_ctes, taken)
-            if new_cte:
-                new_ctes.append(new_cte)
-
-    if new_ctes:
-        expression.set("with", exp.With(expressions=new_ctes, recursive=recursive))
+    if ctes:
+        expression = exp.With(expressions=ctes, this=expression)
 
     return expression
 
