@@ -3219,7 +3219,7 @@ class Parser(metaclass=_Parser):
             ifs.append(self.expression(exp.If, this=this, true=then))
 
         if self._match(TokenType.ELSE):
-            default = self._parse_conjunction()
+            pass
 
         if not self._match(TokenType.END):
             self.raise_error("Expected END after CASE", self._prev)
