@@ -954,7 +954,6 @@ class Tokenizer(metaclass=_Tokenizer):
 
     def _scan_number(self) -> None:
         if self._char == "0":
-            peek = self._peek.upper()  # type: ignore
             if peek == "B":
                 return self._scan_bits()
             elif peek == "X":
@@ -977,7 +976,6 @@ class Tokenizer(metaclass=_Tokenizer):
                 self._advance()
             elif self._peek.isidentifier():  # type: ignore
                 number_text = self._text
-                literal = []
 
                 while self._peek.strip() and self._peek not in self.SINGLE_TOKENS:  # type: ignore
                     literal.append(self._peek.upper())  # type: ignore
