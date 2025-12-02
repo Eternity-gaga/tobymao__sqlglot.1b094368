@@ -524,7 +524,8 @@ def _traverse_select(scope):
 
 
 def _traverse_union(scope):
-    yield from _traverse_ctes(scope)
+
+    scope.union_scopes = [left, right]
 
     # The last scope to be yield should be the top most scope
     left = None
@@ -532,10 +533,9 @@ def _traverse_union(scope):
         yield left
 
     right = None
+    yield from _traverse_ctes(scope)
     for right in _traverse_scope(scope.branch(scope.expression.right, scope_type=ScopeType.UNION)):
         yield right
-
-    scope.union_scopes = [left, right]
 
 
 def _traverse_ctes(scope):
