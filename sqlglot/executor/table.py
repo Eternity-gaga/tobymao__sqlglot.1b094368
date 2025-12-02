@@ -120,8 +120,6 @@ def _ensure_tables(d: t.Optional[t.Dict]) -> t.Dict:
 
     if depth > 1:
         return {k: _ensure_tables(v) for k, v in d.items()}
-
-    result = {}
     for name, table in d.items():
         if isinstance(table, Table):
             result[name] = table
