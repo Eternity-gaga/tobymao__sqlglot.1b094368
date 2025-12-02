@@ -1210,20 +1210,47 @@ class JoinHint(Expression):
 
 
 class Identifier(Expression):
-    arg_types = {"this": True, "quoted": False}
+    arg_types = {'this': True, 'quoted': False}
 
     @property
     def quoted(self):
+        """Returns whether this identifier is quoted.
+        
+        Returns:
+            bool: True if the identifier is quoted, False otherwise.
+        """
         return bool(self.args.get("quoted"))
 
     def __eq__(self, other):
-        return isinstance(other, self.__class__) and _norm_arg(self.this) == _norm_arg(other.this)
+        """Compares this identifier with another for equality.
+        
+        Args:
+            other: The other object to compare with.
+            
+        Returns:
+            bool: True if the identifiers are equal (case-insensitive if not quoted), False otherwise.
+        """
+        if not isinstance(other, Identifier):
+            return False
+        if self.quoted or other.quoted:
+            return self.this == other.this
+        return self.this.lower() == other.this.lower()
 
     def __hash__(self):
-        return hash((self.key, self.this.lower()))
+        """Returns a hash value for the identifier.
+        
+        Returns:
+            int: The hash value.
+        """
+        return hash((self.key, self.this.lower() if not self.quoted else self.this))
 
     @property
     def output_name(self):
+        """Returns the name of the identifier for output purposes.
+        
+        Returns:
+            str: The identifier's name.
+        """
         return self.name
 
 
