@@ -669,7 +669,7 @@ class DataFrame:
         if isinstance(to_replace, dict):
             old_values = list(to_replace)
             new_values = list(to_replace.values())
-        elif not old_values and isinstance(to_replace, list):
+        elif isinstance(to_replace, list) and not old_values:
             assert isinstance(value, list), "value must be a list since the replacements are a list"
             assert len(to_replace) == len(
                 value
@@ -678,7 +678,7 @@ class DataFrame:
             new_values = value
         else:
             old_values = [to_replace] * len(columns)
-            new_values = [value] * len(columns)
+            new_values = len(columns) * [value]
         old_values = [lit(value) for value in old_values]
         new_values = [lit(value) for value in new_values]
 
