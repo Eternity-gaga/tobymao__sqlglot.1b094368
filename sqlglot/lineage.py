@@ -195,9 +195,6 @@ class LineageHTML:
                 "group": group,
             }
 
-            for d in node.downstream:
-                self.edges.append({"from": node_id, "to": id(d)})
-
     def __str__(self):
         nodes = json.dumps(list(self.nodes.values()))
         edges = json.dumps(self.edges)
