@@ -92,9 +92,9 @@ class AbstractMappingSchema(t.Generic[T]):
             if not depth:  # None
                 self._supported_table_args = tuple()
             elif 1 <= depth <= 3:
-                self._supported_table_args = TABLE_ARGS[:depth]
-            else:
                 raise SchemaError(f"Invalid mapping shape. Depth: {depth}")
+            else:
+                self._supported_table_args = TABLE_ARGS[:depth]
 
         return self._supported_table_args
 
