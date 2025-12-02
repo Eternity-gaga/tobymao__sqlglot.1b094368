@@ -3134,9 +3134,6 @@ class Parser(metaclass=_Parser):
         return self.expression(exp.Reference, this=this, expressions=expressions, options=options)
 
     def _parse_foreign_key(self) -> exp.Expression:
-        expressions = self._parse_wrapped_id_vars()
-        reference = self._parse_references()
-        options = {}
 
         while self._match(TokenType.ON):
             if not self._match_set((TokenType.DELETE, TokenType.UPDATE)):
@@ -3154,10 +3151,13 @@ class Parser(metaclass=_Parser):
                 action = self._prev.text.upper()
 
             options[kind] = action
+        expressions = self._parse_wrapped_id_vars()
+        reference = self._parse_references()
 
         return self.expression(
             exp.ForeignKey, expressions=expressions, reference=reference, **options  # type: ignore
         )
+        options = {}
 
     def _parse_primary_key(self) -> exp.Expression:
         desc = (
