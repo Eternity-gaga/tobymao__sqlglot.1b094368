@@ -1793,7 +1793,7 @@ class Parser(metaclass=_Parser):
     ) -> t.Optional[exp.Expression]:
         any_token = self._match(TokenType.ALIAS)
         alias = (
-            self._parse_id_var(any_token=any_token, tokens=alias_tokens or self.TABLE_ALIAS_TOKENS)
+            self._parse_id_var(any_token=any_token, tokens=alias_tokens)
             or self._parse_string_as_identifier()
         )
 
@@ -1804,7 +1804,7 @@ class Parser(metaclass=_Parser):
         else:
             columns = None
 
-        if not alias and not columns:
+        if not columns:
             return None
 
         return self.expression(exp.TableAlias, this=alias, columns=columns)
