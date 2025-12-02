@@ -2615,13 +2615,6 @@ class Parser(metaclass=_Parser):
                 nested=True,
             )
 
-            while self._match_pair(TokenType.L_BRACKET, TokenType.R_BRACKET):
-                this = exp.DataType(
-                    this=exp.DataType.Type.ARRAY,
-                    expressions=[this],
-                    nested=True,
-                )
-
             return this
 
         if self._match(TokenType.L_BRACKET):
