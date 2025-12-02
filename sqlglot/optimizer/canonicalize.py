@@ -53,14 +53,29 @@ def remove_redundant_casts(expression: exp.Expression) -> exp.Expression:
     return expression
 
 
-def ensure_bool_predicates(expression: exp.Expression) -> exp.Expression:
-    if isinstance(expression, exp.Connector):
-        _replace_int_predicate(expression.left)
-        _replace_int_predicate(expression.right)
-
-    elif isinstance(expression, (exp.Where, exp.Having)):
-        _replace_int_predicate(expression.this)
-
+def ensure_bool_predicates(expression: exp.Expression) ->exp.Expression:
+    """Ensures that expressions used as boolean predicates are properly converted to boolean expressions.
+    
+    Args:
+        expression: The expression to process.
+    
+    Returns:
+        The processed expression with proper boolean predicates.
+    """
+    if isinstance(expression, (exp.And, exp.Or, exp.Not, exp.Paren)):
+        return expression
+    
+    if expression.type:
+        if expression.type.this in exp.DataType.BOOLEAN_TYPES:
+            return expression
+        if expression.type.this in exp.DataType.INTEGER_TYPES:
+            _replace_int_predicate(expression)
+            return expression
+    
+    if isinstance(expression, exp.Binary):
+        if expression.type and expression.type.this not in exp.DataType.BOOLEAN_TYPES:
+            _replace_cast(expression, "boolean")
+    
     return expression
 
 
