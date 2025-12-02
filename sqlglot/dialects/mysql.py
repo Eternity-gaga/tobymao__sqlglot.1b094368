@@ -289,21 +289,8 @@ class MySQL(Dialect):
         }
 
         def _parse_show_mysql(self, this, target=False, full=None, global_=None):
-            if target:
-                if isinstance(target, str):
-                    self._match_text_seq(target)
-                target_id = self._parse_id_var()
-            else:
-                target_id = None
 
             log = self._parse_string() if self._match_text_seq("IN") else None
-
-            if this in {"BINLOG EVENTS", "RELAYLOG EVENTS"}:
-                position = self._parse_number() if self._match_text_seq("FROM") else None
-                db = None
-            else:
-                position = None
-                db = self._parse_id_var() if self._match_text_seq("FROM") else None
 
             channel = self._parse_id_var() if self._match_text_seq("FOR", "CHANNEL") else None
 

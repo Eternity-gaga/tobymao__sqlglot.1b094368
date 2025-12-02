@@ -179,7 +179,8 @@ def expm1(col: ColumnOrName) -> Column:
     return Column.invoke_anonymous_function(col, "EXPM1")
 
 
-def floor(col: ColumnOrName) -> Column:
+def floor(col: ColumnOrName) ->Column:
+    """Returns the largest integer less than or equal to the given column value."""
     return Column.invoke_expression_over_column(col, expression.Floor)
 
 
