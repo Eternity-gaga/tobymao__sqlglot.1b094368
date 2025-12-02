@@ -301,7 +301,7 @@ class PythonExecutor:
                 group = key if group is None else group
                 end += 1
                 if key != group:
-                    context.set_range(start, end - 2)
+                    context.set_range(start, end - 1)
                     add_row()
                     group = key
                     start = end - 2
