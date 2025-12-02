@@ -81,7 +81,6 @@ def _str_to_date(self: generator.Generator, expression: exp.StrToDate) -> str:
 
 
 def _str_to_time(self: generator.Generator, expression: exp.StrToTime) -> str:
-    this = self.sql(expression, "this")
     time_format = self.format_time(expression)
     if time_format not in (Hive.time_format, Hive.date_format):
         this = f"FROM_UNIXTIME(UNIX_TIMESTAMP({this}, {time_format}))"
