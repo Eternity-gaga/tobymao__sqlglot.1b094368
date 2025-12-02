@@ -288,6 +288,40 @@ class MySQL(Dialect):
             "SWAPS",
         }
 
+        def _parse_set_item_names(self):
+            charset = self._parse_string() or self._parse_id_var()
+            if self._match_text_seq("COLLATE"):
+                collate = self._parse_string() or self._parse_id_var()
+            else:
+                collate = None
+            return self.expression(
+                exp.SetItem,
+                this=charset,
+                collate=collate,
+                kind="NAMES",
+            )
+
+        def _parse_oldstyle_limit(self):
+            limit = None
+            offset = None
+            if self._match_text_seq("LIMIT"):
+                parts = self._parse_csv(self._parse_number)
+                if len(parts) == 1:
+                    limit = parts[0]
+                elif len(parts) == 2:
+                    limit = parts[1]
+                    offset = parts[0]
+            return offset, limit
+
+        def _parse_set_item_charset(self, kind):
+            this = self._parse_string() or self._parse_id_var()
+
+            return self.expression(
+                exp.SetItem,
+                this=this,
+                kind=kind,
+            )
+
         def _parse_show_mysql(self, this, target=False, full=None, global_=None):
             if target:
                 if isinstance(target, str):
@@ -339,40 +373,6 @@ class MySQL(Dialect):
                 limit=limit,
                 mutex=mutex,
                 **{"global": global_},
-            )
-
-        def _parse_oldstyle_limit(self):
-            limit = None
-            offset = None
-            if self._match_text_seq("LIMIT"):
-                parts = self._parse_csv(self._parse_number)
-                if len(parts) == 1:
-                    limit = parts[0]
-                elif len(parts) == 2:
-                    limit = parts[1]
-                    offset = parts[0]
-            return offset, limit
-
-        def _parse_set_item_charset(self, kind):
-            this = self._parse_string() or self._parse_id_var()
-
-            return self.expression(
-                exp.SetItem,
-                this=this,
-                kind=kind,
-            )
-
-        def _parse_set_item_names(self):
-            charset = self._parse_string() or self._parse_id_var()
-            if self._match_text_seq("COLLATE"):
-                collate = self._parse_string() or self._parse_id_var()
-            else:
-                collate = None
-            return self.expression(
-                exp.SetItem,
-                this=charset,
-                collate=collate,
-                kind="NAMES",
             )
 
     class Generator(generator.Generator):
