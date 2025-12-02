@@ -50,8 +50,11 @@ def _date_trunc_sql(self, expression):
 
 
 def _str_to_date(args):
-    date_format = MySQL.format_time(seq_get(args, 1))
-    return exp.StrToDate(this=seq_get(args, 0), format=date_format)
+    """Convert a string to a date using the specified format"""
+    return exp.StrToDate(
+        this=seq_get(args, 0),
+        format=seq_get(args, 1),
+    )
 
 
 def _str_to_date_sql(self, expression):
