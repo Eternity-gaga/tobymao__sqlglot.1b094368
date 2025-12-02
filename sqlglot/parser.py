@@ -3539,7 +3539,7 @@ class Parser(metaclass=_Parser):
 
     def _parse_identifier(self) -> t.Optional[exp.Expression]:
         if self._match(TokenType.IDENTIFIER):
-            return self.expression(exp.Identifier, this=self._prev.text, quoted=True)
+            return self.expression(exp.Identifier, this=self._prev.text)
         return self._parse_placeholder()
 
     def _parse_var(
