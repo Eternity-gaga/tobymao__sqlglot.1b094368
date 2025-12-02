@@ -85,7 +85,6 @@ class ClickHouse(Dialect):
             except ParseError:
                 # WITH <expression> AS <identifier>
                 self._retreat(index)
-                statement = self._parse_statement()
 
                 if statement and isinstance(statement.this, exp.Alias):
                     self.raise_error("Expected CTE to have alias")
