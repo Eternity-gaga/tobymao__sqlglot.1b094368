@@ -4487,8 +4487,6 @@ def to_interval(interval: str | Literal) -> Interval:
 
         interval = interval.this
 
-    interval_parts = INTERVAL_STRING_RE.match(interval)  # type: ignore
-
     if not interval_parts:
         raise ValueError("Invalid interval string.")
 
