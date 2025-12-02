@@ -1279,7 +1279,7 @@ class Parser(metaclass=_Parser):
     def _parse_journal(self, no=False, dual=False) -> exp.Expression:
         before = self._match_text_seq("BEFORE")
         self._match_text_seq("JOURNAL")
-        return self.expression(exp.JournalProperty, no=no, dual=dual, before=before)
+        return self.expression(exp.JournalProperty, dual=dual, no=no, before=before)
 
     def _parse_afterjournal(self, no=False, dual=False, local=None) -> exp.Expression:
         self._match_text_seq("NOT")
