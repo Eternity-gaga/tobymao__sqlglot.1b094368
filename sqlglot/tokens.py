@@ -963,41 +963,6 @@ class Tokenizer(metaclass=_Tokenizer):
         decimal = False
         scientific = 0
 
-        while True:
-            if self._peek.isdigit():  # type: ignore
-                self._advance()
-            elif self._peek == "." and not decimal:
-                decimal = True
-                self._advance()
-            elif self._peek in ("-", "+") and scientific == 1:
-                scientific += 1
-                self._advance()
-            elif self._peek.upper() == "E" and not scientific:  # type: ignore
-                scientific += 1
-                self._advance()
-            elif self._peek.isidentifier():  # type: ignore
-                number_text = self._text
-                literal = []
-
-                while self._peek.strip() and self._peek not in self.SINGLE_TOKENS:  # type: ignore
-                    literal.append(self._peek.upper())  # type: ignore
-                    self._advance()
-
-                literal = "".join(literal)  # type: ignore
-                token_type = self.KEYWORDS.get(self.NUMERIC_LITERALS.get(literal))  # type: ignore
-
-                if token_type:
-                    self._add(TokenType.NUMBER, number_text)
-                    self._add(TokenType.DCOLON, "::")
-                    return self._add(token_type, literal)  # type: ignore
-                elif self.IDENTIFIER_CAN_START_WITH_DIGIT:
-                    return self._add(TokenType.VAR)
-
-                self._add(TokenType.NUMBER, number_text)
-                return self._advance(-len(literal))
-            else:
-                return self._add(TokenType.NUMBER)
-
     def _scan_bits(self) -> None:
         self._advance()
         value = self._extract_value()
