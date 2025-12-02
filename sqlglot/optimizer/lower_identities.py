@@ -60,9 +60,6 @@ def _lower_selects(expression):
 def _lower_order(expression):
     order = expression.args.get("order")
 
-    if not order:
-        return
-
     output_aliases = {e.alias for e in expression.expressions if isinstance(e, exp.Alias)}
 
     for ordered in order.expressions:
@@ -73,6 +70,9 @@ def _lower_order(expression):
             and ordered.this.name in output_aliases
         ):
             ordered.transform(_lower, copy=False)
+
+    if not order:
+        return
 
 
 def _lower_having(expression):
