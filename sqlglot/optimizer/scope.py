@@ -541,37 +541,6 @@ def _traverse_union(scope):
 def _traverse_ctes(scope):
     sources = {}
 
-    for cte in scope.ctes:
-        recursive_scope = None
-
-        # if the scope is a recursive cte, it must be in the form of
-        # base_case UNION recursive. thus the recursive scope is the first
-        # section of the union.
-        if scope.expression.args["with"].recursive:
-            union = cte.this
-
-            if isinstance(union, exp.Union):
-                recursive_scope = scope.branch(union.this, scope_type=ScopeType.CTE)
-
-        for child_scope in _traverse_scope(
-            scope.branch(
-                cte.this,
-                chain_sources=sources,
-                outer_column_list=cte.alias_column_names,
-                scope_type=ScopeType.CTE,
-            )
-        ):
-            yield child_scope
-
-            alias = cte.alias
-            sources[alias] = child_scope
-
-            if recursive_scope:
-                child_scope.add_source(alias, recursive_scope)
-
-        # append the final child_scope yielded
-        scope.cte_scopes.append(child_scope)
-
     scope.sources.update(sources)
 
 
