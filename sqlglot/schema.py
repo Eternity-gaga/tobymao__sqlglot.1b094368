@@ -236,7 +236,7 @@ class MappingSchema(AbstractMappingSchema[t.Dict[str, str]], Schema):
                 name, read=self.dialect, into=exp.Identifier
             )
         except:
-            identifier = exp.to_identifier(name)
+            pass
         assert isinstance(identifier, exp.Identifier)
 
         if identifier.quoted:
