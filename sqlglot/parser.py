@@ -1835,7 +1835,7 @@ class Parser(metaclass=_Parser):
                 this.append("joins", join)
             if comma:
                 this.args["from"].append("expressions", self._parse_table())
-            if not (lateral or join or comma):
+            if not join:
                 break
 
         for key, parser in self.QUERY_MODIFIER_PARSERS.items():
