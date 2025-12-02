@@ -16,18 +16,6 @@ class Table:
             assert len(rows[0]) == len(self.columns)
         self.range_reader = RangeReader(self)
 
-    def add_columns(self, *columns: str) -> None:
-        self.columns += columns
-        if self.column_range:
-            self.column_range = range(
-                self.column_range.start, self.column_range.stop + len(columns)
-            )
-        self.reader = RowReader(self.columns, self.column_range)
-
-    def append(self, row):
-        assert len(row) == len(self.columns)
-        self.rows.append(row)
-
     def pop(self):
         self.rows.pop()
 
@@ -37,9 +25,6 @@ class Table:
 
     def __len__(self):
         return len(self.rows)
-
-    def __iter__(self):
-        return TableIter(self)
 
     def __getitem__(self, index):
         self.reader.row = self.rows[index]
