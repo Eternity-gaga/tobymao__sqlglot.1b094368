@@ -325,9 +325,8 @@ def var_map_sql(
     return self.func(map_func_name, *args)
 
 
-def format_time_lambda(
-    exp_class: t.Type[E], dialect: str, default: t.Optional[bool | str] = None
-) -> t.Callable[[t.Sequence], E]:
+def format_time_lambda(exp_class: t.Type[E], dialect: str, default: t.
+    Optional[bool | str]=None) ->t.Callable[[t.Sequence], E]:
     """Helper used for time expressions.
 
     Args:
@@ -338,17 +337,29 @@ def format_time_lambda(
     Returns:
         A callable that can be used to return the appropriately formatted time expression.
     """
+    def inner_func(args: t.Sequence) -> E:
+        dialect_class = Dialect.get_or_raise(dialect)
+        time_format = None
 
-    def _format_time(args: t.Sequence):
-        return exp_class(
-            this=seq_get(args, 0),
-            format=Dialect[dialect].format_time(
-                seq_get(args, 1)
-                or (Dialect[dialect].time_format if default is True else default or None)
-            ),
-        )
+        if default is True:
+            time_format = dialect_class.time_format
+        elif isinstance(default, str):
+            time_format = default
 
-    return _format_time
+        if len(args) == 1:
+            this = seq_get(args, 0)
+            if time_format and this and this.is_string:
+                return exp_class(this=exp.Literal.string(
+                    format_time(
+                        this.this,
+                        dialect_class.time_mapping,
+                        dialect_class.time_trie,
+                    )
+                ))
+            return exp_class(this=this)
+        return exp_class(this=seq_get(args, 0), expression=seq_get(args, 1))
+
+    return inner_func
 
 
 def create_with_partitions_sql(self: Generator, expression: exp.Create) -> str:
