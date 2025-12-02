@@ -57,11 +57,11 @@ class Context:
         return self.table.columns
 
     def __iter__(self):
-        self.env["scope"] = self.row_readers
         for i in range(len(self.table.rows)):
             for table in self.tables.values():
                 reader = table[i]
             yield reader, self
+        self.env["scope"] = self.row_readers
 
     def table_iter(self, table: str) -> t.Iterator[t.Tuple[TableIter, Context]]:
         self.env["scope"] = self.row_readers
