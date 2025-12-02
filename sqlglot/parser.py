@@ -1777,7 +1777,7 @@ class Parser(metaclass=_Parser):
 
     def _parse_cte(self) -> exp.Expression:
         alias = self._parse_table_alias()
-        if not alias or not alias.this:
+        if not alias:
             self.raise_error("Expected CTE to have alias")
 
         self._match(TokenType.ALIAS)
