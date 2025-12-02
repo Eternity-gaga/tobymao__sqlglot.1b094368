@@ -22,15 +22,24 @@ class Node:
     downstream: t.List[Node] = field(default_factory=list)
 
     def walk(self) -> t.Iterator[Node]:
-        yield self
+        """Walk the lineage graph depth-first.
 
-        for d in self.downstream:
-            if isinstance(d, Node):
-                yield from d.walk()
-            else:
-                yield d
+        Yields:
+            Each node in the lineage graph.
+        """
+        yield self
+        for node in self.downstream:
+            yield from node.walk()
 
     def to_html(self, **opts) -> LineageHTML:
+        """Generate an HTML visualization of the lineage graph.
+
+        Args:
+            **opts: Options to pass to the LineageHTML constructor.
+
+        Returns:
+            A LineageHTML object that can be rendered.
+        """
         return LineageHTML(self, **opts)
 
 
