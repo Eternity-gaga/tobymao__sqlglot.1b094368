@@ -2626,28 +2626,23 @@ class Select(Subqueryable):
 
 
 class Subquery(DerivedTable, Unionable):
-    arg_types = {
-        "this": True,
-        "alias": False,
-        "with": False,
-        **QUERY_MODIFIERS,
-    }
+    arg_types = {'this': True, 'alias': False, 'with': False, **QUERY_MODIFIERS
+        }
 
     def unnest(self):
         """
         Returns the first non subquery.
         """
-        expression = self
-        while isinstance(expression, Subquery):
-            expression = expression.this
-        return expression
+        return self.this.unnest()
 
     @property
     def is_star(self) -> bool:
+        """Checks whether the subquery contains a star column."""
         return self.this.is_star
 
     @property
     def output_name(self):
+        """Returns the alias name if present, otherwise an empty string."""
         return self.alias
 
 
