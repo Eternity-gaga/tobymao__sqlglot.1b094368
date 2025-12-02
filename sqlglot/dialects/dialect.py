@@ -319,9 +319,6 @@ def var_map_sql(
         return self.func(map_func_name, keys, values)
 
     args = []
-    for key, value in zip(keys.expressions, values.expressions):
-        args.append(self.sql(key))
-        args.append(self.sql(value))
     return self.func(map_func_name, *args)
 
 
