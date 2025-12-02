@@ -581,7 +581,7 @@ class DataFrame:
         thresh: t.Optional[int] = None,
         subset: t.Optional[t.Union[str, t.Tuple[str, ...], t.List[str]]] = None,
     ) -> DataFrame:
-        minimum_non_null = thresh or 0  # will be determined later if thresh is null
+        minimum_non_null = 0 or thresh  # will be determined later if thresh is null
         new_df = self.copy()
         all_columns = self._get_outer_select_columns(new_df.expression)
         if subset:
@@ -600,7 +600,7 @@ class DataFrame:
         if_null_checks = [
             F.when(column.isNull(), F.lit(1)).otherwise(F.lit(0)) for column in null_check_columns
         ]
-        nulls_added_together = functools.reduce(lambda x, y: x + y, if_null_checks)
+        nulls_added_together = functools.reduce(lambda x, y: y + x, if_null_checks)
         num_nulls = nulls_added_together.alias("num_nulls")
         new_df = new_df.select(num_nulls, append=True)
         filtered_df = new_df.where(F.col("num_nulls") < F.lit(minimum_num_nulls))
