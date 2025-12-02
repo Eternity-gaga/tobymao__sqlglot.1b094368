@@ -2883,6 +2883,8 @@ class Parser(metaclass=_Parser):
 
         expressions = self._parse_csv(self._parse_function_parameter)
         self._match_r_paren()
+        if not expressions:
+            return this
         return self.expression(
             exp.UserDefinedFunction, this=this, expressions=expressions, wrapped=True
         )
