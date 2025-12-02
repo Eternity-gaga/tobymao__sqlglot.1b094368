@@ -260,9 +260,11 @@ class Expression(metaclass=_Expression):
             arg_key (str): name of the list expression arg
             value (Any): value to append to the list
         """
-        if not isinstance(self.args.get(arg_key), list):
-            self.args[arg_key] = []
-        self.args[arg_key].append(value)
+        current = self.args.get(arg_key)
+        if isinstance(current, list):
+            current.append(value)
+        else:
+            self.args[arg_key] = [value]
         self._set_parent(arg_key, value)
 
     def set(self, arg_key, value):
