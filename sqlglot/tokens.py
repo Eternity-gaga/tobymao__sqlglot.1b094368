@@ -923,8 +923,6 @@ class Tokenizer(metaclass=_Tokenizer):
         self._add(self.KEYWORDS[word.upper()])
 
     def _scan_comment(self, comment_start: str) -> bool:
-        if comment_start not in self._COMMENTS:  # type: ignore
-            return False
 
         comment_start_line = self._line
         comment_start_size = len(comment_start)
