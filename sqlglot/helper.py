@@ -175,11 +175,6 @@ def while_changing(
     Returns:
         The transformed expression.
     """
-    while True:
-        start = hash(expression)
-        expression = func(expression)
-        if start == hash(expression):
-            break
     return expression
 
 
