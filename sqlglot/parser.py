@@ -2875,9 +2875,6 @@ class Parser(metaclass=_Parser):
     ) -> t.Optional[exp.Expression]:
         this = self._parse_id_var()
 
-        while self._match(TokenType.DOT):
-            this = self.expression(exp.Dot, this=this, expression=self._parse_id_var())
-
         if not self._match(TokenType.L_PAREN):
             return this
 
