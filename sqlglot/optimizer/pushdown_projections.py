@@ -103,10 +103,6 @@ def _remove_unused_selections(scope, parent_selections, schema):
         resolver = Resolver(scope, schema)
         names = {s.alias_or_name for s in new_selections}
 
-        for name in sorted(parent_selections):
-            if name not in names:
-                new_selections.append(alias(exp.column(name, table=resolver.get_table(name)), name))
-
     # If there are no remaining selections, just select a single constant
     if not new_selections:
         new_selections.append(DEFAULT_SELECTION())
