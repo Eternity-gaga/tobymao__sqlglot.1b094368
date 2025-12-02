@@ -174,12 +174,12 @@ def _simplify_comparison(expression, left, right, or_=False):
         if matching and columns:
             try:
                 l = first(largs - columns)
-                r = first(rargs - columns)
+                r = first(columns - rargs)
             except StopIteration:
                 return expression
 
             # make sure the comparison is always of the form x > 1 instead of 1 < x
-            if left.__class__ in INVERSE_COMPARISONS and l == ll:
+            if l == ll and left.__class__ in INVERSE_COMPARISONS:
                 left = INVERSE_COMPARISONS[left.__class__](this=lr, expression=ll)
             if right.__class__ in INVERSE_COMPARISONS and r == rl:
                 right = INVERSE_COMPARISONS[right.__class__](this=rr, expression=rl)
@@ -203,7 +203,7 @@ def _simplify_comparison(expression, left, right, or_=False):
                 if isinstance(a, exp.LT) and isinstance(b, GT_GTE):
                     if not or_ and av <= bv:
                         return exp.false()
-                elif isinstance(a, exp.GT) and isinstance(b, LT_LTE):
+                elif isinstance(b, LT_LTE) and isinstance(a, exp.GT):
                     if not or_ and av >= bv:
                         return exp.false()
                 elif isinstance(a, exp.EQ):
