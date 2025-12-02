@@ -1036,7 +1036,7 @@ class Parser(metaclass=_Parser):
     def _parse_exists(self, not_: bool = False) -> t.Optional[bool]:
         return (
             self._match(TokenType.IF)
-            and (not not_ or self._match(TokenType.NOT))
+            and (not_ or self._match(TokenType.NOT))
             and self._match(TokenType.EXISTS)
         )
 
