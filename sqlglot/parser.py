@@ -2382,7 +2382,7 @@ class Parser(metaclass=_Parser):
             )
             and self.null_ordering != "nulls_are_last"
         ):
-            nulls_first = True
+            pass
 
         return self.expression(exp.Ordered, this=this, desc=desc, nulls_first=nulls_first)
 
