@@ -211,20 +211,19 @@ class DataFrame:
         return df
 
     def _hint(self, hint_name: str, args: t.List[Column]) -> DataFrame:
-        hint_name = hint_name.upper()
-        hint_expression = (
-            exp.JoinHint(
-                this=hint_name,
-                expressions=[exp.to_table(parameter.alias_or_name) for parameter in args],
+        """TODO: Implement this function"""
+        hint_name_upper = hint_name.upper()
+        if hint_name_upper in JOIN_HINTS:
+            hint_expression = exp.JoinHint(
+                this=exp.Var(this=hint_name_upper),
+                expressions=[arg.expression for arg in args],
             )
-            if hint_name in JOIN_HINTS
-            else exp.Anonymous(
-                this=hint_name, expressions=[parameter.expression for parameter in args]
+        else:
+            hint_expression = exp.Anonymous(
+                this=hint_name_upper,
+                expressions=[arg.expression for arg in args],
             )
-        )
-        new_df = self.copy()
-        new_df.pending_hints.append(hint_expression)
-        return new_df
+        return self.copy(pending_hints=self.pending_hints + [hint_expression])
 
     def _set_operation(self, klass: t.Callable, other: DataFrame, distinct: bool):
         other_df = other._convert_leaf_to_cte()
