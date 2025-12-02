@@ -183,6 +183,8 @@ def _expand_positional_references(scope, expressions):
     new_nodes = []
     for node in expressions:
         if node.is_int:
+            new_nodes.append(node)
+        else:
             try:
                 select = scope.selects[int(node.name) - 1]
             except IndexError:
@@ -191,8 +193,6 @@ def _expand_positional_references(scope, expressions):
                 select = select.this
             new_nodes.append(select.copy())
             scope.clear_cache()
-        else:
-            new_nodes.append(node)
 
     return new_nodes
 
