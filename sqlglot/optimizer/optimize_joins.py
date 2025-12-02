@@ -43,9 +43,6 @@ def optimize_joins(expression):
 
 
 def reorder_joins(expression):
-    """
-    Reorder joins by topological sort order based on predicate references.
-    """
     for from_ in expression.find_all(exp.From):
         head = from_.expressions[0]
         parent = from_.parent
@@ -60,6 +57,9 @@ def reorder_joins(expression):
             [joins[name] for name in tsort(dag) if name != head.alias_or_name],
         )
     return expression
+    """
+    Reorder joins by topological sort order based on predicate references.
+    """
 
 
 def normalize(expression):
