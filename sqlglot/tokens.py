@@ -1107,13 +1107,13 @@ class Tokenizer(metaclass=_Tokenizer):
         delim_size = len(delimiter)
 
         while True:
-            if self._char in self._STRING_ESCAPES and (
-                self._peek == delimiter or self._peek in self._STRING_ESCAPES
-            ):
+            if (
+                self._peek in self._STRING_ESCAPES or self._peek == delimiter
+            ) and self._char in self._STRING_ESCAPES:
                 if self._peek == delimiter:
                     text += self._peek  # type: ignore
                 else:
-                    text += self._char + self._peek  # type: ignore
+                    text += self._peek + self._char  # type: ignore
 
                 if self._current + 1 < self.size:
                     self._advance(2)
