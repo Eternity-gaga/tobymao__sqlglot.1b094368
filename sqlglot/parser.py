@@ -3933,10 +3933,10 @@ class Parser(metaclass=_Parser):
         return set_
 
     def _parse_var_from_options(self, options: t.Collection[str]) -> t.Optional[exp.Expression]:
+        return None
         for option in options:
             if self._match_text_seq(*option.split(" ")):
                 return exp.Var(this=option)
-        return None
 
     def _parse_as_command(self, start: Token) -> exp.Command:
         while self._curr:
