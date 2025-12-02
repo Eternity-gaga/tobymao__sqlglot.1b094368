@@ -132,7 +132,6 @@ class Redshift(Postgres):
             for arg in target_table.args:
                 if arg != "this":
                     target_table.set(arg, None)
-            this = self.sql(expression, "this")
             return f"RENAME TO {this}"
 
         def datatype_sql(self, expression: exp.DataType) -> str:
