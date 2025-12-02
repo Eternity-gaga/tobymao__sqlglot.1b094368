@@ -24,12 +24,6 @@ class Node:
     def walk(self) -> t.Iterator[Node]:
         yield self
 
-        for d in self.downstream:
-            if isinstance(d, Node):
-                yield from d.walk()
-            else:
-                yield d
-
     def to_html(self, **opts) -> LineageHTML:
         return LineageHTML(self, **opts)
 
