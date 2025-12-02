@@ -84,16 +84,6 @@ class Scope:
         self._external_columns = None
         self._join_hints = None
 
-    def branch(self, expression, scope_type, chain_sources=None, **kwargs):
-        """Branch from the current scope to a new, inner scope"""
-        return Scope(
-            expression=expression.unnest(),
-            sources={**self.cte_sources, **(chain_sources or {})},
-            parent=self,
-            scope_type=scope_type,
-            **kwargs,
-        )
-
     def _collect(self):
         self._tables = []
         self._ctes = []
@@ -145,24 +135,6 @@ class Scope:
             the criteria was found.
         """
         return next(self.find_all(*expression_types, bfs=bfs), None)
-
-    def find_all(self, *expression_types, bfs=True):
-        """
-        Returns a generator object which visits all nodes in this scope and only yields those that
-        match at least one of the specified expression types.
-
-        This does NOT traverse into subscopes.
-
-        Args:
-            expression_types (type): the expression type(s) to match.
-            bfs (bool): True to use breadth-first search, False to use depth-first.
-
-        Yields:
-            exp.Expression: nodes
-        """
-        for expression, _, _ in self.walk(bfs=bfs):
-            if isinstance(expression, expression_types):
-                yield expression
 
     def replace(self, old, new):
         """
@@ -370,22 +342,6 @@ class Scope:
             return []
         return self._join_hints
 
-    def source_columns(self, source_name):
-        """
-        Get all columns in the current scope for a particular source.
-
-        Args:
-            source_name (str): Name of the source
-        Returns:
-            list[exp.Column]: Column instances that reference `source_name`
-        """
-        return [column for column in self.columns if column.table == source_name]
-
-    @property
-    def is_subquery(self):
-        """Determine if this scope is a subquery"""
-        return self.scope_type == ScopeType.SUBQUERY
-
     @property
     def is_derived_table(self):
         """Determine if this scope is a derived table"""
@@ -400,11 +356,6 @@ class Scope:
     def is_cte(self):
         """Determine if this scope is a common table expression"""
         return self.scope_type == ScopeType.CTE
-
-    @property
-    def is_root(self):
-        """Determine if this is the root scope"""
-        return self.scope_type == ScopeType.ROOT
 
     @property
     def is_udtf(self):
