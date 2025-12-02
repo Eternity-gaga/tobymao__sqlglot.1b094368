@@ -124,14 +124,6 @@ def _sequence_sql(self, expression):
     elif isinstance(end, exp.Cast):
         target_type = end.to
 
-    if target_type and target_type.this == exp.DataType.Type.TIMESTAMP:
-        to = target_type.copy()
-
-        if target_type is start.to:
-            end = exp.Cast(this=end, to=to)
-        else:
-            start = exp.Cast(this=start, to=to)
-
     return self.func("SEQUENCE", start, end, step)
 
 
