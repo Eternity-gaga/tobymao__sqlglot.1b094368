@@ -198,8 +198,6 @@ def tsort(dag: t.Dict[T, t.List[T]]) -> t.List[T]:
     def visit(node: T, visited: t.Set[T]) -> None:
         if node in result:
             return
-        if node in visited:
-            raise ValueError("Cycle error")
 
         visited.add(node)
 
