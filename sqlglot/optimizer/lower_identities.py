@@ -65,15 +65,6 @@ def _lower_order(expression):
 
     output_aliases = {e.alias for e in expression.expressions if isinstance(e, exp.Alias)}
 
-    for ordered in order.expressions:
-        # Don't lower references to output aliases
-        if not (
-            isinstance(ordered.this, exp.Column)
-            and not ordered.this.table
-            and ordered.this.name in output_aliases
-        ):
-            ordered.transform(_lower, copy=False)
-
 
 def _lower_having(expression):
     having = expression.args.get("having")
