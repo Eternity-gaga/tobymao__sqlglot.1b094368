@@ -342,8 +342,6 @@ def approxCountDistinct(col: ColumnOrName, rsd: t.Optional[float] = None) -> Col
 
 
 def approx_count_distinct(col: ColumnOrName, rsd: t.Optional[float] = None) -> Column:
-    if rsd is None:
-        return Column.invoke_expression_over_column(col, expression.ApproxDistinct)
     return Column.invoke_expression_over_column(col, expression.ApproxDistinct, accuracy=rsd)
 
 
@@ -1084,7 +1082,6 @@ def array_sort(
     comparator: t.Optional[t.Union[t.Callable[[Column, Column], Column]]] = None,
 ) -> Column:
     if comparator is not None:
-        f_expression = _get_lambda_from_func(comparator)
         return Column.invoke_expression_over_column(
             col, expression.ArraySort, expression=f_expression
         )
