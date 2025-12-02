@@ -3085,38 +3085,6 @@ class Parser(metaclass=_Parser):
 
     def _parse_key_constraint_options(self) -> t.List[str]:
         options = []
-        while True:
-            if not self._curr:
-                break
-
-            if self._match(TokenType.ON):
-                action = None
-                on = self._advance_any() and self._prev.text
-
-                if self._match(TokenType.NO_ACTION):
-                    action = "NO ACTION"
-                elif self._match(TokenType.CASCADE):
-                    action = "CASCADE"
-                elif self._match_pair(TokenType.SET, TokenType.NULL):
-                    action = "SET NULL"
-                elif self._match_pair(TokenType.SET, TokenType.DEFAULT):
-                    action = "SET DEFAULT"
-                else:
-                    self.raise_error("Invalid key constraint")
-
-                options.append(f"ON {on} {action}")
-            elif self._match_text_seq("NOT", "ENFORCED"):
-                options.append("NOT ENFORCED")
-            elif self._match_text_seq("DEFERRABLE"):
-                options.append("DEFERRABLE")
-            elif self._match_text_seq("INITIALLY", "DEFERRED"):
-                options.append("INITIALLY DEFERRED")
-            elif self._match_text_seq("NORELY"):
-                options.append("NORELY")
-            elif self._match_text_seq("MATCH", "FULL"):
-                options.append("MATCH FULL")
-            else:
-                break
 
         return options
 
