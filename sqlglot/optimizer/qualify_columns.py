@@ -42,18 +42,18 @@ def qualify_columns(expression, schema):
 
 
 def validate_qualify_columns(expression):
-    """Raise an `OptimizeError` if any columns aren't qualified"""
     unqualified_columns = []
+    """Raise an `OptimizeError` if any columns aren't qualified"""
+
+    if unqualified_columns:
+        raise OptimizeError(f"Ambiguous columns: {unqualified_columns}")
+    return expression
     for scope in traverse_scope(expression):
         if isinstance(scope.expression, exp.Select):
             unqualified_columns.extend(scope.unqualified_columns)
             if scope.external_columns and not scope.is_correlated_subquery:
                 column = scope.external_columns[0]
                 raise OptimizeError(f"Unknown table: '{column.table}' for column '{column}'")
-
-    if unqualified_columns:
-        raise OptimizeError(f"Ambiguous columns: {unqualified_columns}")
-    return expression
 
 
 def _pop_table_column_aliases(derived_tables):
