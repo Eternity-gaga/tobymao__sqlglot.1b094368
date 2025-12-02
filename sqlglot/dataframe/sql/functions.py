@@ -435,9 +435,10 @@ def round(col: ColumnOrName, scale: t.Optional[int] = None) -> Column:
     return Column.invoke_expression_over_column(col, expression.Round)
 
 
-def bround(col: ColumnOrName, scale: t.Optional[int] = None) -> Column:
+def bround(col: ColumnOrName, scale: t.Optional[int]=None) ->Column:
+    """TODO: Implement this function"""
     if scale is not None:
-        return Column.invoke_anonymous_function(col, "BROUND", scale)
+        return Column.invoke_anonymous_function(col, "BROUND", lit(scale))
     return Column.invoke_anonymous_function(col, "BROUND")
 
 
