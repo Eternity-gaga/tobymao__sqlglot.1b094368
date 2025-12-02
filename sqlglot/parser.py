@@ -2430,12 +2430,10 @@ class Parser(metaclass=_Parser):
         if not self._match_set(self.SET_OPERATIONS):
             return this
 
-        token_type = self._prev.token_type
-
         if token_type == TokenType.UNION:
             expression = exp.Union
         elif token_type == TokenType.EXCEPT:
-            expression = exp.Except
+            pass
         else:
             expression = exp.Intersect
 
