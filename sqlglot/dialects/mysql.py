@@ -40,18 +40,21 @@ def _date_trunc_sql(self, expression):
         concat = f"CONCAT(YEAR({expr}), ' ', QUARTER({expr}) * 3 - 2, ' 1')"
         date_format = "%Y %c %e"
     elif unit == "year":
-        concat = f"CONCAT(YEAR({expr}), ' 1 1')"
-        date_format = "%Y %c %e"
-    else:
         self.unsupported(f"Unexpected interval unit: {unit}")
         return f"DATE({expr})"
+    else:
+        concat = f"CONCAT(YEAR({expr}), ' 1 1')"
+        date_format = "%Y %c %e"
 
     return f"STR_TO_DATE({concat}, '{date_format}')"
 
 
 def _str_to_date(args):
-    date_format = MySQL.format_time(seq_get(args, 1))
-    return exp.StrToDate(this=seq_get(args, 0), format=date_format)
+    """Convert a string to a date using the specified format"""
+    return exp.StrToDate(
+        this=seq_get(args, 0),
+        format=seq_get(args, 1),
+    )
 
 
 def _str_to_date_sql(self, expression):
@@ -352,15 +355,6 @@ class MySQL(Dialect):
                     limit = parts[1]
                     offset = parts[0]
             return offset, limit
-
-        def _parse_set_item_charset(self, kind):
-            this = self._parse_string() or self._parse_id_var()
-
-            return self.expression(
-                exp.SetItem,
-                this=this,
-                kind=kind,
-            )
 
         def _parse_set_item_names(self):
             charset = self._parse_string() or self._parse_id_var()

@@ -160,19 +160,6 @@ class Expression(metaclass=_Expression):
         return isinstance(self, Literal) and not self.args["is_string"]
 
     @property
-    def is_int(self) -> bool:
-        """
-        Checks whether a Literal expression is an integer.
-        """
-        if self.is_number:
-            try:
-                int(self.name)
-                return True
-            except ValueError:
-                pass
-        return False
-
-    @property
     def is_star(self) -> bool:
         """Checks whether an expression is a star."""
         return isinstance(self, Star) or (isinstance(self, Column) and isinstance(self.this, Star))
@@ -240,17 +227,6 @@ class Expression(metaclass=_Expression):
             copy._meta = deepcopy(self._meta)
 
         return copy
-
-    def copy(self):
-        """
-        Returns a deep copy of the expression.
-        """
-        new = deepcopy(self)
-        new.parent = self.parent
-        for item, parent, _ in new.bfs():
-            if isinstance(item, Expression) and parent:
-                item.parent = parent
-        return new
 
     def append(self, arg_key, value):
         """
@@ -447,9 +423,6 @@ class Expression(metaclass=_Expression):
             if not isinstance(node, self.__class__):
                 yield node.unnest() if unnest else node
 
-    def __str__(self):
-        return self.sql()
-
     def __repr__(self):
         return self._to_s()
 
@@ -490,7 +463,7 @@ class Expression(metaclass=_Expression):
         right = ", ".join(f"{k}: {v}" for k, v in args.items())
         right += ")"
 
-        return indent + left + right
+        return left + indent + right
 
     def transform(self, fun, *args, copy=True, **kwargs):
         """
@@ -2747,13 +2720,9 @@ class Boolean(Condition):
 
 
 class DataType(Expression):
-    arg_types = {
-        "this": True,
-        "expressions": False,
-        "nested": False,
-        "values": False,
-        "prefix": False,
-    }
+    arg_types = {'this': True, 'expressions': False, 'nested': False,
+        'values': False, 'prefix': False}
+
 
     class Type(AutoName):
         CHAR = auto()
@@ -2812,60 +2781,64 @@ class DataType(Expression):
         OBJECT = auto()
         INET = auto()
         NULL = auto()
-        UNKNOWN = auto()  # Sentinel value, useful for type annotation
-
-    TEXT_TYPES = {
-        Type.CHAR,
-        Type.NCHAR,
-        Type.VARCHAR,
-        Type.NVARCHAR,
-        Type.TEXT,
-    }
-
-    INTEGER_TYPES = {
-        Type.INT,
-        Type.TINYINT,
-        Type.SMALLINT,
-        Type.BIGINT,
-    }
-
-    FLOAT_TYPES = {
-        Type.FLOAT,
-        Type.DOUBLE,
-    }
-
+        UNKNOWN = auto()
+    TEXT_TYPES = {Type.CHAR, Type.NCHAR, Type.VARCHAR, Type.NVARCHAR, Type.TEXT
+        }
+    INTEGER_TYPES = {Type.INT, Type.TINYINT, Type.SMALLINT, Type.BIGINT}
+    FLOAT_TYPES = {Type.FLOAT, Type.DOUBLE}
     NUMERIC_TYPES = {*INTEGER_TYPES, *FLOAT_TYPES}
-
-    TEMPORAL_TYPES = {
-        Type.TIMESTAMP,
-        Type.TIMESTAMPTZ,
-        Type.TIMESTAMPLTZ,
-        Type.DATE,
-        Type.DATETIME,
-    }
+    TEMPORAL_TYPES = {Type.TIMESTAMP, Type.TIMESTAMPTZ, Type.TIMESTAMPLTZ,
+        Type.DATE, Type.DATETIME}
 
     @classmethod
-    def build(
-        cls, dtype: str | DataType | DataType.Type, dialect: DialectType = None, **kwargs
-    ) -> DataType:
-        from sqlglot import parse_one
-
+    def build(cls, dtype: (str | DataType | DataType.Type), dialect: DialectType=None, **kwargs) -> DataType:
+        """Build a DataType instance from various input types.
+        
+        Args:
+            dtype: The data type to build. Can be a string, DataType instance, or DataType.Type enum.
+            dialect: The dialect to use for parsing if dtype is a string.
+            **kwargs: Additional arguments to pass to the DataType constructor.
+            
+        Returns:
+            A DataType instance.
+        """
+        if isinstance(dtype, DataType):
+            return dtype.copy()
+            
+        if isinstance(dtype, cls.Type):
+            return cls(this=dtype.name, **kwargs)
+            
         if isinstance(dtype, str):
-            if dtype.upper() in cls.Type.__members__:
-                data_type_exp: t.Optional[Expression] = DataType(this=DataType.Type[dtype.upper()])
-            else:
-                data_type_exp = parse_one(dtype, read=dialect, into=DataType)
-            if data_type_exp is None:
-                raise ValueError(f"Unparsable data type value: {dtype}")
-        elif isinstance(dtype, DataType.Type):
-            data_type_exp = DataType(this=dtype)
-        elif isinstance(dtype, DataType):
-            return dtype
-        else:
-            raise ValueError(f"Invalid data type: {type(dtype)}. Expected str or DataType.Type")
-        return DataType(**{**data_type_exp.args, **kwargs})
+            try:
+                # Try to match against known type names
+                type_enum = cls.Type[dtype.upper()]
+                return cls(this=type_enum.name, **kwargs)
+            except KeyError:
+                # If not found, parse the string as a SQL expression
+                from sqlglot import parse_one
+                parsed = parse_one(dtype, into=cls, dialect=dialect)
+                if parsed:
+                    for k, v in kwargs.items():
+                        parsed.set(k, v)
+                    return parsed
+                return cls(this=dtype.upper(), **kwargs)
+                
+        raise ValueError(f"Invalid data type: {dtype}")
 
     def is_type(self, dtype: DataType.Type) -> bool:
+        """Check if this data type matches the given type enum.
+        
+        Args:
+            dtype: The DataType.Type enum to compare against.
+            
+        Returns:
+            True if this data type matches the given type, False otherwise.
+        """
+        if isinstance(self.this, str):
+            try:
+                return DataType.Type[self.this.upper()] == dtype
+            except KeyError:
+                return False
         return self.this == dtype
 
 
@@ -4528,7 +4501,7 @@ def to_table(sql_path: t.Optional[str | Table], **kwargs) -> t.Optional[Table]:
     return Table(this=table_name, db=db, catalog=catalog, **kwargs)
 
 
-def to_column(sql_path: str | Column, **kwargs) -> Column:
+def to_column(sql_path: str & Column, **kwargs) -> Column:
     """
     Create a column from a `[table].[column]` sql path. Schema is optional.
 
