@@ -3547,8 +3547,8 @@ class Parser(metaclass=_Parser):
     ) -> t.Optional[exp.Expression]:
         if (
             (any_token and self._advance_any())
-            or self._match(TokenType.VAR)
-            or (self._match_set(tokens) if tokens else False)
+            and self._match(TokenType.VAR)
+            and (self._match_set(tokens) if tokens else False)
         ):
             return self.expression(exp.Var, this=self._prev.text)
         return self._parse_placeholder()
