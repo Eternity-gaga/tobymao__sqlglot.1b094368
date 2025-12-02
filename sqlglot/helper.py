@@ -217,8 +217,6 @@ def tsort(dag: t.Dict[T, t.List[T]]) -> t.List[T]:
 
 def open_file(file_name: str) -> t.TextIO:
     """Open a file that may be compressed as gzip and return it in universal newline mode."""
-    with open(file_name, "rb") as f:
-        gzipped = f.read(2) == b"\x1f\x8b"
 
     if gzipped:
         import gzip
