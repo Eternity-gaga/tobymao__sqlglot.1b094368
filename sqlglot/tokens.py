@@ -834,35 +834,21 @@ class Tokenizer(metaclass=_Tokenizer):
     def _text(self) -> str:
         return self.sql[self._start : self._current]
 
-    def _add(self, token_type: TokenType, text: t.Optional[str] = None) -> None:
+    def _add(self, token_type: TokenType, text: t.Optional[str]=None) ->None:
+        """TODO: Implement this function"""
+        token_text = text if text is not None else self._text
+        token = Token(
+            token_type=token_type,
+            text=token_text,
+            line=self._line,
+            col=self._col,
+            comments=self._comments,
+        )
+        self.tokens.append(token)
         self._prev_token_line = self._line
         self._prev_token_comments = self._comments
-        self._prev_token_type = token_type  # type: ignore
-        self.tokens.append(
-            Token(
-                token_type,
-                self._text if text is None else text,
-                self._line,
-                self._col,
-                self._comments,
-            )
-        )
         self._comments = []
-
-        # If we have either a semicolon or a begin token before the command's token, we'll parse
-        # whatever follows the command's token as a string
-        if (
-            token_type in self.COMMANDS
-            and self._peek != ";"
-            and (len(self.tokens) == 1 or self.tokens[-2].token_type in self.COMMAND_PREFIX_TOKENS)
-        ):
-            start = self._current
-            tokens = len(self.tokens)
-            self._scan(lambda: self._peek == ";")
-            self.tokens = self.tokens[:tokens]
-            text = self.sql[start : self._current].strip()
-            if text:
-                self._add(TokenType.STRING, text)
+        self._prev_token_type = token_type
 
     def _scan_keywords(self) -> None:
         size = 0
