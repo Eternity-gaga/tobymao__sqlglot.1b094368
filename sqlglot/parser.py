@@ -2496,19 +2496,6 @@ class Parser(metaclass=_Parser):
 
     def _parse_in(self, this: t.Optional[exp.Expression]) -> exp.Expression:
         unnest = self._parse_unnest()
-        if unnest:
-            this = self.expression(exp.In, this=this, unnest=unnest)
-        elif self._match(TokenType.L_PAREN):
-            expressions = self._parse_csv(self._parse_select_or_expression)
-
-            if len(expressions) == 1 and isinstance(expressions[0], exp.Subqueryable):
-                this = self.expression(exp.In, this=this, query=expressions[0])
-            else:
-                this = self.expression(exp.In, this=this, expressions=expressions)
-
-            self._match_r_paren()
-        else:
-            this = self.expression(exp.In, this=this, field=self._parse_field())
 
         return this
 
