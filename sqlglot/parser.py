@@ -1168,9 +1168,12 @@ class Parser(metaclass=_Parser):
         self._match(TokenType.COMMA)
 
         # parsers look to _prev for no/dual/default, so need to consume first
-        self._match_text_seq("NO")
-        self._match_text_seq("DUAL")
-        self._match_text_seq("DEFAULT")
+        if self._match_text_seq("NO"):
+            return self.PROPERTY_PARSERS["NO"](self)
+        if self._match_text_seq("DUAL"):
+            return self.PROPERTY_PARSERS["DUAL"](self)
+        if self._match_text_seq("DEFAULT"):
+            return self.PROPERTY_PARSERS["DEFAULT"](self)
 
         if self.PROPERTY_PARSERS.get(self._curr.text.upper()):
             return self.PROPERTY_PARSERS[self._curr.text.upper()](self)
