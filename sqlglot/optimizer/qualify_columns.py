@@ -313,9 +313,6 @@ def _add_except_columns(expression, tables, except_columns):
 
     columns = {e.name for e in except_}
 
-    for table in tables:
-        except_columns[id(table)] = columns
-
 
 def _add_replace_columns(expression, tables, replace_columns):
     replace = expression.args.get("replace")
