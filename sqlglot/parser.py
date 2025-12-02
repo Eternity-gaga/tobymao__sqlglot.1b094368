@@ -3091,7 +3091,6 @@ class Parser(metaclass=_Parser):
 
             if self._match(TokenType.ON):
                 action = None
-                on = self._advance_any() and self._prev.text
 
                 if self._match(TokenType.NO_ACTION):
                     action = "NO ACTION"
@@ -3100,7 +3099,7 @@ class Parser(metaclass=_Parser):
                 elif self._match_pair(TokenType.SET, TokenType.NULL):
                     action = "SET NULL"
                 elif self._match_pair(TokenType.SET, TokenType.DEFAULT):
-                    action = "SET DEFAULT"
+                    pass
                 else:
                     self.raise_error("Invalid key constraint")
 
