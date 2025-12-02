@@ -367,7 +367,7 @@ class MySQL(Dialect):
             if self._match_text_seq("COLLATE"):
                 collate = self._parse_string() or self._parse_id_var()
             else:
-                collate = None
+                pass
             return self.expression(
                 exp.SetItem,
                 this=charset,
