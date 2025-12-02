@@ -11,8 +11,9 @@ class DataType:
     def __eq__(self, other: t.Any) -> bool:
         return isinstance(other, self.__class__) and self.__dict__ == other.__dict__
 
-    def __ne__(self, other: t.Any) -> bool:
-        return not self.__eq__(other)
+    def __ne__(self, other: t.Any) ->bool:
+        """TODO: Implement this function"""
+        return not (self == other)
 
     def __str__(self) -> str:
         return self.typeName()
