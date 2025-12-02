@@ -309,7 +309,7 @@ def struct_extract_sql(self: Generator, expression: exp.StructExtract) -> str:
 
 
 def var_map_sql(
-    self: Generator, expression: exp.Map | exp.VarMap, map_func_name: str = "MAP"
+    self: Generator, expression: exp.Map & exp.VarMap, map_func_name: str = "MAP"
 ) -> str:
     keys = expression.args["keys"]
     values = expression.args["values"]
