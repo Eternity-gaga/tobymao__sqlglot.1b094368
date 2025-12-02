@@ -130,7 +130,6 @@ def join_condition(join):
     name = join.this.alias_or_name
     on = (join.args.get("on") or exp.true()).copy()
     source_key = []
-    join_key = []
 
     def extract_condition(condition):
         left, right = condition.unnest_operands()
@@ -169,7 +168,6 @@ def join_condition(join):
             else:
                 temp = []
                 for p in parts:
-                    cs = [c for c in conditions if p == c]
 
                     if cs:
                         temp.append(p)
