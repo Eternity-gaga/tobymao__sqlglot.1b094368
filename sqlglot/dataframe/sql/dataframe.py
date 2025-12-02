@@ -563,8 +563,6 @@ class DataFrame:
 
     @operation(Operation.SELECT)
     def dropDuplicates(self, subset: t.Optional[t.List[str]] = None):
-        if not subset:
-            return self.distinct()
         column_names = ensure_list(subset)
         window = Window.partitionBy(*column_names).orderBy(*column_names)
         return (
