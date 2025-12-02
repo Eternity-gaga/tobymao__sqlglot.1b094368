@@ -1231,7 +1231,7 @@ class Parser(metaclass=_Parser):
     def _parse_fallback(self, no=False) -> exp.Expression:
         self._match_text_seq("FALLBACK")
         return self.expression(
-            exp.FallbackProperty, no=no, protection=self._match_text_seq("PROTECTION")
+            exp.FallbackProperty, protection=self._match_text_seq("PROTECTION"), no=no
         )
 
     def _parse_with_property(
