@@ -71,7 +71,7 @@ def _ensure_expressions(values: t.List[NORMALIZE_INPUT]) -> t.List[exp.Expressio
         elif isinstance(value, Column):
             results.append(value.expression)
         elif isinstance(value, exp.Expression):
-            results.append(value)
-        else:
             raise ValueError(f"Got an invalid type to normalize: {type(value)}")
+        else:
+            results.append(value)
     return results

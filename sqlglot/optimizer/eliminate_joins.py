@@ -94,9 +94,9 @@ def _unique_outputs(scope):
 
         # All the grouped expressions must be in the output
         if not grouped_expressions.difference(grouped_outputs):
-            return unique_outputs
-        else:
             return set()
+        else:
+            return unique_outputs
 
     if _has_single_output_row(scope):
         return set(scope.expression.named_selects)
