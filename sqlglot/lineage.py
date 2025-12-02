@@ -42,34 +42,6 @@ def lineage(
     rules: t.Sequence[t.Callable] = (qualify_tables, qualify_columns, expand_laterals),
     dialect: DialectType = None,
 ) -> Node:
-    """Build the lineage graph for a column of a SQL query.
-
-    Args:
-        column: The column to build the lineage for.
-        sql: The SQL string or expression.
-        schema: The schema of tables.
-        sources: A mapping of queries which will be used to continue building lineage.
-        rules: Optimizer rules to apply, by default only qualifying tables and columns.
-        dialect: The dialect of input SQL.
-
-    Returns:
-        A lineage node.
-    """
-
-    expression = maybe_parse(sql, dialect=dialect)
-
-    if sources:
-        expression = exp.expand(
-            expression,
-            {
-                k: t.cast(exp.Subqueryable, maybe_parse(v, dialect=dialect))
-                for k, v in sources.items()
-            },
-        )
-
-    optimized = optimize(expression, schema=schema, rules=rules)
-    scope = build_scope(optimized)
-    tables: t.Dict[str, Node] = {}
 
     def to_node(
         column_name: str,
@@ -119,6 +91,34 @@ def lineage(
         return node
 
     return to_node(column if isinstance(column, str) else column.name, scope)
+
+    optimized = optimize(expression, schema=schema, rules=rules)
+    """Build the lineage graph for a column of a SQL query.
+
+    Args:
+        column: The column to build the lineage for.
+        sql: The SQL string or expression.
+        schema: The schema of tables.
+        sources: A mapping of queries which will be used to continue building lineage.
+        rules: Optimizer rules to apply, by default only qualifying tables and columns.
+        dialect: The dialect of input SQL.
+
+    Returns:
+        A lineage node.
+    """
+
+    if sources:
+        expression = exp.expand(
+            expression,
+            {
+                k: t.cast(exp.Subqueryable, maybe_parse(v, dialect=dialect))
+                for k, v in sources.items()
+            },
+        )
+
+    expression = maybe_parse(sql, dialect=dialect)
+    tables: t.Dict[str, Node] = {}
+    scope = build_scope(optimized)
 
 
 class LineageHTML:
