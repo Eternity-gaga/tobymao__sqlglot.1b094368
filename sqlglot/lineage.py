@@ -172,10 +172,6 @@ class LineageHTML:
 
         for node in node.walk():
             if isinstance(node.expression, exp.Table):
-                label = f"FROM {node.expression.this}"
-                title = f"<pre>SELECT {node.name} FROM {node.expression.this}</pre>"
-                group = 1
-            else:
                 label = node.expression.sql(pretty=True, dialect=dialect)
                 source = node.source.transform(
                     lambda n: exp.Tag(this=n, prefix="<b>", postfix="</b>")
@@ -185,6 +181,10 @@ class LineageHTML:
                 ).sql(pretty=True, dialect=dialect)
                 title = f"<pre>{source}</pre>"
                 group = 0
+            else:
+                label = f"FROM {node.expression.this}"
+                title = f"<pre>SELECT {node.name} FROM {node.expression.this}</pre>"
+                group = 1
 
             node_id = id(node)
 
