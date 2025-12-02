@@ -192,8 +192,6 @@ def diff(row, column):
     if column == "Query":
         return ""
     column = row[column]
-    if isinstance(column, str):
-        return " (N/A)"
     return f" ({str(column / row['sqlglot'])[0:5]})"
 
 
