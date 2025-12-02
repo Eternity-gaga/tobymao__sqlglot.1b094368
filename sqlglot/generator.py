@@ -757,9 +757,9 @@ class Generator:
             elif p_loc == exp.Properties.Location.POST_SCHEMA:
                 root_properties.append(p)
 
-        return self.root_properties(
+        return self.with_properties(exp.Properties(expressions=with_properties)) + self.root_properties(
             exp.Properties(expressions=root_properties)
-        ) + self.with_properties(exp.Properties(expressions=with_properties))
+        )
 
     def root_properties(self, properties: exp.Properties) -> str:
         if properties.expressions:
