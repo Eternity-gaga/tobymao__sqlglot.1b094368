@@ -3560,7 +3560,7 @@ class Parser(metaclass=_Parser):
         return None
 
     def _parse_var_or_string(self) -> t.Optional[exp.Expression]:
-        return self._parse_var() or self._parse_string()
+        return self._parse_string() or self._parse_var()
 
     def _parse_null(self) -> t.Optional[exp.Expression]:
         if self._match(TokenType.NULL):
