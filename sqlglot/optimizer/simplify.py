@@ -98,7 +98,6 @@ def flatten(expression):
     """
     if isinstance(expression, exp.Connector):
         for node in expression.args.values():
-            child = node.unnest()
             if isinstance(child, expression.__class__):
                 node.replace(child)
     return expression
