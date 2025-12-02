@@ -101,20 +101,16 @@ class Dialect(metaclass=_Dialect):
     index_offset = 0
     unnest_column_only = False
     alias_post_tablesample = False
-    normalize_functions: t.Optional[str] = "upper"
-    null_ordering = "nulls_are_small"
-
+    normalize_functions: t.Optional[str] = 'upper'
+    null_ordering = 'nulls_are_small'
     date_format = "'%Y-%m-%d'"
     dateint_format = "'%Y%m%d'"
     time_format = "'%Y-%m-%d %H:%M:%S'"
     time_mapping: t.Dict[str, str] = {}
-
-    # autofilled
     quote_start = None
     quote_end = None
     identifier_start = None
     identifier_end = None
-
     time_trie = None
     inverse_time_mapping = None
     inverse_time_trie = None
@@ -126,92 +122,47 @@ class Dialect(metaclass=_Dialect):
     def get_or_raise(cls, dialect: DialectType) -> t.Type[Dialect]:
         if not dialect:
             return cls
-        if isinstance(dialect, _Dialect):
-            return dialect
         if isinstance(dialect, Dialect):
             return dialect.__class__
-
-        result = cls.get(dialect)
+        if isinstance(dialect, type) and issubclass(dialect, Dialect):
+            return dialect
+        result = _Dialect.get(dialect.lower())
         if not result:
             raise ValueError(f"Unknown dialect '{dialect}'")
-
         return result
 
     @classmethod
-    def format_time(
-        cls, expression: t.Optional[str | exp.Expression]
-    ) -> t.Optional[exp.Expression]:
-        if isinstance(expression, str):
-            return exp.Literal.string(
-                format_time(
-                    expression[1:-1],  # the time formats are quoted
-                    cls.time_mapping,
-                    cls.time_trie,
-                )
-            )
-        if expression and expression.is_string:
-            return exp.Literal.string(
-                format_time(
-                    expression.this,
-                    cls.time_mapping,
-                    cls.time_trie,
-                )
-            )
-        return expression
+    def format_time(cls, expression: t.Optional[str | exp.Expression]) -> t.Optional[exp.Expression]:
+        if not expression:
+            return None
+        if isinstance(expression, exp.Expression):
+            return expression
+        return exp.Literal.string(format_time(expression, cls.time_mapping, cls.time_trie))
 
     def parse(self, sql: str, **opts) -> t.List[t.Optional[exp.Expression]]:
-        return self.parser(**opts).parse(self.tokenize(sql), sql)
+        return self.parser(**opts).parse(sql)
 
-    def parse_into(
-        self, expression_type: exp.IntoType, sql: str, **opts
-    ) -> t.List[t.Optional[exp.Expression]]:
-        return self.parser(**opts).parse_into(expression_type, self.tokenize(sql), sql)
+    def parse_into(self, expression_type: exp.IntoType, sql: str, **opts) -> t.List[t.Optional[exp.Expression]]:
+        return self.parser(**opts).parse_into(expression_type, sql)
 
     def generate(self, expression: t.Optional[exp.Expression], **opts) -> str:
         return self.generator(**opts).generate(expression)
 
     def transpile(self, sql: str, **opts) -> t.List[str]:
-        return [self.generate(expression, **opts) for expression in self.parse(sql)]
+        return [self.generate(expression, **opts) for expression in self.parse(sql, **opts)]
 
     def tokenize(self, sql: str) -> t.List[Token]:
         return self.tokenizer.tokenize(sql)
 
     @property
     def tokenizer(self) -> Tokenizer:
-        if not hasattr(self, "_tokenizer"):
-            self._tokenizer = self.tokenizer_class()  # type: ignore
-        return self._tokenizer
+        return self.tokenizer_class()
 
     def parser(self, **opts) -> Parser:
-        return self.parser_class(  # type: ignore
-            **{
-                "index_offset": self.index_offset,
-                "unnest_column_only": self.unnest_column_only,
-                "alias_post_tablesample": self.alias_post_tablesample,
-                "null_ordering": self.null_ordering,
-                **opts,
-            },
-        )
+        return self.parser_class(**opts)
 
     def generator(self, **opts) -> Generator:
-        return self.generator_class(  # type: ignore
-            **{
-                "quote_start": self.quote_start,
-                "quote_end": self.quote_end,
-                "identifier_start": self.identifier_start,
-                "identifier_end": self.identifier_end,
-                "string_escape": self.tokenizer_class.STRING_ESCAPES[0],
-                "identifier_escape": self.tokenizer_class.IDENTIFIER_ESCAPES[0],
-                "index_offset": self.index_offset,
-                "time_mapping": self.inverse_time_mapping,
-                "time_trie": self.inverse_time_trie,
-                "unnest_column_only": self.unnest_column_only,
-                "alias_post_tablesample": self.alias_post_tablesample,
-                "normalize_functions": self.normalize_functions,
-                "null_ordering": self.null_ordering,
-                **opts,
-            }
-        )
+        return self.generator_class(**opts)
 
 
 DialectType = t.Union[str, Dialect, t.Type[Dialect], None]
