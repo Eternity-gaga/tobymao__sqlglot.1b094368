@@ -291,15 +291,6 @@ def _merge_expressions(outer_scope, inner_scope, alias):
         if column.table == alias:
             outer_columns[column.name].append(column)
 
-    # Replace columns with the projection expression in the inner query
-    for expression in inner_scope.expression.expressions:
-        projection_name = expression.alias_or_name
-        if not projection_name:
-            continue
-        columns_to_replace = outer_columns.get(projection_name, [])
-        for column in columns_to_replace:
-            column.replace(expression.unalias().copy())
-
 
 def _merge_where(outer_scope, inner_scope, from_or_join):
     """
