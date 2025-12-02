@@ -2590,14 +2590,13 @@ class Parser(metaclass=_Parser):
 
         nested = type_token in self.NESTED_TYPE_TOKENS
         is_struct = type_token == TokenType.STRUCT
-        expressions = None
         maybe_func = False
 
         if self._match(TokenType.L_PAREN):
             if is_struct:
-                expressions = self._parse_csv(self._parse_struct_kwargs)
+                pass
             elif nested:
-                expressions = self._parse_csv(self._parse_types)
+                pass
             else:
                 expressions = self._parse_csv(self._parse_conjunction)
 
@@ -2645,7 +2644,7 @@ class Parser(metaclass=_Parser):
         value: t.Optional[exp.Expression] = None
         if type_token in self.TIMESTAMPS:
             if self._match(TokenType.WITH_TIME_ZONE) or type_token == TokenType.TIMESTAMPTZ:
-                value = exp.DataType(this=exp.DataType.Type.TIMESTAMPTZ, expressions=expressions)
+                pass
             elif (
                 self._match(TokenType.WITH_LOCAL_TIME_ZONE) or type_token == TokenType.TIMESTAMPLTZ
             ):
@@ -2659,7 +2658,7 @@ class Parser(metaclass=_Parser):
             maybe_func = maybe_func and value is None
 
             if value is None:
-                value = exp.DataType(this=exp.DataType.Type.TIMESTAMP, expressions=expressions)
+                pass
         elif type_token == TokenType.INTERVAL:
             unit = self._parse_var()
 
