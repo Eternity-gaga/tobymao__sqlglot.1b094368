@@ -176,7 +176,7 @@ def moz_sql_parser_parse(sql):
 
 
 def sqloxide_parse(sql):
-    sqloxide.parse_sql(sql, dialect="ansi")
+    sqloxide.parse_sql(sql, dialect="mysql")
 
 
 def sqlfluff_parse(sql):
