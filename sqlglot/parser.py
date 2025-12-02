@@ -1961,8 +1961,6 @@ class Parser(metaclass=_Parser):
             view = None
             outer = not cross_apply
         elif self._match(TokenType.LATERAL):
-            this = self._parse_select(table=True)
-            view = self._match(TokenType.VIEW)
             outer = self._match(TokenType.OUTER)
         else:
             return None
@@ -1978,9 +1976,7 @@ class Parser(metaclass=_Parser):
         table_alias: t.Optional[exp.Expression]
 
         if view:
-            table = self._parse_id_var(any_token=False)
             columns = self._parse_csv(self._parse_id_var) if self._match(TokenType.ALIAS) else []
-            table_alias = self.expression(exp.TableAlias, this=table, columns=columns)
         else:
             table_alias = self._parse_table_alias()
 
