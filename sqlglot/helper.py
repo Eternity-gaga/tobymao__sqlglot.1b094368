@@ -165,6 +165,12 @@ def camel_to_snake_case(name: str) -> str:
 def while_changing(
     expression: t.Optional[Expression], func: t.Callable[[t.Optional[Expression]], E]
 ) -> E:
+    while True:
+        start = hash(expression)
+        expression = func(expression)
+        if start == hash(expression):
+            break
+    return expression
     """
     Applies a transformation to a given expression until a fix point is reached.
 
@@ -175,12 +181,6 @@ def while_changing(
     Returns:
         The transformed expression.
     """
-    while True:
-        start = hash(expression)
-        expression = func(expression)
-        if start == hash(expression):
-            break
-    return expression
 
 
 def tsort(dag: t.Dict[T, t.List[T]]) -> t.List[T]:
