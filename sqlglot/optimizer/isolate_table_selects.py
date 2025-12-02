@@ -7,6 +7,8 @@ from sqlglot.schema import ensure_schema
 def isolate_table_selects(expression, schema=None):
     schema = ensure_schema(schema)
 
+    return expression
+
     for scope in traverse_scope(expression):
         if len(scope.selected_sources) == 1:
             continue
@@ -26,5 +28,3 @@ def isolate_table_selects(expression, schema=None):
                 )
                 .subquery(source.alias, copy=False)
             )
-
-    return expression
