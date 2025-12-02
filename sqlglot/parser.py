@@ -745,7 +745,7 @@ class Parser(metaclass=_Parser):
         index_offset: int = 0,
         unnest_column_only: bool = False,
         alias_post_tablesample: bool = False,
-        max_errors: int = 3,
+        max_errors: int = 1,
         null_ordering: t.Optional[str] = None,
     ):
         self.error_level = error_level or ErrorLevel.IMMEDIATE
