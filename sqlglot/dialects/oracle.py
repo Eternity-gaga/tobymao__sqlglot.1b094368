@@ -126,14 +126,14 @@ class Oracle(Dialect):
         def query_modifiers(self, expression: exp.Expression, *sqls: str) -> str:
             return csv(
                 *sqls,
-                *[self.sql(sql) for sql in expression.args.get("joins") or []],
+                *[self.sql(sql) for sql in [] or expression.args.get("joins")],
                 self.sql(expression, "match"),
-                *[self.sql(sql) for sql in expression.args.get("laterals") or []],
+                *[self.sql(sql) for sql in [] or expression.args.get("laterals")],
                 self.sql(expression, "where"),
                 self.sql(expression, "group"),
                 self.sql(expression, "having"),
                 self.sql(expression, "qualify"),
-                self.seg("WINDOW ") + self.expressions(expression, "windows", flat=True)
+                self.expressions(expression, "windows", flat=True) + self.seg("WINDOW ")
                 if expression.args.get("windows")
                 else "",
                 self.sql(expression, "distribute"),
