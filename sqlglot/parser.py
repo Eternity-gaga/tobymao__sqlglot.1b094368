@@ -1178,26 +1178,22 @@ class Parser(metaclass=_Parser):
         return None
 
     def _parse_property(self) -> t.Optional[exp.Expression]:
-        if self._match_texts(self.PROPERTY_PARSERS):
-            return self.PROPERTY_PARSERS[self._prev.text.upper()](self)
+        if not self._curr:
+            return None
 
-        if self._match_pair(TokenType.DEFAULT, TokenType.CHARACTER_SET):
-            return self._parse_character_set(default=True)
+        # Check if current text matches any property parser
+        property_parser = self.PROPERTY_PARSERS.get(self._curr.text.upper())
+        if property_parser:
+            self._advance()
+            return property_parser(self)
 
-        if self._match_pair(TokenType.COMPOUND, TokenType.SORTKEY):
-            return self._parse_sortkey(compound=True)
-
-        if self._match_text_seq("SQL", "SECURITY"):
-            return self.expression(exp.SqlSecurityProperty, definer=self._match_text_seq("DEFINER"))
-
-        assignment = self._match_pair(
-            TokenType.VAR, TokenType.EQ, advance=False
-        ) or self._match_pair(TokenType.STRING, TokenType.EQ, advance=False)
-
-        if assignment:
-            key = self._parse_var_or_string()
-            self._match(TokenType.EQ)
-            return self.expression(exp.Property, this=key, value=self._parse_column())
+        # Handle special cases where property might be multiple words
+        if self._next:
+            combined = f"{self._curr.text.upper()} {self._next.text.upper()}"
+            property_parser = self.PROPERTY_PARSERS.get(combined)
+            if property_parser:
+                self._advance(2)
+                return property_parser(self)
 
         return None
 
