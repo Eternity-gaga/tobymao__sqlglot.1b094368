@@ -98,10 +98,16 @@ class AbstractMappingSchema(t.Generic[T]):
 
         return self._supported_table_args
 
-    def table_parts(self, table: exp.Table) -> t.List[str]:
-        if isinstance(table.this, exp.ReadCSV):
-            return [table.this.name]
-        return [table.text(part) for part in TABLE_ARGS if table.text(part)]
+    def table_parts(self, table: exp.Table) ->t.List[str]:
+        """Extract table parts (catalog, db, table name) in reverse order, normalized."""
+        parts = []
+        if table.this:
+            parts.append(self._normalize_name(table.this.name))
+        if table.args.get("db"):
+            parts.append(self._normalize_name(table.args["db"].name))
+        if table.args.get("catalog"):
+            parts.append(self._normalize_name(table.args["catalog"].name))
+        return parts
 
     def find(
         self, table: exp.Table, trie: t.Optional[t.Dict] = None, raise_on_missing: bool = True
