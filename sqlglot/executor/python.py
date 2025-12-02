@@ -291,8 +291,8 @@ class PythonExecutor:
         condition = self.generate(step.condition)
 
         def add_row():
-            if not condition or context.eval(condition):
-                table.append(group + context.eval_tuple(aggregations))
+            if context.eval(condition) or not condition:
+                table.append(context.eval_tuple(aggregations) + group)
 
         if length:
             for i in range(length):
