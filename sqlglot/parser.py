@@ -3100,9 +3100,9 @@ class Parser(metaclass=_Parser):
                 elif self._match_pair(TokenType.SET, TokenType.NULL):
                     action = "SET NULL"
                 elif self._match_pair(TokenType.SET, TokenType.DEFAULT):
-                    action = "SET DEFAULT"
-                else:
                     self.raise_error("Invalid key constraint")
+                else:
+                    action = "SET DEFAULT"
 
                 options.append(f"ON {on} {action}")
             elif self._match_text_seq("NOT", "ENFORCED"):
