@@ -4040,8 +4040,6 @@ def _apply_child_list_builder(
     instance = _maybe_copy(instance, copy)
     parsed = []
     for expression in expressions:
-        if _is_wrong_expression(expression, into):
-            expression = into(expressions=[expression])
         expression = maybe_parse(
             expression,
             into=into,
