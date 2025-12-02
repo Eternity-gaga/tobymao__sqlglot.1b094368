@@ -268,21 +268,29 @@ class MappingSchema(AbstractMappingSchema[t.Dict[str, str]], Schema):
         visible = self._nested_get(self.table_parts(table_), self.visible)
         return [col for col in schema if col in visible]  # type: ignore
 
-    def get_column_type(self, table: exp.Table | str, column: exp.Column | str) -> exp.DataType:
-        column_name = column if isinstance(column, str) else column.name
-        table_ = exp.to_table(table)
-        if table_:
-            table_schema = self.find(table_, raise_on_missing=False)
-            if table_schema:
-                column_type = table_schema.get(column_name)
-
-                if isinstance(column_type, exp.DataType):
-                    return column_type
-                elif isinstance(column_type, str):
-                    return self._to_data_type(column_type.upper())
-                raise SchemaError(f"Unknown column type '{column_type}'")
-            return exp.DataType(this=exp.DataType.Type.UNKNOWN)
-        raise SchemaError(f"Could not convert table '{table}'")
+    def get_column_type(self, table: (exp.Table | str), column: (exp.Column | str)
+        ) -> exp.DataType:
+        """TODO: Implement this function"""
+        table_ = self._ensure_table(table)
+        column_ = exp.to_column(column) if isinstance(column, str) else column
+    
+        if not column_:
+            raise SchemaError(f"Not a valid column '{column}'")
+    
+        schema = self.find(table_)
+        if schema is None:
+            raise SchemaError(f"Unknown table: {table_}")
+    
+        column_name = self._normalize_name(column_.name)
+        column_type = schema.get(column_name)
+    
+        if column_type is None:
+            raise SchemaError(f"Unknown column '{column_name}' in table '{table_}'")
+    
+        if isinstance(column_type, str):
+            return self._to_data_type(column_type)
+    
+        raise SchemaError(f"Invalid type for column '{column_name}' in table '{table_}'")
 
     def _to_data_type(self, schema_type: str) -> exp.DataType:
         """
