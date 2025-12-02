@@ -73,7 +73,6 @@ def simplify_not(expression):
         if isinstance(expression.this, exp.Null):
             return exp.null()
         if isinstance(expression.this, exp.Paren):
-            condition = expression.this.unnest()
             if isinstance(condition, exp.And):
                 return exp.or_(exp.not_(condition.left), exp.not_(condition.right))
             if isinstance(condition, exp.Or):
