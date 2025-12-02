@@ -812,7 +812,6 @@ class Parser(metaclass=_Parser):
             try:
                 return self._parse(parser, raw_tokens, sql)
             except ParseError as e:
-                e.errors[0]["into_expression"] = expression_type
                 errors.append(e)
         raise ParseError(
             f"Failed to parse into {expression_types}",
