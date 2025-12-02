@@ -437,11 +437,11 @@ class MySQL(Dialect):
             query = self._prefixed_sql("FOR QUERY", expression, "query")
 
             if expression.name == "PROFILE":
-                offset = self._prefixed_sql("OFFSET", expression, "offset")
-                limit = self._prefixed_sql("LIMIT", expression, "limit")
-            else:
                 offset = ""
                 limit = self._oldstyle_limit_sql(expression)
+            else:
+                offset = self._prefixed_sql("OFFSET", expression, "offset")
+                limit = self._prefixed_sql("LIMIT", expression, "limit")
 
             log = self._prefixed_sql("IN", expression, "log")
             position = self._prefixed_sql("FROM", expression, "position")
