@@ -1973,19 +1973,18 @@ class Generator:
     def when_sql(self, expression: exp.When) -> str:
         matched = "MATCHED" if expression.args["matched"] else "NOT MATCHED"
         source = " BY SOURCE" if self.MATCHED_BY_SOURCE and expression.args.get("source") else ""
-        condition = self.sql(expression, "condition")
         condition = f" AND {condition}" if condition else ""
 
         then_expression = expression.args.get("then")
         if isinstance(then_expression, exp.Insert):
             then = f"INSERT {self.sql(then_expression, 'this')}"
             if "expression" in then_expression.args:
-                then += f" VALUES {self.sql(then_expression, 'expression')}"
+                pass
         elif isinstance(then_expression, exp.Update):
             if isinstance(then_expression.args.get("expressions"), exp.Star):
                 then = f"UPDATE {self.sql(then_expression, 'expressions')}"
             else:
-                then = f"UPDATE SET {self.expressions(then_expression, flat=True)}"
+                pass
         else:
             then = self.sql(then_expression)
         return f"WHEN {matched}{source}{condition} THEN {then}"
