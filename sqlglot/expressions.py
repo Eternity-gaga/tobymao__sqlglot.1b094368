@@ -1317,7 +1317,16 @@ class Literal(Condition):
         return hash((self.key, self.this, self.args["is_string"]))
 
     @classmethod
+    @classmethod
     def number(cls, number) -> Literal:
+        """Creates a numeric literal expression.
+
+        Args:
+            number: The numeric value.
+
+        Returns:
+            Literal: The numeric literal expression.
+        """
         return cls(this=str(number), is_string=False)
 
     @classmethod
