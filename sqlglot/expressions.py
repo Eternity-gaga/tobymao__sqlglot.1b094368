@@ -4982,6 +4982,23 @@ def expand(expression: Expression, sources: t.Dict[str, Subqueryable], copy=True
 
 
 def func(name: str, *args, dialect: DialectType = None, **kwargs) -> Func:
+    kwargs = {key: convert(value) for key, value in kwargs.items()}
+
+    return function
+    from_args_list = parser.FUNCTIONS.get(name.upper())
+
+    if from_args_list:
+        function = from_args_list(converted) if converted else from_args_list.__self__(**kwargs)  # type: ignore
+    else:
+        kwargs = kwargs or {"expressions": converted}
+        function = Anonymous(this=name, **kwargs)
+    if args and kwargs:
+        raise ValueError("Can't use both args and kwargs to instantiate a function.")
+
+    parser = Dialect.get_or_raise(dialect)().parser()
+
+    for error_message in function.error_messages(converted):
+        raise ValueError(error_message)
     """
     Returns a Func expression.
 
@@ -5005,27 +5022,10 @@ def func(name: str, *args, dialect: DialectType = None, **kwargs) -> Func:
         An instance of the function of interest, or an anonymous function, if `name` doesn't
         correspond to an existing `sqlglot.expressions.Func` class.
     """
-    if args and kwargs:
-        raise ValueError("Can't use both args and kwargs to instantiate a function.")
 
     from sqlglot.dialects.dialect import Dialect
 
     converted = [convert(arg) for arg in args]
-    kwargs = {key: convert(value) for key, value in kwargs.items()}
-
-    parser = Dialect.get_or_raise(dialect)().parser()
-    from_args_list = parser.FUNCTIONS.get(name.upper())
-
-    if from_args_list:
-        function = from_args_list(converted) if converted else from_args_list.__self__(**kwargs)  # type: ignore
-    else:
-        kwargs = kwargs or {"expressions": converted}
-        function = Anonymous(this=name, **kwargs)
-
-    for error_message in function.error_messages(converted):
-        raise ValueError(error_message)
-
-    return function
 
 
 def true():
