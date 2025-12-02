@@ -176,31 +176,16 @@ class Hive(Dialect):
 
     class Tokenizer(tokens.Tokenizer):
         QUOTES = ["'", '"']
-        IDENTIFIERS = ["`"]
-        STRING_ESCAPES = ["\\"]
-        ENCODE = "utf-8"
-
-        KEYWORDS = {
-            **tokens.Tokenizer.KEYWORDS,
-            "ADD ARCHIVE": TokenType.COMMAND,
-            "ADD ARCHIVES": TokenType.COMMAND,
-            "ADD FILE": TokenType.COMMAND,
-            "ADD FILES": TokenType.COMMAND,
-            "ADD JAR": TokenType.COMMAND,
-            "ADD JARS": TokenType.COMMAND,
-            "MSCK REPAIR": TokenType.COMMAND,
-            "WITH SERDEPROPERTIES": TokenType.SERDE_PROPERTIES,
-        }
-
-        NUMERIC_LITERALS = {
-            "L": "BIGINT",
-            "S": "SMALLINT",
-            "Y": "TINYINT",
-            "D": "DOUBLE",
-            "F": "FLOAT",
-            "BD": "DECIMAL",
-        }
-
+        IDENTIFIERS = ['`']
+        STRING_ESCAPES = ['\\']
+        ENCODE = 'utf-8'
+        KEYWORDS = {**tokens.Tokenizer.KEYWORDS, 'ADD ARCHIVE': TokenType.
+            COMMAND, 'ADD ARCHIVES': TokenType.COMMAND, 'ADD FILE': TokenType.
+            COMMAND, 'ADD FILES': TokenType.COMMAND, 'ADD JAR': TokenType.
+            COMMAND, 'ADD JARS': TokenType.COMMAND, 'MSCK REPAIR': TokenType.
+            COMMAND, 'WITH SERDEPROPERTIES': TokenType.SERDE_PROPERTIES}
+        NUMERIC_LITERALS = {'L': 'BIGINT', 'S': 'SMALLINT', 'Y': 'TINYINT', 'D':
+            'DOUBLE', 'F': 'FLOAT', 'BD': 'DECIMAL'}
         IDENTIFIER_CAN_START_WITH_DIGIT = True
 
     class Parser(parser.Parser):
