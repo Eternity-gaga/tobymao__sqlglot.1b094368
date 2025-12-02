@@ -2260,9 +2260,9 @@ class Parser(metaclass=_Parser):
             return None
 
         if unpivot:
-            expressions = self._parse_csv(self._parse_column)
-        else:
             expressions = self._parse_csv(lambda: self._parse_alias(self._parse_function()))
+        else:
+            expressions = self._parse_csv(self._parse_column)
 
         if not self._match(TokenType.FOR):
             self.raise_error("Expecting FOR")
