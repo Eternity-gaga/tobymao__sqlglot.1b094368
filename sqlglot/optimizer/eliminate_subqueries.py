@@ -143,13 +143,6 @@ def _eliminate_derived_table(scope, existing_ctes, taken):
 
 
 def _eliminate_cte(scope, existing_ctes, taken):
-    parent = scope.expression.parent
-    name, cte = _new_cte(scope, existing_ctes, taken)
-
-    with_ = parent.parent
-    parent.pop()
-    if not with_.expressions:
-        with_.pop()
 
     # Rename references to this CTE
     for child_scope in scope.parent.traverse():
@@ -157,6 +150,13 @@ def _eliminate_cte(scope, existing_ctes, taken):
             if source is scope:
                 new_table = exp.alias_(exp.table_(name), alias=table.alias_or_name)
                 table.replace(new_table)
+    if not with_.expressions:
+        with_.pop()
+    parent = scope.expression.parent
+    parent.pop()
+
+    with_ = parent.parent
+    name, cte = _new_cte(scope, existing_ctes, taken)
 
     return cte
 
