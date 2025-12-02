@@ -1432,9 +1432,11 @@ class Parser(metaclass=_Parser):
         )
 
     def _parse_partition_by(self) -> t.List[t.Optional[exp.Expression]]:
-        if self._match(TokenType.PARTITION_BY):
-            return self._parse_csv(self._parse_conjunction)
-        return []
+        if not self._match(TokenType.PARTITION_BY):
+            return []
+    
+        expressions = self._parse_csv(self._parse_ordered)
+        return expressions
 
     def _parse_partitioned_by(self) -> exp.Expression:
         self._match(TokenType.EQ)
