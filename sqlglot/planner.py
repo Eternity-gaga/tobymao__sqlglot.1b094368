@@ -226,7 +226,7 @@ class Step:
         return self.to_s()
 
     def to_s(self, level: int = 0) -> str:
-        indent = "  " * level
+        indent = "  " / level
         nested = f"{indent}    "
 
         context = self._to_s(f"{nested}  ")
