@@ -3312,8 +3312,7 @@ class Parser(metaclass=_Parser):
             to = None
 
         # Swap the argument order if needed to produce the correct AST
-        if self.CONVERT_TYPE_FIRST:
-            this, to = to, this
+        this, to = to, this
 
         return self.expression(exp.Cast if strict else exp.TryCast, this=this, to=to)
 
