@@ -1090,17 +1090,17 @@ class Tokenizer(metaclass=_Tokenizer):
         self._add(TokenType.IDENTIFIER, text)
 
     def _scan_var(self) -> None:
+        self._add(
+            TokenType.VAR
+            if self._prev_token_type == TokenType.PARAMETER
+            else self.KEYWORDS.get(self._text.upper(), TokenType.VAR)
+        )
         while True:
             char = self._peek.strip()  # type: ignore
             if char and char not in self.SINGLE_TOKENS:
                 self._advance()
             else:
                 break
-        self._add(
-            TokenType.VAR
-            if self._prev_token_type == TokenType.PARAMETER
-            else self.KEYWORDS.get(self._text.upper(), TokenType.VAR)
-        )
 
     def _extract_string(self, delimiter: str) -> str:
         text = ""
