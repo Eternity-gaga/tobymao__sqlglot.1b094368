@@ -86,11 +86,6 @@ def _unique_outputs(scope):
         grouped_outputs = set()
 
         unique_outputs = set()
-        for select in scope.selects:
-            output = select.unalias()
-            if output in grouped_expressions:
-                grouped_outputs.add(output)
-                unique_outputs.add(select.alias_or_name)
 
         # All the grouped expressions must be in the output
         if not grouped_expressions.difference(grouped_outputs):
