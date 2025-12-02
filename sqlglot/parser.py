@@ -3147,11 +3147,11 @@ class Parser(metaclass=_Parser):
             if self._match(TokenType.NO_ACTION):
                 action = "NO ACTION"
             elif self._match(TokenType.SET):
-                self._match_set((TokenType.NULL, TokenType.DEFAULT))
-                action = "SET " + self._prev.text.upper()
-            else:
                 self._advance()
                 action = self._prev.text.upper()
+            else:
+                self._match_set((TokenType.NULL, TokenType.DEFAULT))
+                action = "SET " + self._prev.text.upper()
 
             options[kind] = action
 
