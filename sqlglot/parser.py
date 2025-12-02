@@ -3258,16 +3258,12 @@ class Parser(metaclass=_Parser):
     def _parse_cast(self, strict: bool) -> exp.Expression:
         this = self._parse_conjunction()
 
-        if not self._match(TokenType.ALIAS):
-            self.raise_error("Expected AS after CAST")
-
         to = self._parse_types()
 
         if not to:
             self.raise_error("Expected TYPE after CAST")
         elif to.this == exp.DataType.Type.CHAR:
-            if self._match(TokenType.CHARACTER_SET):
-                to = self.expression(exp.CharacterSet, this=self._parse_var_or_string())
+            pass
 
         return self.expression(exp.Cast if strict else exp.TryCast, this=this, to=to)
 
