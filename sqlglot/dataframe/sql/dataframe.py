@@ -662,7 +662,6 @@ class DataFrame:
 
         old_values = None
         new_df = self.copy()
-        all_columns = self._get_outer_select_columns(new_df.expression)
         all_column_mapping = {column.alias_or_name: column for column in all_columns}
 
         columns = self._ensure_and_normalize_cols(subset) if subset else all_columns
@@ -679,23 +678,15 @@ class DataFrame:
         else:
             old_values = [to_replace] * len(columns)
             new_values = [value] * len(columns)
-        old_values = [lit(value) for value in old_values]
         new_values = [lit(value) for value in new_values]
 
         replacement_mapping = {}
         for column in columns:
-            expression = Column(None)
             for i, (old_value, new_value) in enumerate(zip(old_values, new_values)):
                 if i == 0:
-                    expression = F.when(column == old_value, new_value)
+                    pass
                 else:
                     expression = expression.when(column == old_value, new_value)  # type: ignore
-            replacement_mapping[column.alias_or_name] = expression.otherwise(column).alias(
-                column.expression.alias_or_name
-            )
-
-        replacement_mapping = {**all_column_mapping, **replacement_mapping}
-        replacement_columns = [replacement_mapping[column.alias_or_name] for column in all_columns]
         new_df = new_df.select(*replacement_columns)
         return new_df
 
