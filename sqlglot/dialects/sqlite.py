@@ -82,12 +82,6 @@ class SQLite(Dialect):
             exp.TryCast: no_trycast_sql,
         }
 
-        def cast_sql(self, expression: exp.Cast) -> str:
-            if expression.to.this == exp.DataType.Type.DATE:
-                return self.func("DATE", expression.this)
-
-            return super().cast_sql(expression)
-
         def datediff_sql(self, expression: exp.DateDiff) -> str:
             unit = expression.args.get("unit")
             unit = unit.name.upper() if unit else "DAY"
