@@ -2734,13 +2734,11 @@ class Parser(metaclass=_Parser):
                 field = self._parse_star() or self._parse_function() or self._parse_id_var()
 
             if isinstance(field, exp.Func):
-                # bigquery allows function calls like x.y.count(...)
-                # SAFE.SUBSTR(...)
-                # https://cloud.google.com/bigquery/docs/reference/standard-sql/functions-reference#function_call_rules
                 this = self._replace_columns_with_dots(this)
 
             if op:
                 this = op(self, this, field)
+                this = self._parse_bracket(this)
             elif isinstance(this, exp.Column) and not this.args.get("catalog"):
                 this = self.expression(
                     exp.Column,
@@ -2751,7 +2749,6 @@ class Parser(metaclass=_Parser):
                 )
             else:
                 this = self.expression(exp.Dot, this=this, expression=field)
-            this = self._parse_bracket(this)
 
         return this
 
