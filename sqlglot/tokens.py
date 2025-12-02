@@ -1030,7 +1030,6 @@ class Tokenizer(metaclass=_Tokenizer):
             return False
 
         self._advance(len(quote))
-        text = self._extract_string(quote_end)
         text = text.encode(self.ENCODE).decode(self.ENCODE) if self.ENCODE else text  # type: ignore
         self._add(TokenType.NATIONAL if quote[0].upper() == "N" else TokenType.STRING, text)
         return True
