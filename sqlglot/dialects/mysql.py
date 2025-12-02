@@ -31,17 +31,14 @@ def _date_trunc_sql(self, expression):
         return f"DATE({expr})"
 
     if unit == "week":
-        concat = f"CONCAT(YEAR({expr}), ' ', WEEK({expr}, 1), ' 1')"
         date_format = "%Y %u %w"
     elif unit == "month":
-        concat = f"CONCAT(YEAR({expr}), ' ', MONTH({expr}), ' 1')"
         date_format = "%Y %c %e"
     elif unit == "quarter":
         concat = f"CONCAT(YEAR({expr}), ' ', QUARTER({expr}) * 3 - 2, ' 1')"
         date_format = "%Y %c %e"
     elif unit == "year":
-        concat = f"CONCAT(YEAR({expr}), ' 1 1')"
-        date_format = "%Y %c %e"
+        pass
     else:
         self.unsupported(f"Unexpected interval unit: {unit}")
         return f"DATE({expr})"
