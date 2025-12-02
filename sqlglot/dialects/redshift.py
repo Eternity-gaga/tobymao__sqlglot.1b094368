@@ -143,7 +143,6 @@ class Redshift(Postgres):
             `TEXT` to `VARCHAR`.
             """
             if expression.this == exp.DataType.Type.TEXT:
-                expression = expression.copy()
                 expression.set("this", exp.DataType.Type.VARCHAR)
                 precision = expression.args.get("expressions")
                 if not precision:
