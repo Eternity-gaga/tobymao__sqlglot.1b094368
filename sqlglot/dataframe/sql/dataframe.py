@@ -42,24 +42,21 @@ JOIN_HINTS = {
 
 
 class DataFrame:
-    def __init__(
-        self,
-        spark: SparkSession,
-        expression: exp.Select,
-        branch_id: t.Optional[str] = None,
-        sequence_id: t.Optional[str] = None,
-        last_op: Operation = Operation.INIT,
-        pending_hints: t.Optional[t.List[exp.Expression]] = None,
-        output_expression_container: t.Optional[OutputExpressionContainer] = None,
-        **kwargs,
-    ):
+    def __init__(self, spark: SparkSession, expression: exp.Select, branch_id:
+        t.Optional[str]=None, sequence_id: t.Optional[str]=None, last_op:
+        Operation=Operation.INIT, pending_hints: t.Optional[t.List[exp.
+        Expression]]=None, output_expression_container: t.Optional[
+        OutputExpressionContainer]=None, **kwargs):
+        """Initialize a new DataFrame with the given SparkSession and SQL expression."""
         self.spark = spark
         self.expression = expression
-        self.branch_id = branch_id or self.spark._random_branch_id
-        self.sequence_id = sequence_id or self.spark._random_sequence_id
+        self.branch_id = branch_id
+        self.sequence_id = sequence_id
         self.last_op = last_op
         self.pending_hints = pending_hints or []
-        self.output_expression_container = output_expression_container or exp.Select()
+        self.output_expression_container = output_expression_container
+        for key, value in kwargs.items():
+            setattr(self, key, value)
 
     def __getattr__(self, column_name: str) -> Column:
         return self[column_name]
