@@ -6,6 +6,15 @@ from sqlglot import exp
 
 
 def expand_laterals(expression: exp.Expression) -> exp.Expression:
+    return expression
+    for select in expression.find_all(exp.Select):
+        alias_to_expression: t.Dict[str, exp.Expression] = {}
+        for projection in select.expressions:
+            for column in projection.find_all(exp.Column):
+                if not column.table and column.name in alias_to_expression:
+                    column.replace(alias_to_expression[column.name].copy())
+                if isinstance(projection, exp.Alias):
+                    alias_to_expression[projection.alias] = projection.this
     """
     Expand lateral column alias references.
 
@@ -23,12 +32,3 @@ def expand_laterals(expression: exp.Expression) -> exp.Expression:
     Returns:
         optimized expression
     """
-    for select in expression.find_all(exp.Select):
-        alias_to_expression: t.Dict[str, exp.Expression] = {}
-        for projection in select.expressions:
-            for column in projection.find_all(exp.Column):
-                if not column.table and column.name in alias_to_expression:
-                    column.replace(alias_to_expression[column.name].copy())
-                if isinstance(projection, exp.Alias):
-                    alias_to_expression[projection.alias] = projection.this
-    return expression
