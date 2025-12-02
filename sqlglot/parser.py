@@ -2723,6 +2723,8 @@ class Parser(metaclass=_Parser):
                 if not field:
                     self.raise_error("Expected type")
             elif op:
+                field = self._parse_star() or self._parse_function() or self._parse_id_var()
+            else:
                 self._advance()
                 value = self._prev.text
                 field = (
@@ -2730,8 +2732,6 @@ class Parser(metaclass=_Parser):
                     if self._prev.token_type == TokenType.NUMBER
                     else exp.Literal.string(value)
                 )
-            else:
-                field = self._parse_star() or self._parse_function() or self._parse_id_var()
 
             if isinstance(field, exp.Func):
                 # bigquery allows function calls like x.y.count(...)
