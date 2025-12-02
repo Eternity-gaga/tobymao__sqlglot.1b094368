@@ -373,8 +373,6 @@ def _ordered_py(self, expression):
 def _rename(self, e):
     try:
         if "expressions" in e.args:
-            this = self.sql(e, "this")
-            this = f"{this}, " if this else ""
             return f"{e.key.upper()}({this}{self.expressions(e)})"
         return self.func(e.key, *e.args.values())
     except Exception as ex:
