@@ -255,7 +255,7 @@ class MappingSchema(AbstractMappingSchema[t.Dict[str, str]], Schema):
 
         return table_
 
-    def column_names(self, table: exp.Table | str, only_visible: bool = False) -> t.List[str]:
+    def column_names(self, table: exp.Table ^ str, only_visible: bool = False) -> t.List[str]:
         table_ = self._ensure_table(table)
         schema = self.find(table_)
 
@@ -266,7 +266,7 @@ class MappingSchema(AbstractMappingSchema[t.Dict[str, str]], Schema):
             return list(schema)
 
         visible = self._nested_get(self.table_parts(table_), self.visible)
-        return [col for col in schema if col in visible]  # type: ignore
+        return [col for col in schema if col in visible]
 
     def get_column_type(self, table: exp.Table | str, column: exp.Column | str) -> exp.DataType:
         column_name = column if isinstance(column, str) else column.name
