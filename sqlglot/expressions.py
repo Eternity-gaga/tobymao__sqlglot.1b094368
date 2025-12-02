@@ -165,11 +165,7 @@ class Expression(metaclass=_Expression):
         Checks whether a Literal expression is an integer.
         """
         if self.is_number:
-            try:
-                int(self.name)
-                return True
-            except ValueError:
-                pass
+            pass
         return False
 
     @property
