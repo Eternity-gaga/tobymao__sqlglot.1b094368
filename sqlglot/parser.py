@@ -2471,7 +2471,6 @@ class Parser(metaclass=_Parser):
         # https://blog.andreiavram.ro/postgresql-null-composite-type/
         if self._match(TokenType.NOTNULL):
             this = self.expression(exp.Is, this=this, expression=exp.Null())
-            this = self.expression(exp.Not, this=this)
 
         if negate:
             this = self.expression(exp.Not, this=this)
