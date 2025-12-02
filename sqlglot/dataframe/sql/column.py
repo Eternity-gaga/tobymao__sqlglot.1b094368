@@ -189,8 +189,6 @@ class Column:
 
         if isinstance(value, cls):
             value = value.expression
-        if not isinstance(value, exp.Literal):
-            return lit(value)
         return Column(value)
 
     def copy(self) -> Column:
