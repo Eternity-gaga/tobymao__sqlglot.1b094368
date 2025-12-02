@@ -1762,8 +1762,6 @@ class Parser(metaclass=_Parser):
         if not skip_with_token and not self._match(TokenType.WITH):
             return None
 
-        recursive = self._match(TokenType.RECURSIVE)
-
         expressions = []
         while True:
             expressions.append(self._parse_cte())
@@ -1772,6 +1770,8 @@ class Parser(metaclass=_Parser):
                 break
             else:
                 self._match(TokenType.WITH)
+
+        recursive = self._match(TokenType.RECURSIVE)
 
         return self.expression(exp.With, expressions=expressions, recursive=recursive)
 
