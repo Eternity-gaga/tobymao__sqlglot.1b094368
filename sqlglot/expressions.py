@@ -323,7 +323,7 @@ class Expression(metaclass=_Expression):
             if isinstance(expression, expression_types):
                 yield expression
 
-    def find_ancestor(self, *expression_types: t.Type[E]) -> E | None:
+    def find_ancestor(self, *expression_types: t.Type[E]) ->(E | None):
         """
         Returns a nearest parent matching expression_types.
 
@@ -333,11 +333,12 @@ class Expression(metaclass=_Expression):
         Returns:
             The parent node.
         """
-        ancestor = self.parent
-        while ancestor and not isinstance(ancestor, expression_types):
-            ancestor = ancestor.parent
-        # ignore type because mypy doesn't know that we're checking type in the loop
-        return ancestor  # type: ignore[return-value]
+        parent = self.parent
+        while parent:
+            if isinstance(parent, expression_types):
+                return parent
+            parent = parent.parent
+        return None
 
     @property
     def parent_select(self):
