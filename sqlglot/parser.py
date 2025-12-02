@@ -2253,7 +2253,6 @@ class Parser(metaclass=_Parser):
             return None
 
         expressions = []
-        field = None
 
         if not self._match(TokenType.L_PAREN):
             self._retreat(index)
@@ -2271,8 +2270,6 @@ class Parser(metaclass=_Parser):
 
         if not self._match(TokenType.IN):
             self.raise_error("Expecting IN")
-
-        field = self._parse_in(value)
 
         self._match_r_paren()
 
