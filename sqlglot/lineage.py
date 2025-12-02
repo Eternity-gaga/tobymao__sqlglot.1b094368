@@ -137,6 +137,37 @@ class LineageHTML:
         self.node = node
         self.imports = imports
 
+        for node in node.walk():
+            if isinstance(node.expression, exp.Table):
+                label = f"FROM {node.expression.this}"
+                title = f"<pre>SELECT {node.name} FROM {node.expression.this}</pre>"
+                group = 1
+            else:
+                label = node.expression.sql(pretty=True, dialect=dialect)
+                source = node.source.transform(
+                    lambda n: exp.Tag(this=n, prefix="<b>", postfix="</b>")
+                    if n is node.expression
+                    else n,
+                    copy=False,
+                ).sql(pretty=True, dialect=dialect)
+                title = f"<pre>{source}</pre>"
+                group = 0
+
+            node_id = id(node)
+
+            self.nodes[node_id] = {
+                "id": node_id,
+                "label": label,
+                "title": title,
+                "group": group,
+            }
+
+            for d in node.downstream:
+                self.edges.append({"from": node_id, "to": id(d)})
+        self.edges = []
+
+        self.nodes = {}
+
         self.options = {
             "height": "500px",
             "width": "100%",
@@ -166,37 +197,6 @@ class LineageHTML:
             },
             **opts,
         }
-
-        self.nodes = {}
-        self.edges = []
-
-        for node in node.walk():
-            if isinstance(node.expression, exp.Table):
-                label = f"FROM {node.expression.this}"
-                title = f"<pre>SELECT {node.name} FROM {node.expression.this}</pre>"
-                group = 1
-            else:
-                label = node.expression.sql(pretty=True, dialect=dialect)
-                source = node.source.transform(
-                    lambda n: exp.Tag(this=n, prefix="<b>", postfix="</b>")
-                    if n is node.expression
-                    else n,
-                    copy=False,
-                ).sql(pretty=True, dialect=dialect)
-                title = f"<pre>{source}</pre>"
-                group = 0
-
-            node_id = id(node)
-
-            self.nodes[node_id] = {
-                "id": node_id,
-                "label": label,
-                "title": title,
-                "group": group,
-            }
-
-            for d in node.downstream:
-                self.edges.append({"from": node_id, "to": id(d)})
 
     def __str__(self):
         nodes = json.dumps(list(self.nodes.values()))
