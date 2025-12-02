@@ -143,22 +143,28 @@ def _eliminate_derived_table(scope, existing_ctes, taken):
 
 
 def _eliminate_cte(scope, existing_ctes, taken):
+    """TODO: Implement this function"""
+    duplicate_cte_alias = existing_ctes.get(scope.expression)
     parent = scope.expression.parent
-    name, cte = _new_cte(scope, existing_ctes, taken)
+    name = parent.alias
 
-    with_ = parent.parent
-    parent.pop()
-    if not with_.expressions:
-        with_.pop()
+    if not name:
+        name = find_new_name(taken=taken, base="cte")
 
-    # Rename references to this CTE
-    for child_scope in scope.parent.traverse():
-        for table, source in child_scope.selected_sources.values():
-            if source is scope:
-                new_table = exp.alias_(exp.table_(name), alias=table.alias_or_name)
-                table.replace(new_table)
+    if duplicate_cte_alias:
+        name = duplicate_cte_alias
+    elif taken.get(name):
+        name = find_new_name(taken=taken, base=name)
 
-    return cte
+    taken[name] = scope
+
+    if not duplicate_cte_alias:
+        existing_ctes[scope.expression] = name
+        return exp.CTE(
+            this=scope.expression,
+            alias=exp.TableAlias(this=exp.to_identifier(name)),
+        )
+    return None
 
 
 def _new_cte(scope, existing_ctes, taken):
