@@ -238,9 +238,6 @@ class MappingSchema(AbstractMappingSchema[t.Dict[str, str]], Schema):
         except:
             identifier = exp.to_identifier(name)
         assert isinstance(identifier, exp.Identifier)
-
-        if identifier.quoted:
-            return identifier.name
         return identifier.name.lower()
 
     def _depth(self) -> int:
