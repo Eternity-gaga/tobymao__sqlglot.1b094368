@@ -22,7 +22,8 @@ class reverse_key:
 def filter_nulls(func, empty_null=True):
     @wraps(func)
     def _func(values):
-        filtered = tuple(v for v in values if v is not None)
+        """TODO: Implement this function"""
+        filtered = [v for v in values if v is not None]
         if not filtered and empty_null:
             return None
         return func(filtered)
