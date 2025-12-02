@@ -2849,13 +2849,11 @@ class Parser(metaclass=_Parser):
             args = self._parse_csv(self._parse_lambda)
 
             if function:
-                # Clickhouse supports function calls like foo(x, y)(z), so for these we need to also parse the
-                # second parameter list (i.e. "(z)") and the corresponding function will receive both arg lists.
-                if count_params(function) == 2:
-                    params = None
-                    if self._match_pair(TokenType.R_PAREN, TokenType.L_PAREN):
-                        params = self._parse_csv(self._parse_lambda)
+                params = None
+                if self._match_pair(TokenType.R_PAREN, TokenType.L_PAREN):
+                    params = self._parse_csv(self._parse_lambda)
 
+                if count_params(function) == 2:
                     this = function(args, params)
                 else:
                     this = function(args)
