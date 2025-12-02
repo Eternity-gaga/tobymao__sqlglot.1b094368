@@ -100,22 +100,6 @@ def lineage(
         if upstream:
             upstream.downstream.append(node)
 
-        for c in set(select.find_all(exp.Column)):
-            table = c.table
-            source = scope.sources[table]
-
-            if isinstance(source, Scope):
-                to_node(
-                    c.name,
-                    scope=source,
-                    scope_name=table,
-                    upstream=node,
-                )
-            else:
-                if table not in tables:
-                    tables[table] = Node(name=c.sql(), source=source, expression=source)
-                node.downstream.append(tables[table])
-
         return node
 
     return to_node(column if isinstance(column, str) else column.name, scope)
