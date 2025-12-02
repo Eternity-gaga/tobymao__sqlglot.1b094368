@@ -246,6 +246,59 @@ class TypeAnnotator:
 
     TRAVERSABLES = (exp.Select, exp.Union, exp.UDTF, exp.Subquery)
 
+    def _annotate_literal(self, expression):
+        if expression.is_string:
+            expression.type = exp.DataType.Type.VARCHAR
+        elif expression.is_int:
+            expression.type = exp.DataType.Type.INT
+        else:
+            expression.type = exp.DataType.Type.DOUBLE
+
+        return expression
+
+    def _annotate_unary(self, expression):
+        self._annotate_args(expression)
+
+        if isinstance(expression, exp.Condition) and not isinstance(expression, exp.Paren):
+            expression.type = exp.DataType.Type.BOOLEAN
+        else:
+            expression.type = expression.this.type
+
+        return expression
+
+    def _maybe_coerce(self, type1, type2):
+        # We propagate the NULL / UNKNOWN types upwards if found
+        if isinstance(type1, exp.DataType):
+            type1 = type1.this
+        if isinstance(type2, exp.DataType):
+            type2 = type2.this
+
+        if exp.DataType.Type.NULL in (type1, type2):
+            return exp.DataType.Type.NULL
+        if exp.DataType.Type.UNKNOWN in (type1, type2):
+            return exp.DataType.Type.UNKNOWN
+
+        return type2 if type2 in self.coerces_to.get(type1, {}) else type1
+
+    def _annotate_with_type(self, expression, target_type):
+        expression.type = target_type
+        return self._annotate_args(expression)
+
+    def _maybe_annotate(self, expression):
+        if not isinstance(expression, exp.Expression):
+            return None
+
+        if expression.type:
+            return expression  # We've already inferred the expression's type
+
+        annotator = self.annotators.get(expression.__class__)
+
+        return (
+            annotator(self, expression)
+            if annotator
+            else self._annotate_with_type(expression, exp.DataType.Type.UNKNOWN)
+        )
+
     def __init__(self, schema=None, annotators=None, coerces_to=None):
         self.schema = schema
         self.annotators = annotators or self.ANNOTATORS
@@ -295,21 +348,6 @@ class TypeAnnotator:
                 self._maybe_annotate(scope.expression)
         return self._maybe_annotate(expression)  # This takes care of non-traversable expressions
 
-    def _maybe_annotate(self, expression):
-        if not isinstance(expression, exp.Expression):
-            return None
-
-        if expression.type:
-            return expression  # We've already inferred the expression's type
-
-        annotator = self.annotators.get(expression.__class__)
-
-        return (
-            annotator(self, expression)
-            if annotator
-            else self._annotate_with_type(expression, exp.DataType.Type.UNKNOWN)
-        )
-
     def _annotate_args(self, expression):
         for value in expression.args.values():
             for v in ensure_collection(value):
@@ -317,19 +355,26 @@ class TypeAnnotator:
 
         return expression
 
-    def _maybe_coerce(self, type1, type2):
-        # We propagate the NULL / UNKNOWN types upwards if found
-        if isinstance(type1, exp.DataType):
-            type1 = type1.this
-        if isinstance(type2, exp.DataType):
-            type2 = type2.this
+    def _annotate_by_args(self, expression, *args, promote=False):
+        self._annotate_args(expression)
+        expressions = []
+        for arg in args:
+            arg_expr = expression.args.get(arg)
+            expressions.extend(expr for expr in ensure_list(arg_expr) if expr)
 
-        if exp.DataType.Type.NULL in (type1, type2):
-            return exp.DataType.Type.NULL
-        if exp.DataType.Type.UNKNOWN in (type1, type2):
-            return exp.DataType.Type.UNKNOWN
+        last_datatype = None
+        for expr in expressions:
+            last_datatype = self._maybe_coerce(last_datatype or expr.type, expr.type)
 
-        return type2 if type2 in self.coerces_to.get(type1, {}) else type1
+        expression.type = last_datatype or exp.DataType.Type.UNKNOWN
+
+        if promote:
+            if expression.type.this in exp.DataType.INTEGER_TYPES:
+                expression.type = exp.DataType.Type.BIGINT
+            elif expression.type.this in exp.DataType.FLOAT_TYPES:
+                expression.type = exp.DataType.Type.DOUBLE
+
+        return expression
 
     def _annotate_binary(self, expression):
         self._annotate_args(expression)
@@ -350,50 +395,5 @@ class TypeAnnotator:
             expression.type = exp.DataType.Type.BOOLEAN
         else:
             expression.type = self._maybe_coerce(left_type, right_type)
-
-        return expression
-
-    def _annotate_unary(self, expression):
-        self._annotate_args(expression)
-
-        if isinstance(expression, exp.Condition) and not isinstance(expression, exp.Paren):
-            expression.type = exp.DataType.Type.BOOLEAN
-        else:
-            expression.type = expression.this.type
-
-        return expression
-
-    def _annotate_literal(self, expression):
-        if expression.is_string:
-            expression.type = exp.DataType.Type.VARCHAR
-        elif expression.is_int:
-            expression.type = exp.DataType.Type.INT
-        else:
-            expression.type = exp.DataType.Type.DOUBLE
-
-        return expression
-
-    def _annotate_with_type(self, expression, target_type):
-        expression.type = target_type
-        return self._annotate_args(expression)
-
-    def _annotate_by_args(self, expression, *args, promote=False):
-        self._annotate_args(expression)
-        expressions = []
-        for arg in args:
-            arg_expr = expression.args.get(arg)
-            expressions.extend(expr for expr in ensure_list(arg_expr) if expr)
-
-        last_datatype = None
-        for expr in expressions:
-            last_datatype = self._maybe_coerce(last_datatype or expr.type, expr.type)
-
-        expression.type = last_datatype or exp.DataType.Type.UNKNOWN
-
-        if promote:
-            if expression.type.this in exp.DataType.INTEGER_TYPES:
-                expression.type = exp.DataType.Type.BIGINT
-            elif expression.type.this in exp.DataType.FLOAT_TYPES:
-                expression.type = exp.DataType.Type.DOUBLE
 
         return expression
