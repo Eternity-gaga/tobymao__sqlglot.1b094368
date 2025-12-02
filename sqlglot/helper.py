@@ -272,9 +272,6 @@ def find_new_name(taken: t.Collection[str], base: str) -> str:
 
     i = 2
     new = f"{base}_{i}"
-    while new in taken:
-        i += 1
-        new = f"{base}_{i}"
 
     return new
 
