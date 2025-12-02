@@ -40,220 +40,76 @@ class Plan:
 
 
 class Step:
+    def __init__(self) -> None:
+        self.dependencies: t.Set[Step] = set()
+        self.projections: t.List[exp.Expression] = []
+        self.name: t.Optional[str] = None
+        self.condition: t.Optional[exp.Expression] = None
+
     @classmethod
-    def from_expression(
-        cls, expression: exp.Expression, ctes: t.Optional[t.Dict[str, Step]] = None
-    ) -> Step:
-        """
-        Builds a DAG of Steps from a SQL expression so that it's easier to execute in an engine.
-        Note: the expression's tables and subqueries must be aliased for this method to work. For
-        example, given the following expression:
-
-        SELECT
-          x.a,
-          SUM(x.b)
-        FROM x AS x
-        JOIN y AS y
-          ON x.a = y.a
-        GROUP BY x.a
-
-        the following DAG is produced (the expression IDs might differ per execution):
-
-        - Aggregate: x (4347984624)
-            Context:
-              Aggregations:
-                - SUM(x.b)
-              Group:
-                - x.a
-            Projections:
-              - x.a
-              - "x".""
-            Dependencies:
-            - Join: x (4347985296)
-              Context:
-                y:
-                On: x.a = y.a
-              Projections:
-              Dependencies:
-              - Scan: x (4347983136)
-                Context:
-                  Source: x AS x
-                Projections:
-              - Scan: y (4343416624)
-                Context:
-                  Source: y AS y
-                Projections:
-
-        Args:
-            expression: the expression to build the DAG from.
-            ctes: a dictionary that maps CTEs to their corresponding Step DAG by name.
-
-        Returns:
-            A Step DAG corresponding to `expression`.
-        """
-        ctes = ctes or {}
-        with_ = expression.args.get("with")
-
-        # CTEs break the mold of scope and introduce themselves to all in the context.
-        if with_:
-            ctes = ctes.copy()
-            for cte in with_.expressions:
-                step = Step.from_expression(cte.this, ctes)
-                step.name = cte.alias
-                ctes[step.name] = step  # type: ignore
-
-        from_ = expression.args.get("from")
-
-        if isinstance(expression, exp.Select) and from_:
-            from_ = from_.expressions
-            if len(from_) > 1:
-                raise UnsupportedError(
-                    "Multi-from statements are unsupported. Run it through the optimizer"
-                )
-
-            step = Scan.from_expression(from_[0], ctes)
+    def from_expression(cls, expression: exp.Expression, ctes: t.Optional[t
+        .Dict[str, Step]]=None) -> Step:
+        if isinstance(expression, exp.Select):
+            step = cls._from_select(expression, ctes)
         elif isinstance(expression, exp.Union):
             step = SetOperation.from_expression(expression, ctes)
+        elif isinstance(expression, (exp.Table, exp.Subquery)):
+            step = Scan.from_expression(expression, ctes)
         else:
-            step = Scan()
+            raise UnsupportedError(f"Unsupported expression type: {type(expression)}")
 
-        joins = expression.args.get("joins")
-
-        if joins:
-            join = Join.from_joins(joins, ctes)
-            join.name = step.name
-            join.add_dependency(step)
-            step = join
-
-        projections = []  # final selects in this chain of steps representing a select
-        operands = {}  # intermediate computations of agg funcs eg x + 1 in SUM(x + 1)
-        aggregations = []
-        sequence = itertools.count()
-
-        def extract_agg_operands(expression):
-            for agg in expression.find_all(exp.AggFunc):
-                for operand in agg.unnest_operands():
-                    if isinstance(operand, exp.Column):
-                        continue
-                    if operand not in operands:
-                        operands[operand] = f"_a_{next(sequence)}"
-                    operand.replace(exp.column(operands[operand], quoted=True))
-
-        for e in expression.expressions:
-            if e.find(exp.AggFunc):
-                projections.append(exp.column(e.alias_or_name, step.name, quoted=True))
-                aggregations.append(e)
-                extract_agg_operands(e)
-            else:
-                projections.append(e)
-
-        where = expression.args.get("where")
-
-        if where:
-            step.condition = where.this
-
-        group = expression.args.get("group")
-
-        if group or aggregations:
-            aggregate = Aggregate()
-            aggregate.source = step.name
-            aggregate.name = step.name
-
-            having = expression.args.get("having")
-
-            if having:
-                extract_agg_operands(having)
-                aggregate.condition = having.this
-
-            aggregate.operands = tuple(
-                alias(operand, alias_) for operand, alias_ in operands.items()
-            )
-            aggregate.aggregations = aggregations
-            # give aggregates names and replace projections with references to them
-            aggregate.group = {
-                f"_g{i}": e for i, e in enumerate(group.expressions if group else [])
-            }
-            for projection in projections:
-                for i, e in aggregate.group.items():
-                    for child, _, _ in projection.walk():
-                        if child == e:
-                            child.replace(exp.column(i, step.name))
-            aggregate.add_dependency(step)
-            step = aggregate
-
-        order = expression.args.get("order")
-
-        if order:
-            sort = Sort()
-            sort.name = step.name
-            sort.key = order.expressions
-            sort.add_dependency(step)
-            step = sort
-
-        step.projections = projections
-
-        if isinstance(expression, exp.Select) and expression.args.get("distinct"):
-            distinct = Aggregate()
-            distinct.source = step.name
-            distinct.name = step.name
-            distinct.group = {
-                e.alias_or_name: exp.column(col=e.alias_or_name, table=step.name)
-                for e in projections or expression.expressions
-            }
-            distinct.add_dependency(step)
-            step = distinct
-
-        limit = expression.args.get("limit")
-
-        if limit:
-            step.limit = int(limit.text("expression"))
+        if isinstance(expression, exp.Subqueryable):
+            step.projections = expression.selects
+            if expression.args.get("where"):
+                step.condition = expression.args["where"]
 
         return step
 
-    def __init__(self) -> None:
-        self.name: t.Optional[str] = None
-        self.dependencies: t.Set[Step] = set()
-        self.dependents: t.Set[Step] = set()
-        self.projections: t.Sequence[exp.Expression] = []
-        self.limit: float = math.inf
-        self.condition: t.Optional[exp.Expression] = None
+    @classmethod
+    def _from_select(cls, expression: exp.Select, ctes: t.Optional[t.Dict[str, Step]]) -> Step:
+        if expression.args.get("group"):
+            step = Aggregate()
+            step.group = {e.sql(): e for e in expression.args["group"].expressions}
+            step.aggregations = [
+                e for e in expression.selects if isinstance(e, exp.AggFunc)
+            ]
+        else:
+            step = Step()
+
+        if expression.args.get("joins"):
+            join_step = Join.from_joins(expression.joins, ctes)
+            step.add_dependency(join_step)
+        elif expression.args.get("from"):
+            from_step = Scan.from_expression(expression.args["from"].this, ctes)
+            step.add_dependency(from_step)
+
+        if expression.args.get("order"):
+            sort_step = Sort()
+            sort_step.key = expression.args["order"].expressions
+            step.add_dependency(sort_step)
+
+        return step
 
     def add_dependency(self, dependency: Step) -> None:
         self.dependencies.add(dependency)
-        dependency.dependents.add(self)
 
     def __repr__(self) -> str:
         return self.to_s()
 
     def to_s(self, level: int = 0) -> str:
         indent = "  " * level
-        nested = f"{indent}    "
-
-        context = self._to_s(f"{nested}  ")
-
-        if context:
-            context = [f"{nested}Context:"] + context
-
-        lines = [
-            f"{indent}- {self.id}",
-            *context,
-            f"{nested}Projections:",
-        ]
-
-        for expression in self.projections:
-            lines.append(f"{nested}  - {expression.sql()}")
-
-        if self.condition:
-            lines.append(f"{nested}Condition: {self.condition.sql()}")
-
-        if self.limit is not math.inf:
-            lines.append(f"{nested}Limit: {self.limit}")
-
+        lines = [f"{indent}- {self.type_name}: {self.name or ''} ({self.id})"]
+        lines.extend(f"{indent}  {line}" for line in self._to_s("  "))
+        
+        if self.projections:
+            lines.append(f"{indent}  Projections:")
+            lines.extend(f"{indent}    - {p.sql()}" for p in self.projections)
+        
         if self.dependencies:
-            lines.append(f"{nested}Dependencies:")
-            for dependency in self.dependencies:
-                lines.append("  " + dependency.to_s(level + 1))
-
+            lines.append(f"{indent}  Dependencies:")
+            for dep in self.dependencies:
+                lines.append(dep.to_s(level + 2))
+        
         return "\n".join(lines)
 
     @property
@@ -262,9 +118,7 @@ class Step:
 
     @property
     def id(self) -> str:
-        name = self.name
-        name = f" {name}" if name else ""
-        return f"{self.type_name}:{name} ({id(self)})"
+        return str(id(self))
 
     def _to_s(self, _indent: str) -> t.List[str]:
         return []
