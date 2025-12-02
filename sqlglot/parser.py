@@ -3807,70 +3807,73 @@ class Parser(metaclass=_Parser):
         return self._parse_as_command(start)
 
     def _parse_merge(self) -> exp.Expression:
-        self._match(TokenType.INTO)
-        target = self._parse_table()
-
-        self._match(TokenType.USING)
-        using = self._parse_table()
-
-        self._match(TokenType.ON)
-        on = self._parse_conjunction()
-
-        whens = []
-        while self._match(TokenType.WHEN):
-            matched = not self._match(TokenType.NOT)
-            self._match_text_seq("MATCHED")
-            source = (
-                False
-                if self._match_text_seq("BY", "TARGET")
-                else self._match_text_seq("BY", "SOURCE")
-            )
-            condition = self._parse_conjunction() if self._match(TokenType.AND) else None
-
-            self._match(TokenType.THEN)
-
-            if self._match(TokenType.INSERT):
-                _this = self._parse_star()
-                if _this:
-                    then = self.expression(exp.Insert, this=_this)
-                else:
-                    then = self.expression(
-                        exp.Insert,
-                        this=self._parse_value(),
-                        expression=self._match(TokenType.VALUES) and self._parse_value(),
+            self._match(TokenType.INTO)
+            target = self._parse_table(schema=True)
+            self._match(TokenType.USING)
+            source = self._parse_table()
+        
+            on = None
+            if self._match(TokenType.ON):
+                on = self._parse_conjunction()
+            
+            expressions = []
+            while True:
+                if not self._match_text_seq("WHEN"):
+                    break
+                
+                matched = self._match_text_seq("MATCHED")
+                not_matched = not matched and self._match_text_seq("NOT", "MATCHED")
+                matched_by_source = not (matched or not_matched) and self._match_text_seq("MATCHED", "BY", "SOURCE")
+            
+                if not (matched or not_matched or matched_by_source):
+                    break
+                
+                condition = None
+                if self._match_text_seq("AND"):
+                    condition = self._parse_conjunction()
+                
+                action = None
+                if self._match_text_seq("THEN"):
+                    if self._match(TokenType.UPDATE):
+                        action = self.expression(
+                            exp.Update,
+                            expressions=self._parse_csv(self._parse_equality),
+                        )
+                    elif self._match(TokenType.DELETE):
+                        action = exp.Delete()
+                    elif self._match(TokenType.INSERT):
+                        if self._match(TokenType.L_PAREN):
+                            columns = self._parse_csv(self._parse_id_var)
+                            self._match_r_paren()
+                        else:
+                            columns = None
+                        self._match_text_seq("VALUES")
+                        values = self._parse_wrapped_csv(self._parse_conjunction)
+                        action = self.expression(
+                            exp.Insert,
+                            expressions=values,
+                            columns=columns,
+                        )
+            
+                if action:
+                    expressions.append(
+                        self.expression(
+                            exp.MergeExpression,
+                            matched=matched,
+                            not_matched=not_matched,
+                            matched_by_source=matched_by_source,
+                            condition=condition,
+                            action=action,
+                        )
                     )
-            elif self._match(TokenType.UPDATE):
-                expressions = self._parse_star()
-                if expressions:
-                    then = self.expression(exp.Update, expressions=expressions)
-                else:
-                    then = self.expression(
-                        exp.Update,
-                        expressions=self._match(TokenType.SET)
-                        and self._parse_csv(self._parse_equality),
-                    )
-            elif self._match(TokenType.DELETE):
-                then = self.expression(exp.Var, this=self._prev.text)
-            else:
-                then = None
-
-            whens.append(
-                self.expression(
-                    exp.When,
-                    matched=matched,
-                    source=source,
-                    condition=condition,
-                    then=then,
-                )
+        
+            return self.expression(
+                exp.Merge,
+                this=target,
+                using=source,
+                on=on,
+                expressions=expressions,
             )
-
-        return self.expression(
-            exp.Merge,
-            this=target,
-            using=using,
-            on=on,
-            expressions=whens,
-        )
 
     def _parse_show(self) -> t.Optional[exp.Expression]:
         parser = self._find_parser(self.SHOW_PARSERS, self._show_trie)  # type: ignore
