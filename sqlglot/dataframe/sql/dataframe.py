@@ -338,9 +338,9 @@ class DataFrame:
                 if select_expression.ctes:
                     expression.set("with", exp.With(expressions=select_expression.ctes))
             elif expression_type == exp.Select:
-                expression = select_expression
-            else:
                 raise ValueError(f"Invalid expression type: {expression_type}")
+            else:
+                expression = select_expression
             output_expressions.append(expression)
 
         return [
