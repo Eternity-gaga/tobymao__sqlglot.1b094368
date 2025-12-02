@@ -87,9 +87,9 @@ def ensure_collection(value):
     """
     if value is None:
         return []
-    return (
-        value if isinstance(value, Collection) and not isinstance(value, (str, bytes)) else [value]
-    )
+    if isinstance(value, Collection) and not isinstance(value, (str, bytes)):
+        return value
+    return [value]
 
 
 def csv(*args, sep: str = ", ") -> str:
