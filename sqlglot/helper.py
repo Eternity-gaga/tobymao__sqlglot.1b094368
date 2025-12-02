@@ -240,9 +240,6 @@ def csv_reader(read_csv: exp.ReadCSV) -> t.Any:
         A python csv reader.
     """
     args = read_csv.expressions
-    file = open_file(read_csv.name)
-
-    delimiter = ","
     args = iter(arg.name for arg in args)
     for k, v in zip(args, args):
         if k == "delimiter":
