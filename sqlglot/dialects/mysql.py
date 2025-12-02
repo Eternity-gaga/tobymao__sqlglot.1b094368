@@ -415,6 +415,14 @@ class MySQL(Dialect):
             exp.TransientProperty: exp.Properties.Location.UNSUPPORTED,
         }
 
+        def _oldstyle_limit_sql(self, expression):
+            limit = self.sql(expression, "limit")
+            offset = self.sql(expression, "offset")
+            if limit:
+                limit_offset = f"{offset}, {limit}" if offset else limit
+                return f" LIMIT {limit_offset}"
+            return ""
+
         def show_sql(self, expression):
             this = f" {expression.name}"
             full = " FULL" if expression.args.get("full") else ""
@@ -460,11 +468,3 @@ class MySQL(Dialect):
             if not sql:
                 return ""
             return f" {prefix} {sql}"
-
-        def _oldstyle_limit_sql(self, expression):
-            limit = self.sql(expression, "limit")
-            offset = self.sql(expression, "offset")
-            if limit:
-                limit_offset = f"{offset}, {limit}" if offset else limit
-                return f" LIMIT {limit_offset}"
-            return ""
