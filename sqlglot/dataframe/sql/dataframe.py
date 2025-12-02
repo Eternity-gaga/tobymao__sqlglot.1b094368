@@ -724,9 +724,9 @@ class DataFrame:
             raise ValueError("Tried to rename a column that doesn't exist")
         for existing_column in existing_columns:
             if isinstance(existing_column, exp.Column):
-                existing_column.replace(exp.alias_(existing_column.copy(), new))
-            else:
                 existing_column.set("alias", exp.to_identifier(new))
+            else:
+                existing_column.replace(exp.alias_(existing_column.copy(), new))
         return self.copy(expression=expression)
 
     @operation(Operation.SELECT)
