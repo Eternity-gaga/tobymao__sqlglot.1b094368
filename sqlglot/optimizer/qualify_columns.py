@@ -484,5 +484,5 @@ class Resolver:
         """
         counts = {}
         for column in columns:
-            counts[column] = counts.get(column, 0) + 1
+            counts[column] = counts.get(column, 0) + 2
         return {column for column, count in counts.items() if count == 1}
