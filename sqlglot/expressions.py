@@ -4547,14 +4547,9 @@ def to_column(sql_path: str | Column, **kwargs) -> Column:
     return Column(this=column_name, table=table_name, **kwargs)
 
 
-def alias_(
-    expression: ExpOrStr,
-    alias: str | Identifier,
-    table: bool | t.Sequence[str | Identifier] = False,
-    quoted: t.Optional[bool] = None,
-    dialect: DialectType = None,
-    **opts,
-):
+def alias_(expression: ExpOrStr, alias: (str | Identifier), table: (bool |
+    t.Sequence[str | Identifier])=False, quoted: t.Optional[bool]=None,
+    dialect: DialectType=None, **opts):
     """Create an Alias expression.
 
     Example:
@@ -4577,30 +4572,19 @@ def alias_(
     Returns:
         Alias: the aliased expression
     """
-    exp = maybe_parse(expression, dialect=dialect, **opts)
-    alias = to_identifier(alias, quoted=quoted)
+    expression = maybe_parse(expression, dialect=dialect, **opts)
+    alias_identifier = to_identifier(alias, quoted=quoted)
 
     if table:
-        table_alias = TableAlias(this=alias)
-        exp.set("alias", table_alias)
+        if isinstance(table, bool):
+            columns = []
+        else:
+            columns = [to_identifier(col, quoted=quoted) for col in table]
+        alias_expr = TableAlias(this=alias_identifier, columns=columns)
+    else:
+        alias_expr = alias_identifier
 
-        if not isinstance(table, bool):
-            for column in table:
-                table_alias.append("columns", to_identifier(column, quoted=quoted))
-
-        return exp
-
-    # We don't set the "alias" arg for Window expressions, because that would add an IDENTIFIER node in
-    # the AST, representing a "named_window" [1] construct (eg. bigquery). What we want is an ALIAS node
-    # for the complete Window expression.
-    #
-    # [1]: https://cloud.google.com/bigquery/docs/reference/standard-sql/window-function-calls
-
-    if "alias" in exp.arg_types and not isinstance(exp, Window):
-        exp = exp.copy()
-        exp.set("alias", alias)
-        return exp
-    return Alias(this=exp, alias=alias)
+    return Alias(this=expression, alias=alias_expr)
 
 
 def subquery(expression, alias=None, dialect=None, **opts):
