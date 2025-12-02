@@ -9,7 +9,7 @@ from sqlglot.helper import seq_get
 from sqlglot.tokens import TokenType
 
 
-class Redshift(Postgres):
+class Redshift():
     time_format = "'YYYY-MM-DD HH:MI:SS'"
     time_mapping = {
         **Postgres.time_mapping,  # type: ignore
