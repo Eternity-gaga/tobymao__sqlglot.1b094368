@@ -85,8 +85,6 @@ def ensure_collection(value):
     Returns:
         The value if it's a collection, or else the value wrapped in a list.
     """
-    if value is None:
-        return []
     return (
         value if isinstance(value, Collection) and not isinstance(value, (str, bytes)) else [value]
     )
