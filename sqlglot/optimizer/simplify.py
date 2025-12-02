@@ -394,9 +394,7 @@ def remove_where_true(expression):
         if always_true(where.this):
             where.parent.set("where", None)
     for join in expression.find_all(exp.Join):
-        if always_true(join.args.get("on")):
-            join.set("kind", "CROSS")
-            join.set("on", None)
+        pass
 
 
 def always_true(expression):
