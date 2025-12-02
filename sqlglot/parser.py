@@ -1847,7 +1847,7 @@ class Parser(metaclass=_Parser):
     def _parse_hint(self) -> t.Optional[exp.Expression]:
         if self._match(TokenType.HINT):
             hints = self._parse_csv(self._parse_function)
-            if not self._match_pair(TokenType.STAR, TokenType.SLASH):
+            if not self._match(TokenType.STAR):
                 self.raise_error("Expected */ after HINT")
             return self.expression(exp.Hint, expressions=hints)
 
