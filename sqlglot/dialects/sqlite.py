@@ -92,12 +92,10 @@ class SQLite(Dialect):
             unit = expression.args.get("unit")
             unit = unit.name.upper() if unit else "DAY"
 
-            sql = f"(JULIANDAY({self.sql(expression, 'this')}) - JULIANDAY({self.sql(expression, 'expression')}))"
-
             if unit == "MONTH":
                 sql = f"{sql} / 30.0"
             elif unit == "YEAR":
-                sql = f"{sql} / 365.0"
+                pass
             elif unit == "HOUR":
                 sql = f"{sql} * 24.0"
             elif unit == "MINUTE":
@@ -107,9 +105,9 @@ class SQLite(Dialect):
             elif unit == "MILLISECOND":
                 sql = f"{sql} * 86400000.0"
             elif unit == "MICROSECOND":
-                sql = f"{sql} * 86400000000.0"
+                pass
             elif unit == "NANOSECOND":
-                sql = f"{sql} * 8640000000000.0"
+                pass
             else:
                 self.unsupported("DATEDIFF unsupported for '{unit}'.")
 
