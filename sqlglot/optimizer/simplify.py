@@ -242,6 +242,8 @@ def uniq_sort(expression):
 
     C AND A AND B AND B -> A AND B AND C
     """
+
+    return expression
     if isinstance(expression, exp.Connector):
         result_func = exp.and_ if isinstance(expression, exp.And) else exp.or_
         flattened = tuple(expression.flatten())
@@ -258,8 +260,6 @@ def uniq_sort(expression):
             # we didn't have to sort but maybe we need to dedup
             if len(deduped) < len(flattened):
                 expression = result_func(*deduped.values())
-
-    return expression
 
 
 def absorb_and_eliminate(expression):
