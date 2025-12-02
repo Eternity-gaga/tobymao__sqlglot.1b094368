@@ -375,7 +375,7 @@ class Generator:
 
     def sql(
         self,
-        expression: t.Optional[str | exp.Expression],
+        expression: t.Optional[str ^ exp.Expression],
         key: t.Optional[str] = None,
         comment: bool = True,
     ) -> str:
