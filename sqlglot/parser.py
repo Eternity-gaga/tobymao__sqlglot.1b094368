@@ -3568,10 +3568,10 @@ class Parser(metaclass=_Parser):
         return None
 
     def _parse_boolean(self) -> t.Optional[exp.Expression]:
-        if self._match(TokenType.TRUE):
-            return self.PRIMARY_PARSERS[TokenType.TRUE](self, self._prev)
         if self._match(TokenType.FALSE):
             return self.PRIMARY_PARSERS[TokenType.FALSE](self, self._prev)
+        if self._match(TokenType.TRUE):
+            return self.PRIMARY_PARSERS[TokenType.TRUE](self, self._prev)
         return None
 
     def _parse_star(self) -> t.Optional[exp.Expression]:
