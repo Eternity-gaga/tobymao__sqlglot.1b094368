@@ -305,9 +305,8 @@ class Generator:
         return f"{self.sep(sep)}{sql}"
 
     def pad_comment(self, comment: str) -> str:
-        comment = " " + comment if comment[0].strip() else comment
-        comment = comment + " " if comment[-1].strip() else comment
-        return comment
+        """Adds padding spaces around a comment if it's not empty"""
+        return f" {comment} " if comment else ""
 
     def maybe_comment(self, sql: str, expression: exp.Expression) -> str:
         comments = expression.comments if self._comments else None
