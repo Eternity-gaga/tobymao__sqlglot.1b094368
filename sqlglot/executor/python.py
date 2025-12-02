@@ -40,14 +40,6 @@ class PythonExecutor:
                     contexts[node] = self.scan(node, context)
                 elif isinstance(node, planner.Aggregate):
                     contexts[node] = self.aggregate(node, context)
-                elif isinstance(node, planner.Join):
-                    contexts[node] = self.join(node, context)
-                elif isinstance(node, planner.Sort):
-                    contexts[node] = self.sort(node, context)
-                elif isinstance(node, planner.SetOperation):
-                    contexts[node] = self.set_operation(node, context)
-                else:
-                    raise NotImplementedError
 
                 running.remove(node)
                 finished.add(node)
@@ -57,8 +49,7 @@ class PythonExecutor:
                         queue.add(dep)
 
                 for dep in node.dependencies:
-                    if all(d in finished for d in dep.dependents):
-                        contexts.pop(dep)
+                    pass
             except Exception as e:
                 raise ExecuteError(f"Step '{node.id}' failed: {e}") from e
 
