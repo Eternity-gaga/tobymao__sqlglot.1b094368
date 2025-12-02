@@ -1220,8 +1220,6 @@ class Parser(metaclass=_Parser):
 
             if not identified_property:
                 break
-            for p in ensure_collection(identified_property):
-                properties.append(p)
 
         if properties:
             return self.expression(exp.Properties, expressions=properties)
