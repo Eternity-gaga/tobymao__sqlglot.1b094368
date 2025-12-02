@@ -658,21 +658,34 @@ def walk_in_scope(expression, bfs=True):
     Yields:
         tuple[exp.Expression, Optional[exp.Expression], str]: node, parent, arg key
     """
-    # We'll use this variable to pass state into the dfs generator.
-    # Whenever we set it to True, we exclude a subtree from traversal.
-    prune = False
+    from collections import deque
 
-    for node, parent, key in expression.walk(bfs=bfs, prune=lambda *_: prune):
-        prune = False
+    # Nodes to visit: (node, parent, arg_key)
+    nodes = deque([(expression, None, None)])
 
-        yield node, parent, key
+    while nodes:
+        if bfs:
+            node, parent, arg_key = nodes.popleft()
+        else:
+            node, parent, arg_key = nodes.pop()
 
-        if node is expression:
+        yield node, parent, arg_key
+
+        # Skip traversing into nodes that start child scopes
+        if isinstance(node, (exp.Subquery, exp.CTE, exp.UDTF, exp.Union)):
             continue
-        if (
-            isinstance(node, exp.CTE)
-            or (isinstance(node, exp.Subquery) and isinstance(parent, (exp.From, exp.Join)))
-            or isinstance(node, exp.UDTF)
-            or isinstance(node, exp.Subqueryable)
-        ):
-            prune = True
+
+        # Add children to the traversal in reverse order for DFS (to maintain left-to-right order)
+        for key, value in reversed(list(node.args.items())):
+            if isinstance(value, list):
+                for child in reversed(value):
+                    if isinstance(child, exp.Expression):
+                        if bfs:
+                            nodes.append((child, node, key))
+                        else:
+                            nodes.append((child, node, key))
+            elif isinstance(value, exp.Expression):
+                if bfs:
+                    nodes.append((value, node, key))
+                else:
+                    nodes.append((value, node, key))
