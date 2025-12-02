@@ -122,12 +122,6 @@ class SparkSession:
         return df
 
     @property
-    def _auto_incrementing_name(self) -> str:
-        name = f"a{self.incrementing_id}"
-        self.incrementing_id += 1
-        return name
-
-    @property
     def _random_name(self) -> str:
         return "r" + uuid.uuid4().hex
 
