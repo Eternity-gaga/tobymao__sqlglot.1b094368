@@ -399,20 +399,41 @@ class TSQL(Dialect):
             # Entails a simple cast without any format requirement
             return self.expression(exp.Cast if strict else exp.TryCast, this=this, to=to)
 
-        def _parse_user_defined_function(
-            self, kind: t.Optional[TokenType] = None
-        ) -> t.Optional[exp.Expression]:
-            this = super()._parse_user_defined_function(kind=kind)
+        def _parse_user_defined_function(self, kind: t.Optional[TokenType]=None
+            ) ->t.Optional[exp.Expression]:
+            """Parse a user-defined function call in T-SQL syntax.
+    
+            Args:
+                kind: The type of token that triggered this parse (if any).
+    
+            Returns:
+                The parsed function call expression, or None if parsing fails.
+            """
+            this = self._parse_id_var()
+            if not this:
+                return None
 
-            if (
-                kind == TokenType.FUNCTION
-                or isinstance(this, exp.UserDefinedFunction)
-                or self._match(TokenType.ALIAS, advance=False)
-            ):
+            if not self._match(TokenType.L_PAREN):
                 return this
 
-            expressions = self._parse_csv(self._parse_function_parameter)
-            return self.expression(exp.UserDefinedFunction, this=this, expressions=expressions)
+            args = []
+            while not self._match(TokenType.R_PAREN):
+                if args:
+                    self._match(TokenType.COMMA)
+
+                if self._match(TokenType.OUTPUT):
+                    arg = self._parse_conjunction()
+                    if arg:
+                        arg.set("output", True)
+                        args.append(arg)
+                else:
+                    arg = self._parse_assignment()
+                    if not arg:
+                        arg = self._parse_conjunction()
+                    if arg:
+                        args.append(arg)
+
+            return exp.Anonymous(this=this, expressions=args)
 
     class Generator(generator.Generator):
         LOCKING_READS_SUPPORTED = True
