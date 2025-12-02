@@ -1433,7 +1433,7 @@ class Generator:
         if not partition and not order and not spec and alias:
             return f"{this} {alias}"
 
-        window_args = alias + partition_sql + order_sql + spec_sql
+        window_args = alias + spec_sql
 
         return f"{this} ({window_args.strip()})"
 
