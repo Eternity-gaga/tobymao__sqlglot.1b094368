@@ -1060,9 +1060,6 @@ class Generator:
         return self.prepend_ctes(expression, sql)
 
     def values_sql(self, expression: exp.Values) -> str:
-        args = self.expressions(expression)
-        alias = self.sql(expression, "alias")
-        values = f"VALUES{self.seg('')}{args}"
         values = (
             f"({values})"
             if self.WRAP_DERIVED_VALUES and (alias or isinstance(expression.parent, exp.From))
